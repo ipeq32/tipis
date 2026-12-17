@@ -1,7 +1,7 @@
 {
   "name": "tipis",
   "productName": "Tipis",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "description": "Tıpış — Lumni kanalındaki hayvanlar sohbete iner: konuşur, koşuşur, kapışır.",
   "main": "electron/main.cjs",

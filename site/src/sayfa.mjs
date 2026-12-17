@@ -1,5 +1,5 @@
 const SITE = 'https://tipis.kshup.com';
-const SURUM = '0.4.0';
+const SURUM = '0.4.1';
 const DEPO = 'ipeq32/tipis';
 const github = `https://github.com/${DEPO}`;
 const lisans = `${github}/blob/main/LICENSE.md`;
@@ -336,8 +336,8 @@ export function sayfa(dil) {
             <div class="paketler">${paketBaglantilari(sistem)}</div>
           </article>`).join('\n          ')}
         </div>
-        <p>${x('Paketler henüz imzasız. Windows «Windows bilgisayarınızı korudu» derse «Ek bilgi», sonra «Yine de çalıştır». macOS’ta ilk açılışta uygulamaya sağ tıklayıp «Aç». Linux’ta AppImage’a çalıştırma izni ver (<code>chmod +x</code>).',
-          'The packages aren’t signed yet. If Windows says “Windows protected your PC”, choose “More info”, then “Run anyway”. On macOS, right-click the app and choose “Open” the first time. On Linux, make the AppImage executable (<code>chmod +x</code>).')}
+        <p>${x('macOS uygulaması Apple onaylı, doğrudan açılır. Windows paketi henüz imzasız: «Windows bilgisayarınızı korudu» derse «Ek bilgi», sonra «Yine de çalıştır». Linux’ta AppImage’a çalıştırma izni ver (<code>chmod +x</code>).',
+          'The macOS app is notarized by Apple and opens normally. The Windows package isn’t signed yet: if Windows says “Windows protected your PC”, choose “More info”, then “Run anyway”. On Linux, make the AppImage executable (<code>chmod +x</code>).')}
           ${x('Bir kez kurman yeter: Tıpış yeni sürümü kendisi haber verir, tek tıkla güncellenir.', 'You only install it once: Tıpış lets you know about new versions and updates itself in one click.')}
           <a href="${github}/releases">${x('Bütün sürümler', 'All releases')}</a></p>
       </section>
