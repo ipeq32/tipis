@@ -505,3 +505,6 @@ footer .marka { margin-right: auto; }
   .yaz { padding: .6rem; }
   .yaz input { padding-inline: .4rem; }
 }
+
+/* İndirme kartlarının altındaki imza notu kartlara yapışmasın. */
+#indir .sistemler + p { margin-top: 1.5rem; max-width: 70ch; }
