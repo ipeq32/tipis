@@ -32,8 +32,11 @@ function bolum() {
     ses.webRequest.onBeforeSendHeaders({ urls: DENEME ? ["<all_urls>"] : ["https://*/*"] }, (d, cb) => {
       const h = d.requestHeaders;
       const anahtar = h.apikey ?? h.Apikey ?? h.APIKEY;
-      // Yalnız ana giriş penceresinin, Lumni'nin kendi sayfasındayken attığı istek (açılır pencere ya da başka site değil).
-      const bizim = pencere && !pencere.isDestroyed() && d.webContentsId === pencere.webContents.id && lumnideMi(pencere.webContents);
+      // Yalnız ana giriş penceresinin ANA ÇERÇEVESİNİN (sayfanın içindeki video/ödeme iframe'i değil), Lumni'nin kendi
+      // sayfasındayken attığı istek (açılır pencere ya da başka site değil).
+      const bizim =
+        pencere && !pencere.isDestroyed() && d.webContentsId === pencere.webContents.id &&
+        d.frame != null && d.frame === pencere.webContents.mainFrame && lumnideMi(pencere.webContents);
       if (anahtar && bizim && /\/(rest|auth|storage|functions)\/v1\//.test(d.url)) {
         try {
           const u = new URL(d.url);
@@ -42,6 +45,9 @@ function bolum() {
       }
       cb({ requestHeaders: h });
     });
+    // Giriş penceresi mikrofon, kamera, konum, bildirim istemesin (Lumni canlı ses/görüntü sitesi; burada yalnız giriş).
+    ses.setPermissionRequestHandler((_wc, _izin, cb) => cb(false));
+    ses.setPermissionCheckHandler(() => false);
     // Sosyal giriş sağlayıcıları gömülü tarayıcıyı reddedebilir: Electron imzasız, sıradan Chrome kimliği.
     ses.setUserAgent(ses.getUserAgent().replace(/\s(Electron|tipis|Tipis)\/\S+/g, ""));
   }
@@ -99,6 +105,16 @@ async function al() {
   }
   if (!o?.access_token || !o?.refresh_token) throw new Error("Lumni oturumu eksik: sayfayı yenileyip yeniden dene.");
   const yuk = jwtYuku(o.access_token);
+  // Erişim anahtarını yayınlayan sunucu yakalanan adresle aynı olmalı (iss: https://<proje>…/auth/v1).
+  let yayinci = "";
+  try {
+    yayinci = new URL(String(yuk.iss)).origin;
+  } catch {}
+  if (yayinci !== yakalanan.url) {
+    yakalanan = { url: null, anahtar: null };
+    pencere.webContents.reload();
+    throw new Error("Lumni'nin bağlantı bilgisi oturumla eşleşmedi: sayfa yenilendi, birkaç saniye sonra yeniden dene.");
+  }
   const sonuc = {
     url: yakalanan.url,
     anahtar: yakalanan.anahtar,
@@ -109,13 +125,13 @@ async function al() {
   await pencere.webContents
     .executeJavaScript(`Object.keys(localStorage).filter((k) => /^sb-/.test(k)).forEach((k) => localStorage.removeItem(k)); true`)
     .catch(() => {});
-  pencere.close();
+  pencere.destroy(); // close() sitenin «sayfadan ayrıl» sorusuna takılabilir
   return sonuc;
 }
 
 /** Giriş penceresinin bölümünü tamamen temizle (Çıkış yap). */
 async function temizle() {
-  if (pencere && !pencere.isDestroyed()) pencere.close();
+  if (pencere && !pencere.isDestroyed()) pencere.destroy();
   await session.fromPartition(BOLUM).clearStorageData().catch(() => {});
 }
 

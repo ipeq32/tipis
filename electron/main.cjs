@@ -114,7 +114,10 @@ function oturumYaz(o) {
   if (!o) return fs.rmSync(oturumYolu(), { force: true });
   const metin = JSON.stringify(o);
   const veri = safeStorage.isEncryptionAvailable() ? safeStorage.encryptString(metin) : Buffer.from(metin, "utf8");
-  fs.writeFileSync(oturumYolu(), veri, { mode: 0o600 });
+  // Yarım yazılmış dosya oturumu bozmasın: geçici dosyaya yaz, sonra yerine taşı.
+  const gecici = `${oturumYolu()}.${process.pid}.gecici`;
+  fs.writeFileSync(gecici, veri, { mode: 0o600 });
+  fs.renameSync(gecici, oturumYolu());
 }
 
 // ------------------------------------------------------------------------------------------------ merkez
@@ -231,10 +234,15 @@ function seritKapat() {
 // ------------------------------------------------------------------------------------------------ OBS
 
 let obs = null;
+let obsKuruluyor = null;
 async function obsKur() {
   if (obs) return;
-  const { obsSunucusu } = require("./obs-sunucu.cjs");
-  obs = await obsSunucusu({ kok: path.join(KOK, "dist"), merkez, port: Number(ayar.obsPort) || 43117, sorgu: sayfaSorgusu });
+  // Aynı anda iki çağrı iki sunucu açmasın.
+  obsKuruluyor ??= (async () => {
+    const { obsSunucusu } = require("./obs-sunucu.cjs");
+    obs = await obsSunucusu({ kok: path.join(KOK, "dist"), merkez, port: Number(ayar.obsPort) || 43117, sorgu: sayfaSorgusu });
+  })().finally(() => (obsKuruluyor = null));
+  await obsKuruluyor;
 }
 function obsKapat() {
   obs?.kapat();
@@ -244,8 +252,9 @@ function obsKapat() {
 async function gorunumUygula() {
   const masa = ayar.gorunum !== "obs";
   if (masa === GPU_KAPALI) {
-    // OBS ↔ şerit geçişi: GPU açık/kapalı yeniden başlatmayla değişir.
-    app.relaunch();
+    // OBS ↔ şerit geçişi: GPU açık/kapalı yeniden başlatmayla değişir. AppImage'da bağlı klasör çıkışta kalkar:
+    // AppImage dosyasının kendisi yeniden açılır.
+    app.relaunch({ execPath: process.env.APPIMAGE || process.execPath, args: process.argv.slice(1) });
     app.exit(0);
     return;
   }
@@ -273,6 +282,9 @@ function ayarPenceresiAc() {
     autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, sandbox: true, preload: path.join(__dirname, "onyukle.cjs") },
   });
+  // Ayar penceresi yalnız kendi sayfasını gösterir: köprülü pencere başka adrese gitmesin, yeni pencere açmasın.
+  ayarPenceresi.webContents.on("will-navigate", (e) => e.preventDefault());
+  ayarPenceresi.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   ayarPenceresi.loadFile(path.join(__dirname, "ayarlar.html"));
   ayarPenceresi.on("closed", () => (ayarPenceresi = null));
 }

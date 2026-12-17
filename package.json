@@ -98,7 +98,8 @@
         "tr_TR",
         "en_US"
       ],
-      "language": "1055"
+      "language": "1055",
+      "buildUniversalInstaller": false
     },
     "mac": {
       "target": [

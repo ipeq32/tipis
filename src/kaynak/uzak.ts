@@ -59,6 +59,13 @@ export class SseKaynak implements Kaynak {
       }
     });
     es.addEventListener("yenile", () => location.reload());
+    // Uygulama yeniden başladıysa (açılış kimliği değişti) eski sahneyi bırak: yeniden yükle.
+    let acilis: string | null = null;
+    es.addEventListener("kimlik", (e) => {
+      const yeni = (e as MessageEvent).data as string;
+      if (acilis !== null && acilis !== yeni) location.reload();
+      acilis = yeni;
+    });
     es.onerror = () => this.bildir({ tip: "hata", neden: "Tıpış masaüstü uygulaması kapalı ya da OBS kipi açık değil." });
   }
 

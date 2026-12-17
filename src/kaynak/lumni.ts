@@ -9,7 +9,7 @@
 // KESİN KURALLAR: Lumni'ye HİÇBİR ŞEY yazılmaz (mesaj, varlık atışı, beğeni yok — izleyici sayısı sahte şişmez);
 // sohbet metni diske yazılmaz. Tarayıcıda ve Node'da (Electron ana süreci) aynı kod çalışır.
 
-import { createClient, type RealtimeChannel, type Session, type SupabaseClient } from "@supabase/supabase-js";
+import { createClient, isAuthRetryableFetchError, type RealtimeChannel, type Session, type SupabaseClient } from "@supabase/supabase-js";
 import { evreMi, turMu, type KaynakOlayi } from "../cekirdek/tipler";
 import type { BaglantiDurumu, Kaynak, Yayinci } from "./tipler";
 
@@ -111,6 +111,10 @@ export class LumniKaynak implements Kaynak {
   /** Kişinin kendi engellediği kişiler: canlı satırları düşer (Lumni web de akışı böyle süzer; geçmişi sunucu süzer). */
   private engelli = new Set<string>();
   private engelZamani: ReturnType<typeof setInterval> | null = null;
+  /** Geçici hatada (çevrimdışı, sunucu 5xx) bağlanma yeniden denenir; aralık açılır. */
+  private denemeZamani: ReturnType<typeof setTimeout> | null = null;
+  private deneme = 0;
+  private sorguBekleme = 5000;
 
   constructor(
     private readonly kanalAdi: string,
@@ -120,6 +124,26 @@ export class LumniKaynak implements Kaynak {
 
   async baslat(yay: Yayinci): Promise<void> {
     this.yay = yay;
+    await this.baglan();
+  }
+
+  /** Geçici bir hatadan sonra bağlanmayı yeniden dene (2, 4, 8 … 60 sn). Kayıtlı giriş silinmez. */
+  private yenidenDene(neden: string): void {
+    if (this.durdu) return;
+    this.yetkiAboneligi?.unsubscribe();
+    this.yetkiAboneligi = null;
+    void this.sb?.auth.stopAutoRefresh();
+    this.sb = null;
+    const sn = Math.min(60, 2 ** Math.min(6, ++this.deneme));
+    this.bildir({ tip: "hata", neden: `${neden} ${sn} sn sonra yeniden denenecek.` });
+    this.denemeZamani = setTimeout(() => {
+      this.denemeZamani = null;
+      void this.baglan();
+    }, sn * 1000);
+  }
+
+  private async baglan(): Promise<void> {
+    if (this.durdu) return;
     const b = this.baglanti;
     if (!b) {
       this.bildir({ tip: "hata", neden: "Lumni'ye bağlı değil: masaüstü uygulamasında «Lumni'ye bağlan»." });
@@ -147,13 +171,17 @@ export class LumniKaynak implements Kaynak {
 
     if (b.oturum) {
       const { data, error } = await sb.auth.setSession({ access_token: b.oturum.erisim, refresh_token: b.oturum.yenileme });
+      if (this.durdu) return;
+      if (error && isAuthRetryableFetchError(error)) return this.yenidenDene("Lumni'ye ulaşılamadı (ağ ya da sunucu).");
       if (error || !data.session) {
+        // Kalıcı: oturum gerçekten geçersiz (iptal edilmiş, süresi dolmuş yenileme anahtarı).
         b.oturumDegisti?.(null);
         return this.hata("Lumni oturumu geçersiz ya da süresi dolmuş: yeniden bağlan.");
       }
       b.oturumDegisti?.({ erisim: data.session.access_token, yenileme: data.session.refresh_token });
     } else {
       const { error } = await sb.auth.signInAnonymously();
+      if (error && isAuthRetryableFetchError(error)) return this.yenidenDene("Lumni'ye ulaşılamadı (ağ ya da sunucu).");
       if (error) {
         const bot = /captcha/i.test(error.message);
         return this.hata(
@@ -166,7 +194,8 @@ export class LumniKaynak implements Kaynak {
     await sb.realtime.setAuth();
     if (this.durdu) return;
     await this.engelleriOku();
-    this.engelZamani = setInterval(() => void this.engelleriOku(), 5 * 60 * 1000);
+    if (this.durdu) return;
+    this.engelZamani ??= setInterval(() => void this.engelleriOku(), 5 * 60 * 1000);
 
     // Adres çubuğundaki ad iç adla aynı değil (Lumni: «adres adı»): önce adres adı çözülür, olmazsa iç ad denenir.
     const aday = kanalAdiniAyikla(this.kanalAdi);
@@ -176,9 +205,10 @@ export class LumniKaynak implements Kaynak {
     if (this.durdu) return;
 
     const { data: k, error: kh } = await sb.from("channels").select("id, name, title").eq("name", icAd).maybeSingle();
-    if (kh) return this.hata(`Kanal okunamadı: ${kh.message}`);
-    if (!k) return this.hata(`«${this.kanalAdi}» adında bir Lumni kanalı bulunamadı.`);
     if (this.durdu) return;
+    if (kh) return this.yenidenDene(`Kanal okunamadı (${kh.message}).`);
+    if (!k) return this.hata(`«${this.kanalAdi}» adında bir Lumni kanalı bulunamadı.`);
+    this.deneme = 0;
     this.kanalId = String((k as Satir).id);
     const kanalAdi = String((k as Satir).title ?? (k as Satir).name ?? this.kanalAdi);
 
@@ -201,6 +231,8 @@ export class LumniKaynak implements Kaynak {
 
   durdur(): void {
     this.durdu = true;
+    if (this.denemeZamani) clearTimeout(this.denemeZamani);
+    this.denemeZamani = null;
     if (this.engelZamani) clearInterval(this.engelZamani);
     this.engelZamani = null;
     if (this.sorguZamani) clearTimeout(this.sorguZamani);
@@ -308,9 +340,11 @@ export class LumniKaynak implements Kaynak {
       this.sorguZamani = setTimeout(() => {
         this.sorguZamani = null;
         void this.hayvanlariSor();
-      }, 5000);
+      }, this.sorguBekleme);
+      this.sorguBekleme = Math.min(60_000, this.sorguBekleme * 2);
       return;
     }
+    this.sorguBekleme = 5000;
     const simdi = Date.now();
     const bulunan = new Set<string>();
     for (const r of data as Satir[]) {

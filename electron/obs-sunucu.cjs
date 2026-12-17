@@ -21,7 +21,19 @@ const TURLER = {
 /** kok: derlenmiş oyun (dist), merkez: olay merkezi, sorgu: () => sayfa parametreleri. */
 function obsSunucusu({ kok, merkez, port, sorgu }) {
   let aktifPort = port;
+  const akislar = new Set();
+  // Uygulamanın bu açılışı: OBS sayfası yeniden bağlanınca kimlik değiştiyse (uygulama yeniden başladı) eski sahneyi bırakır.
+  const acilis = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const sunucu = http.createServer((q, c) => {
+    try {
+      istek(q, c);
+    } catch {
+      // Bozuk kodlanmış yol vb.: uygulama çökmesin, yayıncının ekranına hata penceresi çıkmasın.
+      if (!c.headersSent) c.writeHead(400);
+      c.end();
+    }
+  });
+  function istek(q, c) {
     const host = String(q.headers.host ?? "");
     if (host !== `127.0.0.1:${aktifPort}` && host !== `localhost:${aktifPort}`) {
       c.writeHead(403).end();
@@ -38,10 +50,13 @@ function obsSunucusu({ kok, merkez, port, sorgu }) {
     if (u.pathname === "/olaylar") {
       c.writeHead(200, { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache", Connection: "keep-alive" });
       c.write("retry: 2000\n\n");
+      akislar.add(c);
       const yaz = (ad, veri) => c.write(`event: ${ad}\ndata: ${JSON.stringify(veri)}\n\n`);
+      yaz("kimlik", acilis);
       const birak = merkez.dinle({ olay: (o) => yaz("olay", o), durum: (d) => yaz("durum", d), sifirla: () => yaz("yenile", {}) });
       const nabiz = setInterval(() => c.write(": nabiz\n\n"), 25_000);
       c.on("close", () => {
+        akislar.delete(c);
         birak();
         clearInterval(nabiz);
       });
@@ -51,6 +66,10 @@ function obsSunucusu({ kok, merkez, port, sorgu }) {
       const goreli = path.normalize(decodeURIComponent(u.pathname.slice(5)));
       if (goreli.startsWith("..") || path.isAbsolute(goreli)) {
         c.writeHead(404).end();
+        return;
+      }
+      if (goreli.includes("\0")) {
+        c.writeHead(400).end();
         return;
       }
       fs.readFile(path.join(kok, goreli), (h, veri) => {
@@ -64,7 +83,7 @@ function obsSunucusu({ kok, merkez, port, sorgu }) {
       return;
     }
     c.writeHead(404).end();
-  });
+  }
 
   return new Promise((coz) => {
     let deneme = 0;
@@ -78,7 +97,13 @@ function obsSunucusu({ kok, merkez, port, sorgu }) {
     sunucu.listen(aktifPort, "127.0.0.1", () =>
       coz({
         adres: () => `http://127.0.0.1:${aktifPort}/obs/`,
-        kapat: () => sunucu.close(),
+        kapat: () => {
+          // Açık akışlar da kesilsin: OBS kapatılınca sohbet OBS'e gitmeye devam etmesin.
+          for (const c of akislar) c.end();
+          akislar.clear();
+          sunucu.close();
+          sunucu.closeAllConnections?.();
+        },
       }),
     );
   });

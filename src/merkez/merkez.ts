@@ -87,6 +87,7 @@ export class Merkez {
     switch (o.tip) {
       case "hayvan":
         this.hayvanlar.set(o.bilgi.kisi, o.bilgi);
+        if (this.hayvanlar.size > 400) this.temizle();
         break;
       case "hayvansiz":
         this.hayvanlar.delete(o.kisi);
@@ -112,5 +113,7 @@ export class Merkez {
   private temizle(): void {
     const simdi = Date.now();
     for (const [k, s] of this.sonSoz) if (simdi - s.zaman > HATIRA_MS) this.sonSoz.delete(k);
+    // Uzun süredir konuşmayanın hayvan bilgisi de gitsin (sahnede değil; yeniden konuşunca yeniden sorulur).
+    if (this.hayvanlar.size > 400) for (const k of this.hayvanlar.keys()) if (!this.sonSoz.has(k)) this.hayvanlar.delete(k);
   }
 }
