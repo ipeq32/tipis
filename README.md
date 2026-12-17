@@ -7,7 +7,10 @@ konuştukça gökten süzülüp ekranının altına iner. Sözün başının üs
 burun buruna gelir; davet edip rıza alırsan toz bulutunda kapışır; sessizleşince kıvrılıp uyur, uzun süre yoksan
 usulca sahneden çıkar.
 
-> **Durum: geliştirme sürümü (0.1.0).** İlk paket henüz yayımlanmadı. Aşağıda neyin gerçekten denendiği ayrıca yazılı.
+> **Durum: 0.1.0 yayında** — [Sürümler](https://github.com/ipeq32/tipis/releases/latest): Windows (x64, ARM), macOS (Apple
+> Silicon, Intel), Linux (AppImage, deb, rpm). Paketler GitHub Actions'ta derlenip her biri açılarak denendi; gerçek bir
+> Windows ya da Mac bilgisayarda henüz denenmedi. Paketler imzasız: Windows'ta «Ek bilgi → Yine de çalıştır», macOS'ta
+> ilk açılışta sağ tık → «Aç». Site: [tipis.kshup.com](https://tipis.kshup.com).
 
 ## Nerede çalışır
 

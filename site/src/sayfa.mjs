@@ -177,7 +177,14 @@ export function sayfa(dil) {
     ['Tarçın', 'turuncu', '!sarıl @Pofi'],
   ];
   const marka = `<a class="marka" href="#bas"><img src="${kok}favicon.svg" width="34" height="34" alt="">Tıpış</a>`;
-  const hazirlaniyor = x('İlk sürüm hazırlanıyor', 'First release in the works');
+  // Sabit bağlantılar (JavaScript yoksa ya da GitHub sorgusu düşerse): bu sürümün dosyaları. site.js son sürümle değiştirir.
+  const paketDosyalari = {
+    windows: [['win-x64.exe', 'x64 (.exe)'], ['win-arm64.exe', 'ARM64 (.exe)']],
+    mac: [['mac-arm64.dmg', 'Apple Silicon (.dmg)'], ['mac-x64.dmg', 'Intel (.dmg)']],
+    linux: [['linux-x86_64.AppImage', 'AppImage'], ['linux-amd64.deb', 'DEB'], ['linux-x86_64.rpm', 'RPM']],
+  };
+  const paketBaglantilari = sistem => paketDosyalari[sistem]
+    .map(([sonEk, ad]) => `<a href="${github}/releases/download/v${SURUM}/Tipis-${SURUM}-${sonEk}" download>${ad}</a>`).join('');
 
   return `<!doctype html>
 <html lang="${dil}">
@@ -317,15 +324,18 @@ export function sayfa(dil) {
       </section>
       <section id="indir" data-depo="${DEPO}">
         <h2>${x('İndir', 'Download')}</h2>
-        <p id="surum">${x('Geliştirme sürümü', 'Development version')}: ${SURUM}</p>
+        <p id="surum">Tıpış ${SURUM}</p>
         <div class="sistemler" data-eksik="${x('Bu sistem için henüz paket yok', 'No package for this system yet')}">
           ${sistemler.map(([sistem, ad, turler]) => `<article id="${sistem}" data-indir="${x(`${ad} için indir`, `Download for ${ad}`)}">
             <h3>${ad}</h3>
             <strong hidden>${x('Senin sistemin', 'Your system')}</strong>
             <p>${turler}</p>
-            <div class="paketler"><a href="${github}">${hazirlaniyor}</a></div>
+            <div class="paketler">${paketBaglantilari(sistem)}</div>
           </article>`).join('\n          ')}
         </div>
+        <p>${x('Paketler henüz imzasız. Windows «Windows bilgisayarınızı korudu» derse «Ek bilgi», sonra «Yine de çalıştır». macOS’ta ilk açılışta uygulamaya sağ tıklayıp «Aç». Linux’ta AppImage’a çalıştırma izni ver (<code>chmod +x</code>).',
+          'The packages aren’t signed yet. If Windows says “Windows protected your PC”, choose “More info”, then “Run anyway”. On macOS, right-click the app and choose “Open” the first time. On Linux, make the AppImage executable (<code>chmod +x</code>).')}
+          <a href="${github}/releases">${x('Bütün sürümler', 'All releases')}</a></p>
       </section>
       <section id="lisans">
         <h2>${x('Lisans ve durum', 'License and status')}</h2>
@@ -333,7 +343,7 @@ export function sayfa(dil) {
           'Tıpış is source-available (Commons Clause + MIT). You can use, change and share it, but you can’t sell it or make it part of a paid product or service.')}</p>
         <p>${x('Tıpış, Lumni kanalları için yapılmış bağımsız bir yan oyundur; Lumni’nin resmî ürünü değildir.',
           'Tıpış is an independent side game made for Lumni channels; it is not an official Lumni product.')}</p>
-        <p><span id="durum" aria-live="polite">${x('Geliştirme sürümü. İlk paket henüz yayımlanmadı.', 'Development build. The first package hasn’t been released yet.')}</span> <a href="${github}">${x('GitHub’da takip et', 'Follow development on GitHub')}</a></p>
+        <p><span id="durum" aria-live="polite">${x(`Sürüm ${SURUM} yayında: Windows, macOS ve Linux.`, `Version ${SURUM} is out for Windows, macOS and Linux.`)}</span> <a href="${github}">${x('GitHub’da takip et', 'Follow development on GitHub')}</a></p>
       </section>
     </div>
   </main>
