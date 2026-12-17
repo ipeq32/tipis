@@ -27,6 +27,7 @@ const TIK = 100; // getconf CLK_TCK
 
 const SENARYOLAR = {
   yogun: { ad: "Yoğun sohbet: 16 hayvan, saniyede ~1 mesaj, kapışma/dans açık", sorgu: "kaynak=sayfa&demo=1&selam=1&kisi=16&aralik=1" },
+  sel: { ad: "Kalabalık yayın (Twitch, YouTube): 40 kişi, saniyede 8 söz (söz sınırının tavanı)", sorgu: "kaynak=sayfa&demo=1&selam=1&kisi=40&aralik=0.125" },
   olagan: { ad: "Olağan akşam: 8 hayvan, ~2.4 sn'de bir mesaj", sorgu: "kaynak=sayfa&demo=1&selam=1&kisi=8&aralik=2.4" },
   uyku: { ad: "Herkes uyuyor: 12 hayvan, mesaj yok", sorgu: "kaynak=sayfa&demo=1&selam=1&kisi=12&aralik=100000&uyku=4" },
   masaustu: { ad: "Uygulamanın kendisi: masaüstü şeridi, olaylar ana süreçten (demo, 8 kişi)", sorgu: "", ayar: { gorunum: "masaustu" } },

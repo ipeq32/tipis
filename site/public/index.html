@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tıpış: Sen yazınca hayvanın sohbete iner.</title>
-  <meta name="description" content="Lumni sohbetinde yazan herkesin bir hayvanı var; yayında sana eşlik ediyor. Sohbete bir “selam” yaz, gözün ekranın altında olsun.">
+  <meta name="description" content="Lumni, Twitch, YouTube ya da Kick sohbetinde yazan herkesin bir hayvanı var; yayında sana eşlik ediyor. Sohbete bir “selam” yaz, gözün ekranın altında olsun.">
   <meta property="og:title" content="Tıpış">
   <meta property="og:description" content="Sen yazınca hayvanın sohbete iner.">
   <meta property="og:type" content="website">
@@ -133,7 +133,7 @@
             </div>
           </div>
           <div class="panel">
-            <h2><svg class="simge " aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c0-5 3.5-8 9-8s9 3 9 8-3.5 8-9 8a11 11 0 0 1-4-.8l-5 1.3L4.2 16A8 8 0 0 1 3 12Z"/><path d="M8 12h.1m3.9 0h.1m3.9 0h.1"/></svg>Lumni sohbeti<small>Örnek</small></h2>
+            <h2><svg class="simge " aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c0-5 3.5-8 9-8s9 3 9 8-3.5 8-9 8a11 11 0 0 1-4-.8l-5 1.3L4.2 16A8 8 0 0 1 3 12Z"/><path d="M8 12h.1m3.9 0h.1m3.9 0h.1"/></svg>Sohbet<small>Örnek</small></h2>
             <ol id="tipis-sohbet" class="sohbet" aria-live="polite"></ol>
             <ol class="ornek" aria-label="Örnek sohbet">
               <li class="satir"><b class="ad" style="--renk:var(--mor)">Pofi</b> <span class="metin">Kimler burada?</span></li>
@@ -163,7 +163,7 @@
       <section id="nasil" class="akis">
         <div>
           <h2>Bir akşam</h2>
-          <p>Lumni sohbetinde yazan herkesin bir hayvanı var; yayında sana eşlik ediyor. Sohbete bir “selam” yaz, gözün ekranın altında olsun.</p>
+          <p>Lumni, Twitch, YouTube ya da Kick sohbetinde yazan herkesin bir hayvanı var; yayında sana eşlik ediyor. Sohbete bir “selam” yaz, gözün ekranın altında olsun.</p>
         </div>
         <ol class="zaman">
           <li>
@@ -330,7 +330,7 @@
         <div class="ortamlar">
           <div>
             <h3>Masaüstü</h3>
-            <p>Windows, macOS ve Linux’ta ekranın altında saydam bir şerit. Tıklamaların arkadaki pencereye geçer. Lumni’de «OBS ile yayın › Sohbet › Social Stream Ninja» bölümündeki bağlantı anahtarını kopyalayıp uygulamanın ayarlarına yapıştırırsın; sohbet için giriş gerekmez. Şimdilik yalnız Linux’ta denendi; Windows ve macOS paketleri henüz denenmedi.</p>
+            <p>Windows, macOS ve Linux’ta ekranın altında saydam bir şerit. Tıklamaların arkadaki pencereye geçer. Ayarlarda sohbetini bağlarsın, biri ya da hepsi: Lumni’de «OBS ile yayın › Sohbet › Social Stream Ninja» bölümündeki bağlantı anahtarı, Twitch kanal adı, YouTube kanalı, Kick ve ötekiler için Social Stream Ninja oturumu. Sohbet için giriş gerekmez. Şimdilik yalnız Linux’ta denendi; Windows ve macOS paketleri henüz denenmedi.</p>
             <h3>Hafif</h3>
             <p>Kare hızı sahneye göre ayarlanır: hareket varken 30, durgunken 15, uykuda daha az, kimse yokken hiç. Geliştirme bilgisayarında 16 hayvanla, GPU’ya göre tek çekirdeğin %4–12’si ölçüldü; OBS kipinde uygulamanın kendisi neredeyse hiç işlemci kullanmaz.</p>
           </div>
@@ -380,7 +380,9 @@
         <ul>
           <li>Tıpış’ın bir sunucusu yok. Senden ya da izleyicilerinden bize hiçbir veri gelmez, kullanım sayılmaz.</li>
           <li>Lumni’den yalnız okur: bağlantı anahtarıyla kanalının sohbetini; Lumni’de oturum açtıysan kanaldaki hayvanları ve kanalda kimin olduğunu. Lumni’ye hiçbir şey yazmaz.</li>
-          <li>Bu bilgisayarda tuttukları: bağlantı anahtarı ve Lumni oturumu (işletim sisteminin anahtar zinciriyle şifreli; anahtar zinciri yoksa oturum diske yazılmaz), ayarlar ve her izleyicinin seçtiği hayvanla, evresi için yazdığı mesaj sayısı. Mesajların kendisi ve Lumni’deki hayvanlar diske yazılmaz.</li>
+          <li>Twitch’in sohbetini herkese açık sohbet sunucusundan anonim olarak, YouTube’unkini YouTube’un açılır sohbet penceresinin okuduğu yoldan okur; giriş istemez, hiçbir sohbete yazmaz.</li>
+          <li>Kick ve ötekiler Social Stream Ninja ile gelir: sohbeti senin SSN’in okur, SSN’in sunucusu (io.socialstream.ninja) üzerinden Tıpış’a aktarılır. SSN bağımsız bir üçüncü taraftır; Tıpış ona komut göndermez.</li>
+          <li>Bu bilgisayarda tuttukları: bağlantı anahtarı, Lumni oturumu ve Social Stream Ninja oturum kimliği (işletim sisteminin anahtar zinciriyle şifreli; anahtar zinciri yoksa oturum diske yazılmaz), ayarlar ve her izleyicinin seçtiği hayvanla, evresi için yazdığı mesaj sayısı. Mesajların kendisi ve Lumni’deki hayvanlar diske yazılmaz.</li>
           <li>OBS adresi yalnız bu bilgisayardan açılır (127.0.0.1).</li>
           <li>Güncelleme denetimi GitHub’dan sürüm dosyasını okur, seninle ilgili bir şey göndermez; ayarlardan kapatılabilir. Microsoft Store’dan kurulan kopyayı Store günceller.</li>
           <li>Bu site çerez kullanmaz ve ziyaretleri saymaz; tema ve dil seçimin yalnız tarayıcında saklanır.</li>
@@ -389,7 +391,7 @@
       <section id="lisans">
         <h2>Lisans ve durum</h2>
         <p>Kaynak kodu açık (Commons Clause + MIT): kullanabilir, değiştirebilir, paylaşabilirsin; satamaz, ücretli bir ürün ya da hizmetin parçası yapamazsın.</p>
-        <p>Tıpış, Lumni kanalları için yapılmış bağımsız bir yan oyundur; Lumni’nin resmî ürünü değildir.</p>
+        <p>Tıpış, Lumni kanalları için yapılmış bağımsız bir yan oyundur; Lumni’nin resmî ürünü değildir. Twitch, YouTube, Kick ve Social Stream Ninja ile de bir bağı yoktur.</p>
         <p><span id="durum" aria-live="polite">Sürüm 0.4.1 yayında: Windows, macOS ve Linux.</span> <a href="https://github.com/ipeq32/tipis">GitHub’da takip et</a></p>
       </section>
     </div>

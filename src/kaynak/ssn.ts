@@ -19,12 +19,12 @@
 // yazmadıysa) hayvanı sahneden yürüyerek ayrılır. Listede hiç görünmeyenler (misafir, gizli izleyen, yayıncı) için
 // eskisi gibi uzun sessizlik yeter.
 
-import { sade } from "../cekirdek/metin";
-import { ozet } from "../cekirdek/rastgele";
-import { TURLER, type Evre, type Tur } from "../cekirdek/tipler";
-import { TUR_TANIMLARI } from "../sahne/turler";
 import { lumniKisisiMi, type LumniHayvani, type LumniOkuma } from "./lumniOturum";
+import { Suru, bellekHafizasi, type HayvanHafizasi, type Satir } from "./sohbet";
 import type { BaglantiDurumu, Kaynak, Yayinci } from "./tipler";
+
+export { bellekHafizasi, evreHesapla, hayvanKomutu, turSec } from "./sohbet";
+export type { HayvanHafizasi, HayvanKaydi } from "./sohbet";
 
 export const SSN_ANAHTAR_BICIMI = /^lumni_ssn_[A-Za-z0-9_-]{59}$/;
 const VARSAYILAN_API = "https://app.lumni.live";
@@ -54,24 +54,6 @@ export interface SsnSecenekleri {
   saat?: () => number;
 }
 
-export interface HayvanKaydi {
-  /** Kişinin «!hayvan» ile seçtiği tür (yoksa kimliğinden). */
-  tur?: Tur;
-  /** Gördüğümüz söz sayısı (evre buna göre). */
-  sayi: number;
-}
-
-export interface HayvanHafizasi {
-  oku(kisi: string): HayvanKaydi | undefined;
-  yaz(kisi: string, k: HayvanKaydi): void;
-}
-
-/** Bellekte hafıza (web, testler). Masaüstü dosyaya yazan bir hafıza verir. */
-export function bellekHafizasi(): HayvanHafizasi {
-  const m = new Map<string, HayvanKaydi>();
-  return { oku: (k) => m.get(k), yaz: (k, v) => void m.set(k, v) };
-}
-
 /** Bağlantı anahtarındaki kanal kimliği (anahtarın ilk 16 baytı); anahtar bozuksa null. */
 export function ssnKanali(anahtar: string): string | null {
   if (!SSN_ANAHTAR_BICIMI.test(anahtar)) return null;
@@ -86,38 +68,11 @@ export function ssnKanali(anahtar: string): string | null {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 
-/** Söz sayısından evre: 0–4 yavru, 5–19 küçük, 20–59 genç, 60+ olgun. */
-export function evreHesapla(sayi: number): Evre {
-  if (sayi >= 60) return 4;
-  if (sayi >= 20) return 3;
-  if (sayi >= 5) return 2;
-  return 1;
-}
-
-/** Kişinin türü: seçtiği ya da kimliğinden sabit (her açılışta aynı). */
-export function turSec(kisi: string, secilen?: Tur): Tur {
-  return secilen ?? TURLER[ozet(kisi) % TURLER.length];
-}
-
-const TUR_ADLARI: [string, Tur][] = TURLER.flatMap((t) => {
-  const ad = sade(TUR_TANIMLARI[t].ad);
-  return [[t, t], [ad, t], [ad.replace(/\s+/g, ""), t]] as [string, Tur][];
-});
-
-/** «!hayvan kedi», «!hayvan Ren geyiği» → tür; tanınmazsa null. Komut değilse undefined. */
-export function hayvanKomutu(metin: string): Tur | null | undefined {
-  const m = /^\s*!hayvan\b\s*(.*)$/iu.exec(metin);
-  if (!m) return undefined;
-  const ad = sade(m[1]).replace(/[^a-z\s]/g, "").trim();
-  if (!ad) return null;
-  return TUR_ADLARI.find(([a]) => a === ad || a === ad.replace(/\s+/g, ""))?.[1] ?? null;
-}
-
 type SsnSatir = Record<string, unknown>;
 const dizge = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
 
 /** Bir SSN satırı → olay türü (söz, ikram, takip); işimize yaramayan (katıldı, istek) null. Saf: test edilir. */
-export function ssnSatiriOku(s: SsnSatir): { tur: "soz" | "ikram" | "takip"; kisi: string; ad: string; metin: string; adet: number } | null {
+export function ssnSatiriOku(s: SsnSatir): Satir | null {
   const ad = dizge(s.chatname);
   if (!ad) return null;
   const id = dizge(s.userid);
@@ -134,8 +89,7 @@ export function ssnSatiriOku(s: SsnSatir): { tur: "soz" | "ikram" | "takip"; kis
   return { tur: "soz", kisi, ad, metin, adet: 1 };
 }
 
-type SatirOlayi = NonNullable<ReturnType<typeof ssnSatiriOku>>;
-type Hayvan = { tur: Tur; evre: Evre; solgun: boolean };
+type SatirOlayi = Satir;
 
 export class SsnKaynak implements Kaynak {
   private yay: Yayinci | null = null;
@@ -144,8 +98,7 @@ export class SsnKaynak implements Kaynak {
   private durdu = false;
   private zamanlayici: ReturnType<typeof setTimeout> | null = null;
   private bagli = false;
-  private n = 0;
-  private gonderilen = new Map<string, Hayvan>();
+  private readonly suru: Suru;
   private readonly lumni: LumniSecenegi | null;
   private readonly saat: () => number;
   // --- Lumni oturumu (yalnız bellekte)
@@ -170,13 +123,14 @@ export class SsnKaynak implements Kaynak {
   constructor(
     private readonly anahtar: string,
     private readonly bildir: (d: BaglantiDurumu) => void = () => {},
-    private readonly hafiza: HayvanHafizasi = bellekHafizasi(),
+    hafiza: HayvanHafizasi = bellekHafizasi(),
     private readonly api: string = VARSAYILAN_API,
     private readonly getir: typeof fetch = (...a) => fetch(...a),
     secenek: SsnSecenekleri = {},
   ) {
     this.lumni = secenek.lumni ?? null;
     this.saat = secenek.saat ?? (() => Date.now());
+    this.suru = new Suru("ssn", hafiza, () => this.yay);
   }
 
   baslat(yay: Yayinci): void {
@@ -268,18 +222,6 @@ export class SsnKaynak implements Kaynak {
     this.planla(bekle);
   }
 
-  /** Kişinin hayvan bilgisini (değiştiyse) yolla. */
-  private hayvanYolla(kisi: string, h: Hayvan): void {
-    const once = this.gonderilen.get(kisi);
-    if (once && once.tur === h.tur && once.evre === h.evre && once.solgun === h.solgun) return;
-    this.gonderilen.set(kisi, h);
-    this.yay?.({ tip: "hayvan", bilgi: { kisi, ...h } });
-  }
-
-  private atanmis(kisi: string, k: HayvanKaydi): Hayvan {
-    return { tur: turSec(kisi, k.tur), evre: evreHesapla(k.sayi), solgun: false };
-  }
-
   private satir(s: SsnSatir): void {
     const o = ssnSatiriOku(s);
     if (!o || !this.yay) return;
@@ -303,23 +245,8 @@ export class SsnKaynak implements Kaynak {
 
   /** Satırı bildiklerimizle sahneye yolla. */
   private isle(o: SatirOlayi): void {
-    if (!this.yay) return;
-    const kayit: HayvanKaydi = { ...(this.hafiza.oku(o.kisi) ?? { sayi: 0 }) };
     const gercek = this.lumni ? this.gercek.get(o.kisi)?.h ?? null : null;
-    if (o.tur === "soz") {
-      kayit.sayi += 1;
-      const secim = hayvanKomutu(o.metin);
-      if (secim && !gercek) kayit.tur = secim; // Lumni hayvanı olanın türü Lumni'den gelir
-      this.hafiza.yaz(o.kisi, kayit);
-    }
-    if (!gercek && this.lumni?.kimler === "sahipler") return; // yalnız Lumni hayvanı olanlar
-    this.hayvanYolla(o.kisi, gercek ?? this.atanmis(o.kisi, kayit));
-    if (o.tur === "soz") {
-      this.yay({ tip: "mesaj", id: `ssn-${++this.n}`, kisi: o.kisi, ad: o.ad, metin: o.metin, hedefKisi: null });
-    } else {
-      // İkram ve takip: hayvan sahnedeyse kutlar (gerçek bir eylem; üstünlük vermez).
-      this.yay({ tip: "ikram", kisi: o.kisi, ad: o.ad, adet: o.adet });
-    }
+    this.suru.isle(o, gercek, this.lumni?.kimler === "sahipler");
   }
 
   // ------------------------------------------------------------------------------------------ Lumni hayvanları
@@ -369,15 +296,15 @@ export class SsnKaynak implements Kaynak {
 
   /** Sahnedeki kişinin Lumni hayvanı değişti (büyüdü, soldu, gizlendi, yeni çıktı). */
   private degisti(kisi: string, once: LumniHayvani | null, simdi: LumniHayvani | null): void {
-    if (!this.gonderilen.has(kisi)) return; // sahnede değil: bir dahaki sözünde doğrusu iner
-    if (simdi) return this.hayvanYolla(kisi, simdi);
+    if (!this.suru.gonderilen.has(kisi)) return; // sahnede değil: bir dahaki sözünde doğrusu iner
+    if (simdi) return this.suru.hayvanYolla(kisi, simdi);
     if (!once) return;
     // Lumni hayvanı artık görünmüyor (gizlendi ya da kişi kanaldan yasaklandı): o hayvan sahneden kalkar.
     if (this.lumni?.kimler === "sahipler") {
-      this.gonderilen.delete(kisi);
+      this.suru.gonderilen.delete(kisi);
       this.yay?.({ tip: "hayvansiz", kisi });
     } else {
-      this.hayvanYolla(kisi, this.atanmis(kisi, this.hafiza.oku(kisi) ?? { sayi: 0 }));
+      this.suru.hayvanYolla(kisi, this.suru.atanmis(kisi));
     }
   }
 
@@ -411,7 +338,7 @@ export class SsnKaynak implements Kaynak {
         continue;
       }
       this.gorulen.delete(k);
-      if (this.gonderilen.delete(k)) this.yay?.({ tip: "ayrildi", kisi: k });
+      if (this.suru.gonderilen.delete(k)) this.yay?.({ tip: "ayrildi", kisi: k });
     }
     if (this.gorulen.size > 1000) for (const [k, yok] of this.gorulen) if (yok > 0) this.gorulen.delete(k);
   }
@@ -423,6 +350,6 @@ export class SsnKaynak implements Kaynak {
 
   private gercegiBuda(): void {
     const simdi = this.saat();
-    for (const [k, g] of this.gercek) if (simdi - g.zaman > ILGI_MS && !this.gonderilen.has(k)) this.gercek.delete(k);
+    for (const [k, g] of this.gercek) if (simdi - g.zaman > ILGI_MS && !this.suru.gonderilen.has(k)) this.gercek.delete(k);
   }
 }

@@ -1,7 +1,7 @@
 # Tıpış — proje talimatları
 
-Lumni kanalları için bağımsız, resmî olmayan bir yan oyun: Lumni kanalında hayvanı olan kişilerin 3B oyuncak hayvanları, sahipleri sohbette yazınca ekranın
-altındaki saydam şeride iner; sözleri başlarının üstünde balon olur, gezinir, cevaplaşınca buluşur, rızayla kapışır,
+Lumni kanalları için doğmuş bağımsız, resmî olmayan bir yan oyun; Twitch, YouTube ve Kick (Social Stream Ninja ile)
+sohbetlerini de okur. Sohbette yazanların 3B oyuncak hayvanları ekranın altındaki saydam şeride iner; sözleri başlarının üstünde balon olur, gezinir, cevaplaşınca buluşur, rızayla kapışır,
 uyur. Masaüstü (Electron: Windows, macOS, Linux), OBS tarayıcı kaynağı ve Lumni web'e gömme aynı web derlemesini kullanır.
 
 ## Hisler (Lumni'den, ZORUNLU)
@@ -17,7 +17,7 @@ yalnız gerçek mesajla hareketlenir); kapışma **rızayla** (davet edilen `!ka
   Ölçülmemiş sayı yazma.
 
 ## Kabuklar
-- **Electron** (`electron/`): asıl paket. Olay merkezi ana süreçte (Lumni anahtarı kaynağı); şerit (IPC) ve OBS kipi (127.0.0.1 sunucusu, GPU kapalı).
+- **Electron** (`electron/`): asıl paket. Olay merkezi ana süreçte (bağlı her sohbet kaynağı aynı anda); şerit (IPC) ve OBS kipi (127.0.0.1 sunucusu, GPU kapalı).
 - **Tauri** (`src-tauri/`): Electron'suz deneme. Linux'ta aynı GPU yolunda WebKitGTK ~1.6–2× işlemci harcadı, bellek
   kazancı görülmedi (README tablosu); pakete girmez. Ölçümde GPU yolunu eşitle (`olc.mjs --mesa=0` ya da varsayılan).
   Windows/macOS'ta ölçülmeden «daha hafif» denmez.
@@ -48,8 +48,27 @@ sahibi). Oturumla YALNIZ iki okuma + tazeleme/çıkış (`src/kaynak/lumniOturum
 5 dk'da bir yeniden sorulur (gizleyen kalkar). Seçim: «herkes» / «sahipler» (yalnız Lumni hayvanı olanlar). Yayından
 çıkan: listede görülmüş biri art arda iki okumada yoksa ve 2 dk yazmadıysa hayvanı yürüyerek ayrılır; listede hiç
 görünmeyen (misafir, gizli izleyen, yayıncı) için eski uzun sessizlik. Google girişi gömülü pencerede reddedilebilir.
-Kurulu uygulamada **demo yok** (kullanıcı isteği): anahtar yoksa sahne boş, ayar penceresi açılır. Demo yalnız `--demo`
+Kurulu uygulamada **demo yok** (kullanıcı isteği): hiçbir sohbet bağlı değilse sahne boş, ayar penceresi açılır. Demo yalnız `--demo`
 (geliştirme, ölçüm, CI) ve sitede.
+
+## Öteki platformlar (yalnız okuma; kullanıcı 2026-12-17)
+Merkez bağlı her kaynağı aynı anda çalıştırır (`src/merkez/merkez.ts`); ortak yol `src/kaynak/sohbet.ts` (`Suru`). Kişi
+kimliği platform önekli (`twitch:ID`, `yt:UC…`, `kick:ID`…); Lumni kimlikleri öneksiz kalır (eski `hayvanlar.json`
+bozulmasın). «Sahipler» seçimi yalnız Lumni satırlarına uygulanır. Balon sınırı: kaynak başına 6/sn, toplam 8/sn; fazlası
+düşmez, balonsuz iner (sayı yine artar); `!` komutları sınırsız. Kaynak aynı hayvan bilgisini 20 dk'da bir yeniden yollar, merkez 25 dk tutar: sonradan açılan
+sayfa da hayvanı bilir. `hayvanlar.json` taşarsa önce platform önekli kayıtlar düşer (Lumni izleyicilerinin izi korunur).
+- **Twitch** (`twitch.ts`): anonim IRC (`justinfan…`, `wss://irc-ws.chat.twitch.tv`), giriş ve jeton yok, **hiçbir şey
+  yazılmaz** (PRIVMSG gönderilmez). Silinen mesaj balonu kalkar, yasaklananın hayvanı ayrılır.
+- **YouTube** (`youtube.ts`): youtube.com açılır sohbet penceresinin okuduğu iç uç (`/live_chat`, `youtubei/v1/live_chat/
+  get_live_chat`), anahtarsız. Resmî API değil: YouTube değiştirirse bozulabilir; durum «Sorun» der, sahne bozulmaz.
+  YouTube'un web istemcisi tarayıcı olmayan isteği reddettiği için (400 «invalid argument») istekler tarayıcı adıyla
+  gider; çerez, giriş, doğrulama aşma yok. İlk cevap son dakikaların geçmişidir: sayılmaz, inmez.
+- **Kick ve ötekiler** (`ssnOturum.ts`): yayıncının kendi Social Stream Ninja'sı (üçüncü taraf) sohbeti
+  `wss://io.socialstream.ninja/join/OTURUM/4`'e yollar, Tıpış yalnız dinler, SSN'e komut göndermez. Oturum kimliği
+  gizlidir: safeStorage ile şifreli (`ssn-oturum.bin`), ekranda maskeli, depoya ve kayıtlara girmez. Doğrudan bağlı
+  platformların satırı SSN'den alınmaz.
+- **Kick'e doğrudan bağlanılmaz:** Kick otomatik erişimi Cloudflare ile engelliyor; bunu aşan hiçbir yol (gizli pencere,
+  başlık taklidi, tarayıcı oturumu ödünç alma) kullanılmaz. Kick yalnız SSN üzerinden.
 
 ## Lisans ve dil
 Commons Clause + MIT (`LICENSE.md`): kullanılır, değiştirilir, paylaşılır; satılamaz, ücretli hizmetin parçası olamaz.

@@ -50,6 +50,9 @@ interface Davet {
 
 export type Etkinlik = "bos" | "uyku" | "bosta" | "aktif";
 
+/** Bilinen hayvan bilgisi sınırı (kaynak aynı bilgiyi 20 dakikada bir yeniden yollar; düşen yeniden gelir). */
+const EN_COK_BILGI = 4000;
+
 export class Dunya {
   readonly ayar: Ayarlar;
   simdi = 0;
@@ -132,7 +135,16 @@ export class Dunya {
 
   private bilgiGeldi(b: HayvanBilgisi): void {
     const eski = this.bilgiler.get(b.kisi);
+    // En son gelen sona; kalabalık bir yayında tablo sınırlı kalır (sahnedeki ve sözü bekleyen kalır).
+    this.bilgiler.delete(b.kisi);
     this.bilgiler.set(b.kisi, b);
+    if (this.bilgiler.size > EN_COK_BILGI) {
+      for (const k of this.bilgiler.keys()) {
+        if (this.hayvanlar.has(k) || this.bekleyen.has(k)) continue;
+        this.bilgiler.delete(k);
+        break;
+      }
+    }
     const h = this.hayvanlar.get(b.kisi);
     if (h) {
       const buyudu = h.evre < b.evre;

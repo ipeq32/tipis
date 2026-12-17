@@ -130,8 +130,8 @@ export function sayfa(dil) {
   const diger = x('en/', '../');
   const digerDil = x('en', 'tr');
   const slogan = x('Sen yazınca hayvanın sohbete iner.', 'Type in chat, and your pet drops in.');
-  const giris = x('Lumni sohbetinde yazan herkesin bir hayvanı var; yayında sana eşlik ediyor. Sohbete bir “selam” yaz, gözün ekranın altında olsun.',
-    'Everyone who writes in Lumni chat has a pet, and it keeps them company on stream. Say hi in chat and watch the bottom of the screen.');
+  const giris = x('Lumni, Twitch, YouTube ya da Kick sohbetinde yazan herkesin bir hayvanı var; yayında sana eşlik ediyor. Sohbete bir “selam” yaz, gözün ekranın altında olsun.',
+    'Everyone who writes in Lumni, Twitch, YouTube or Kick chat has a pet, and it keeps them company on stream. Say hi in chat and watch the bottom of the screen.');
   const duraklar = [
     ['20:14', x('İlk sözün', 'Your first hello'),
       x('Hayvanın bir ışık huzmesiyle iner. Yere değer değmez başının üstünde ilk sözün belirir: “Selam!”',
@@ -246,7 +246,7 @@ export function sayfa(dil) {
             </div>
           </div>
           <div class="panel">
-            <h2>${sohbet}${x('Lumni sohbeti', 'Lumni chat')}<small>${x('Örnek', 'Example')}</small></h2>
+            <h2>${sohbet}${x('Sohbet', 'Chat')}<small>${x('Örnek', 'Example')}</small></h2>
             <ol id="tipis-sohbet" class="sohbet" aria-live="polite"></ol>
             <ol class="ornek" aria-label="${x('Örnek sohbet', 'Example chat')}">
               ${ornek.map(([ad, renk, metin]) => `<li class="satir"><b class="ad" style="--renk:var(--${renk})">${ad}</b> <span class="metin">${metin}</span></li>`).join('\n              ')}
@@ -303,8 +303,8 @@ export function sayfa(dil) {
         <div class="ortamlar">
           <div>
             <h3>${x('Masaüstü', 'Desktop')}</h3>
-            <p>${x('Windows, macOS ve Linux’ta ekranın altında saydam bir şerit. Tıklamaların arkadaki pencereye geçer. Lumni’de «OBS ile yayın › Sohbet › Social Stream Ninja» bölümündeki bağlantı anahtarını kopyalayıp uygulamanın ayarlarına yapıştırırsın; sohbet için giriş gerekmez. Şimdilik yalnız Linux’ta denendi; Windows ve macOS paketleri henüz denenmedi.',
-              'On Windows, macOS and Linux, your pets walk along a transparent strip at the bottom of the screen. Clicks pass through to the window behind them. Copy the connection key from Lumni’s “OBS ile yayın › Sohbet › Social Stream Ninja” section and paste it into the app’s settings; reading the chat needs no sign-in. So far it has only been tested on Linux; the Windows and macOS packages haven’t been tested yet.')}</p>
+            <p>${x('Windows, macOS ve Linux’ta ekranın altında saydam bir şerit. Tıklamaların arkadaki pencereye geçer. Ayarlarda sohbetini bağlarsın, biri ya da hepsi: Lumni’de «OBS ile yayın › Sohbet › Social Stream Ninja» bölümündeki bağlantı anahtarı, Twitch kanal adı, YouTube kanalı, Kick ve ötekiler için Social Stream Ninja oturumu. Sohbet için giriş gerekmez. Şimdilik yalnız Linux’ta denendi; Windows ve macOS paketleri henüz denenmedi.',
+              'On Windows, macOS and Linux, your pets walk along a transparent strip at the bottom of the screen. Clicks pass through to the window behind them. Connect your chat in the settings, one or all of them: the connection key from Lumni’s “OBS ile yayın › Sohbet › Social Stream Ninja” section, your Twitch channel name, your YouTube channel, or a Social Stream Ninja session for Kick and others. Reading the chat needs no sign-in. So far it has only been tested on Linux; the Windows and macOS packages haven’t been tested yet.')}</p>
             <h3>${x('Hafif', 'Light on your CPU')}</h3>
             <p>${x('Kare hızı sahneye göre ayarlanır: hareket varken 30, durgunken 15, uykuda daha az, kimse yokken hiç. Geliştirme bilgisayarında 16 hayvanla, GPU’ya göre tek çekirdeğin %4–12’si ölçüldü; OBS kipinde uygulamanın kendisi neredeyse hiç işlemci kullanmaz.',
               'The scene runs at 30 frames per second in motion, 15 at rest and fewer while the pets sleep. An empty stage draws no frames. On the development computer, 16 pets used 4–12% of one CPU core, depending on the GPU; in OBS mode the app itself uses almost no CPU.')}</p>
@@ -348,8 +348,12 @@ export function sayfa(dil) {
             'Tıpış has no server of its own. No data about you or your viewers reaches us, and usage isn’t counted.')}</li>
           <li>${x('Lumni’den yalnız okur: bağlantı anahtarıyla kanalının sohbetini; Lumni’de oturum açtıysan kanaldaki hayvanları ve kanalda kimin olduğunu. Lumni’ye hiçbir şey yazmaz.',
             'It only reads from Lumni: your channel’s chat, with your connection key, and, if you sign in to Lumni, the pets in the channel and who is in it. It never writes anything to Lumni.')}</li>
-          <li>${x('Bu bilgisayarda tuttukları: bağlantı anahtarı ve Lumni oturumu (işletim sisteminin anahtar zinciriyle şifreli; anahtar zinciri yoksa oturum diske yazılmaz), ayarlar ve her izleyicinin seçtiği hayvanla, evresi için yazdığı mesaj sayısı. Mesajların kendisi ve Lumni’deki hayvanlar diske yazılmaz.',
-            'What it keeps on this computer: your connection key and Lumni session (encrypted with the operating system’s keychain; without a keychain the session is never written to disk), your settings, and for each viewer the pet they chose and how many messages they have sent, which sets the pet’s stage. The messages themselves and the pets from Lumni are never written to disk.')}</li>
+          <li>${x('Twitch’in sohbetini herkese açık sohbet sunucusundan anonim olarak, YouTube’unkini YouTube’un açılır sohbet penceresinin okuduğu yoldan okur; giriş istemez, hiçbir sohbete yazmaz.',
+            'It reads Twitch chat anonymously from Twitch’s public chat server, and YouTube chat the same way YouTube’s pop-out chat window does. It needs no sign-in and never writes to any chat.')}</li>
+          <li>${x('Kick ve ötekiler Social Stream Ninja ile gelir: sohbeti senin SSN’in okur, SSN’in sunucusu (io.socialstream.ninja) üzerinden Tıpış’a aktarılır. SSN bağımsız bir üçüncü taraftır; Tıpış ona komut göndermez.',
+            'Kick and others come through Social Stream Ninja: your own SSN reads the chat and relays it to Tıpış through SSN’s server (io.socialstream.ninja). SSN is an independent third party; Tıpış never sends it commands.')}</li>
+          <li>${x('Bu bilgisayarda tuttukları: bağlantı anahtarı, Lumni oturumu ve Social Stream Ninja oturum kimliği (işletim sisteminin anahtar zinciriyle şifreli; anahtar zinciri yoksa oturum diske yazılmaz), ayarlar ve her izleyicinin seçtiği hayvanla, evresi için yazdığı mesaj sayısı. Mesajların kendisi ve Lumni’deki hayvanlar diske yazılmaz.',
+            'What it keeps on this computer: your connection key, Lumni session and Social Stream Ninja session ID (encrypted with the operating system’s keychain; without a keychain the session is never written to disk), your settings, and for each viewer the pet they chose and how many messages they have sent, which sets the pet’s stage. The messages themselves and the pets from Lumni are never written to disk.')}</li>
           <li>${x('OBS adresi yalnız bu bilgisayardan açılır (127.0.0.1).',
             'The OBS address only opens on this computer (127.0.0.1).')}</li>
           <li>${x('Güncelleme denetimi GitHub’dan sürüm dosyasını okur, seninle ilgili bir şey göndermez; ayarlardan kapatılabilir. Microsoft Store’dan kurulan kopyayı Store günceller.',
@@ -362,8 +366,8 @@ export function sayfa(dil) {
         <h2>${x('Lisans ve durum', 'License and status')}</h2>
         <p>${x('Kaynak kodu açık (Commons Clause + MIT): kullanabilir, değiştirebilir, paylaşabilirsin; satamaz, ücretli bir ürün ya da hizmetin parçası yapamazsın.',
           'Tıpış is source-available (Commons Clause + MIT). You can use, change and share it, but you can’t sell it or make it part of a paid product or service.')}</p>
-        <p>${x('Tıpış, Lumni kanalları için yapılmış bağımsız bir yan oyundur; Lumni’nin resmî ürünü değildir.',
-          'Tıpış is an independent side game made for Lumni channels; it is not an official Lumni product.')}</p>
+        <p>${x('Tıpış, Lumni kanalları için yapılmış bağımsız bir yan oyundur; Lumni’nin resmî ürünü değildir. Twitch, YouTube, Kick ve Social Stream Ninja ile de bir bağı yoktur.',
+          'Tıpış is an independent side game made for Lumni channels; it is not an official Lumni product, and it isn’t affiliated with Twitch, YouTube, Kick or Social Stream Ninja.')}</p>
         <p><span id="durum" aria-live="polite">${x(`Sürüm ${SURUM} yayında: Windows, macOS ve Linux.`, `Version ${SURUM} is out for Windows, macOS and Linux.`)}</span> <a href="${github}">${x('GitHub’da takip et', 'Follow development on GitHub')}</a></p>
       </section>
     </div>

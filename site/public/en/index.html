@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tıpış: Type in chat, and your pet drops in.</title>
-  <meta name="description" content="Everyone who writes in Lumni chat has a pet, and it keeps them company on stream. Say hi in chat and watch the bottom of the screen.">
+  <meta name="description" content="Everyone who writes in Lumni, Twitch, YouTube or Kick chat has a pet, and it keeps them company on stream. Say hi in chat and watch the bottom of the screen.">
   <meta property="og:title" content="Tıpış">
   <meta property="og:description" content="Type in chat, and your pet drops in.">
   <meta property="og:type" content="website">
@@ -133,7 +133,7 @@
             </div>
           </div>
           <div class="panel">
-            <h2><svg class="simge " aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c0-5 3.5-8 9-8s9 3 9 8-3.5 8-9 8a11 11 0 0 1-4-.8l-5 1.3L4.2 16A8 8 0 0 1 3 12Z"/><path d="M8 12h.1m3.9 0h.1m3.9 0h.1"/></svg>Lumni chat<small>Example</small></h2>
+            <h2><svg class="simge " aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c0-5 3.5-8 9-8s9 3 9 8-3.5 8-9 8a11 11 0 0 1-4-.8l-5 1.3L4.2 16A8 8 0 0 1 3 12Z"/><path d="M8 12h.1m3.9 0h.1m3.9 0h.1"/></svg>Chat<small>Example</small></h2>
             <ol id="tipis-sohbet" class="sohbet" aria-live="polite"></ol>
             <ol class="ornek" aria-label="Example chat">
               <li class="satir"><b class="ad" style="--renk:var(--mor)">Pofi</b> <span class="metin">Who’s here?</span></li>
@@ -163,7 +163,7 @@
       <section id="nasil" class="akis">
         <div>
           <h2>One evening</h2>
-          <p>Everyone who writes in Lumni chat has a pet, and it keeps them company on stream. Say hi in chat and watch the bottom of the screen.</p>
+          <p>Everyone who writes in Lumni, Twitch, YouTube or Kick chat has a pet, and it keeps them company on stream. Say hi in chat and watch the bottom of the screen.</p>
         </div>
         <ol class="zaman">
           <li>
@@ -330,7 +330,7 @@
         <div class="ortamlar">
           <div>
             <h3>Desktop</h3>
-            <p>On Windows, macOS and Linux, your pets walk along a transparent strip at the bottom of the screen. Clicks pass through to the window behind them. Copy the connection key from Lumni’s “OBS ile yayın › Sohbet › Social Stream Ninja” section and paste it into the app’s settings; reading the chat needs no sign-in. So far it has only been tested on Linux; the Windows and macOS packages haven’t been tested yet.</p>
+            <p>On Windows, macOS and Linux, your pets walk along a transparent strip at the bottom of the screen. Clicks pass through to the window behind them. Connect your chat in the settings, one or all of them: the connection key from Lumni’s “OBS ile yayın › Sohbet › Social Stream Ninja” section, your Twitch channel name, your YouTube channel, or a Social Stream Ninja session for Kick and others. Reading the chat needs no sign-in. So far it has only been tested on Linux; the Windows and macOS packages haven’t been tested yet.</p>
             <h3>Light on your CPU</h3>
             <p>The scene runs at 30 frames per second in motion, 15 at rest and fewer while the pets sleep. An empty stage draws no frames. On the development computer, 16 pets used 4–12% of one CPU core, depending on the GPU; in OBS mode the app itself uses almost no CPU.</p>
           </div>
@@ -380,7 +380,9 @@
         <ul>
           <li>Tıpış has no server of its own. No data about you or your viewers reaches us, and usage isn’t counted.</li>
           <li>It only reads from Lumni: your channel’s chat, with your connection key, and, if you sign in to Lumni, the pets in the channel and who is in it. It never writes anything to Lumni.</li>
-          <li>What it keeps on this computer: your connection key and Lumni session (encrypted with the operating system’s keychain; without a keychain the session is never written to disk), your settings, and for each viewer the pet they chose and how many messages they have sent, which sets the pet’s stage. The messages themselves and the pets from Lumni are never written to disk.</li>
+          <li>It reads Twitch chat anonymously from Twitch’s public chat server, and YouTube chat the same way YouTube’s pop-out chat window does. It needs no sign-in and never writes to any chat.</li>
+          <li>Kick and others come through Social Stream Ninja: your own SSN reads the chat and relays it to Tıpış through SSN’s server (io.socialstream.ninja). SSN is an independent third party; Tıpış never sends it commands.</li>
+          <li>What it keeps on this computer: your connection key, Lumni session and Social Stream Ninja session ID (encrypted with the operating system’s keychain; without a keychain the session is never written to disk), your settings, and for each viewer the pet they chose and how many messages they have sent, which sets the pet’s stage. The messages themselves and the pets from Lumni are never written to disk.</li>
           <li>The OBS address only opens on this computer (127.0.0.1).</li>
           <li>The update check reads the version file from GitHub and sends nothing about you; you can turn it off in settings. A copy installed from the Microsoft Store is updated by the Store.</li>
           <li>This site uses no cookies and doesn’t count visits; your theme and language choices are kept only in your browser.</li>
@@ -389,7 +391,7 @@
       <section id="lisans">
         <h2>License and status</h2>
         <p>Tıpış is source-available (Commons Clause + MIT). You can use, change and share it, but you can’t sell it or make it part of a paid product or service.</p>
-        <p>Tıpış is an independent side game made for Lumni channels; it is not an official Lumni product.</p>
+        <p>Tıpış is an independent side game made for Lumni channels; it is not an official Lumni product, and it isn’t affiliated with Twitch, YouTube, Kick or Social Stream Ninja.</p>
         <p><span id="durum" aria-live="polite">Version 0.4.1 is out for Windows, macOS and Linux.</span> <a href="https://github.com/ipeq32/tipis">Follow development on GitHub</a></p>
       </section>
     </div>

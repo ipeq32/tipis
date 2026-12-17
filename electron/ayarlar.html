@@ -70,18 +70,32 @@
     .not { min-height: 1.2em; font-size: 12.5px; color: var(--iyi); margin: 4px 0 0; }
     .not.sorun { color: var(--sorun); }
     footer { color: var(--ikincil); font-size: 12px; text-align: center; margin-top: 6px; }
+    .platform { border-top: 1px solid var(--cizgi); margin-top: 12px; padding-top: 10px; }
+    .platform-bas { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+    .platform-bas b { font-size: 14px; }
+    .durumcuk { font-size: 12px; font-weight: 700; color: var(--ikincil); text-align: right; }
+    .durumcuk.canli { color: var(--iyi); }
+    .durumcuk.bekliyor { color: var(--vurgu); }
+    .durumcuk.sorun { color: var(--sorun); }
+    form.satirlik { display: flex; gap: 8px; }
+    form.satirlik input { flex: 1; min-width: 0; }
+    details { margin: 2px 0 8px; color: var(--ikincil); }
+    details summary { cursor: pointer; font-weight: 700; font-size: 13px; }
+    details ol.adimlar { margin-bottom: 4px; }
   </style>
 </head>
 <body>
   <header>
     <div><h1>Tıpış</h1><div class="surum" id="surum"></div></div>
-    <span class="rozet" id="rozet">Anahtar gerekli</span>
+    <span class="rozet" id="rozet">Bağlantı gerekli</span>
   </header>
   <p class="durum-metni" id="durumMetni"></p>
 
-  <!-- 1. Lumni bağlantısı -->
+  <!-- 1. Sohbet bağlantıları -->
   <section aria-labelledby="b1">
-    <h2 id="b1"><span class="no">1</span> Lumni'ye bağlan</h2>
+    <h2 id="b1"><span class="no">1</span> Sohbete bağlan</h2>
+    <p>Bir ya da birkaçını bağla: hepsinde yazanların hayvanları aynı şeride iner.</p>
+    <div class="platform-bas"><b>Lumni</b><span class="durumcuk" data-kaynak="Lumni"></span></div>
     <div id="bagliDegil">
       <ol class="adimlar">
         <li>Lumni'de <b>OBS ile yayın › Sohbet › Social Stream Ninja</b> bölümünü aç.</li>
@@ -101,6 +115,46 @@
       <span><button type="button" id="degistir">Değiştir</button> <button type="button" class="sade" id="kaldir">Kaldır</button></span>
     </div>
     <p class="not" id="anahtarNotu" role="status"></p>
+
+    <div class="platform" data-platform="twitch">
+      <div class="platform-bas"><b>Twitch</b><span class="durumcuk" data-kaynak="Twitch"></span></div>
+      <form class="satirlik">
+        <input type="text" autocomplete="off" spellcheck="false" placeholder="kanal adı ya da twitch.tv/…" aria-label="Twitch kanal adı" />
+        <button type="submit" class="ana">Bağla</button>
+      </form>
+      <div class="bagli" hidden><span>twitch.tv/<b class="deger"></b></span><button type="button" class="sade kaldir">Kaldır</button></div>
+      <p class="not" role="status"></p>
+    </div>
+
+    <div class="platform" data-platform="youtube">
+      <div class="platform-bas"><b>YouTube</b><span class="durumcuk" data-kaynak="YouTube"></span></div>
+      <form class="satirlik">
+        <input type="text" autocomplete="off" spellcheck="false" placeholder="@kanal ya da yayın bağlantısı" aria-label="YouTube kanalı ya da yayın bağlantısı" />
+        <button type="submit" class="ana">Bağla</button>
+      </form>
+      <div class="bagli" hidden><span><b class="deger"></b></span><button type="button" class="sade kaldir">Kaldır</button></div>
+      <p class="ipucu" data-ipucu>Kanalını yazarsan canlı yayınını kendisi bulur; yayın bitince yenisini bekler.</p>
+      <p class="not" role="status"></p>
+    </div>
+
+    <div class="platform" data-platform="ssn">
+      <div class="platform-bas"><b>Kick ve diğerleri</b><span class="durumcuk" data-kaynak="Social Stream Ninja"></span></div>
+      <details>
+        <summary>Social Stream Ninja ile bağlan</summary>
+        <ol class="adimlar">
+          <li><b>Social Stream Ninja</b> eklentisini ya da uygulamasını kur, Kick (TikTok, Facebook…) sohbetini onunla aç.</li>
+          <li>SSN ayarlarında <b>Global settings › Mechanics</b>: <b>Enable remote API control of extension</b> ve <b>Send chat messages to API server</b> açık olsun.</li>
+          <li>SSN'in <b>oturum kimliğini</b> (session ID) aşağıya yapıştır.</li>
+        </ol>
+        <p class="ipucu">Sohbet SSN'in sunucusu üzerinden gelir. Twitch ve YouTube'u yukarıdan bağladıysan onları SSN'den ayrıca almaz.</p>
+      </details>
+      <form class="satirlik">
+        <input type="password" autocomplete="off" spellcheck="false" placeholder="oturum kimliği" aria-label="Social Stream Ninja oturum kimliği" />
+        <button type="submit" class="ana">Bağla</button>
+      </form>
+      <div class="bagli" hidden><span>Oturum: <span class="anahtar deger"></span></span><button type="button" class="sade kaldir">Kaldır</button></div>
+      <p class="not" role="status"></p>
+    </div>
   </section>
 
   <!-- 2. Nerede -->
@@ -147,6 +201,7 @@
       <label class="secim"><input type="radio" name="kimler" value="herkes" /><b>Herkesin</b><small>Lumni hayvanı olmayana Tıpış bir hayvan verir.</small></label>
       <label class="secim"><input type="radio" name="kimler" value="sahipler" /><b>Yalnız hayvanı olanların</b><small>Lumni'de yumurtası çatlamış olanlar.</small></label>
     </div>
+    <p class="ipucu">Bu seçim Lumni sohbeti için. Twitch, YouTube ve Kick'te yazan herkese Tıpış bir hayvan verir.</p>
   </section>
 
   <!-- Görünüm -->
@@ -189,7 +244,7 @@
     <div class="satir" id="guncellemeOtomatikSatiri"><label class="anahtarci"><input type="checkbox" id="guncellemeOtomatik" /> Kendiliğinden denetle (açılışta ve 6 saatte bir)</label></div>
   </section>
 
-  <footer>Tıpış Lumni'ye hiçbir şey yazmaz; yalnız kanalının sohbetini okur.</footer>
+  <footer>Tıpış hiçbir sohbete yazmaz; yalnız okur.</footer>
 
   <script>
     const T = window.tipisAyar;
@@ -207,6 +262,8 @@
     function goster(g) {
       son = g;
       const { ayar, anahtar, durum, obsAdresi, komutAdresi } = g;
+      const pl = g.platformlar || {};
+      const hicBiri = !anahtar && !pl.twitch && !pl.youtube && !pl.ssn;
       const gu = g.guncelleme || {};
       $("surum").textContent = `Sürüm ${gu.surum || ""}`;
 
@@ -214,13 +271,34 @@
       const rozet = $("rozet");
       rozet.className = "rozet";
       let metin = "";
-      if (!anahtar) { rozet.textContent = "Anahtar gerekli"; metin = "Lumni anahtarını ekleyince sohbetinde yazanların hayvanları iner."; }
+      if (hicBiri) { rozet.textContent = "Bağlantı gerekli"; metin = "Lumni, Twitch, YouTube ya da Kick sohbetini bağlayınca yazanların hayvanları iner."; }
       else if (durum?.tip === "bagli") {
         rozet.classList.add("canli"); rozet.textContent = "Canlı";
-        metin = durum.uyari || (g.lumni && g.kimler === "sahipler" ? "Lumni sohbeti okunuyor; Lumni hayvanı olanların hayvanı iner." : "Lumni sohbeti okunuyor; yazan herkesin hayvanı iner.");
+        metin = durum.uyari || `${durum.kanalAdi} sohbeti okunuyor; ` + (g.lumni && g.kimler === "sahipler" ? "Lumni'de yalnız hayvanı olanların hayvanı iner." : "yazan herkesin hayvanı iner.");
       }
       else if (durum?.tip === "hata") { rozet.textContent = "Sorun"; metin = durum.neden; }
-      else { rozet.classList.add("bekliyor"); rozet.textContent = "Bağlanıyor"; metin = "Lumni'ye bağlanıyor…"; }
+      else { rozet.classList.add("bekliyor"); rozet.textContent = "Bağlanıyor"; metin = durum?.not || "Sohbete bağlanıyor…"; }
+
+      // Her bağlantının kendi durumu
+      const kaynaklar = Object.fromEntries((g.kaynaklar || []).map((k) => [k.ad, k.durum]));
+      for (const el of document.querySelectorAll("[data-kaynak]")) {
+        const d = kaynaklar[el.dataset.kaynak];
+        el.className = "durumcuk";
+        el.textContent = "";
+        if (!d) continue;
+        if (d.tip === "bagli") { el.classList.add(d.uyari ? "bekliyor" : "canli"); el.textContent = d.uyari ? "Okunuyor (uyarı var)" : "Okunuyor"; }
+        else if (d.tip === "hata") { el.classList.add("sorun"); el.textContent = d.neden; }
+        else { el.classList.add("bekliyor"); el.textContent = d.not || "Bağlanıyor…"; }
+      }
+      for (const kutu of document.querySelectorAll("[data-platform]")) {
+        const tur = kutu.dataset.platform;
+        const deger = pl[tur];
+        kutu.querySelector("form").hidden = !!deger;
+        kutu.querySelector(".bagli").hidden = !deger;
+        kutu.querySelector(".deger").textContent = tur === "youtube" && deger ? deger.replace(/^video:/, "yayın: ").replace(/^(channel|c|user)\//, "kanal: ") : deger || "";
+        const ipucu = kutu.querySelector("[data-ipucu]");
+        if (ipucu) ipucu.hidden = !!deger;
+      }
       $("durumMetni").textContent = metin;
 
       // 1. bağlantı
@@ -244,7 +322,7 @@
       $("lumniAd").textContent = g.lumni ? (g.lumni.misafir ? "Misafir" : g.lumni.ad || "Lumni hesabı") + (g.lumni.kalici ? "" : " (Tıpış kapanınca kapanır: bu bilgisayarda güvenli saklanamıyor)") : "";
       $("lumniAc").disabled = !anahtar || g.girisAcik;
       $("lumniAc").textContent = g.girisAcik ? "Lumni penceresi açık…" : "Lumni'de oturum aç";
-      $("lumniIpucu").textContent = anahtar ? "Google ile giriş bu pencerede çalışmayabilir; e-posta ya da telefon koduyla gir." : "Önce 1. adımda Lumni'ye bağlan.";
+      $("lumniIpucu").textContent = anahtar ? "Google ile giriş bu pencerede çalışmayabilir; e-posta ya da telefon koduyla gir." : "Önce 1. adımda Lumni anahtarını ekle.";
       if (g.lumniNotu) not("lumniNotu", g.lumniNotu.metin, !g.lumniNotu.ok);
       for (const r of document.querySelectorAll("input[name=kimler]")) {
         r.checked = r.value === (g.lumni ? g.kimler : "herkes");
@@ -285,6 +363,25 @@
     $("degistir").addEventListener("click", () => { degistiriyor = true; goster(son); $("anahtar").focus(); });
     $("vazgec").addEventListener("click", () => { degistiriyor = false; $("anahtar").value = ""; goster(son); });
     $("kaldir").addEventListener("click", async () => { goster(await T.anahtarSil()); not("anahtarNotu", "Anahtar kaldırıldı; hayvanlar artık inmez."); });
+
+    // Twitch, YouTube, Social Stream Ninja
+    for (const kutu of document.querySelectorAll("[data-platform]")) {
+      const tur = kutu.dataset.platform;
+      const notEl = kutu.querySelector(".not");
+      const yaz = (metin, sorun = false) => {
+        notEl.textContent = metin || "";
+        notEl.classList.toggle("sorun", !!sorun);
+        if (metin && !sorun) setTimeout(() => { if (notEl.textContent === metin) notEl.textContent = ""; }, 3500);
+      };
+      kutu.querySelector("form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const girdi = kutu.querySelector("input");
+        const r = await T.platformYaz(tur, girdi.value);
+        if (r.ok) { girdi.value = ""; goster(r); yaz("Bağlandı. Sohbette biri yazınca hayvanı iner."); }
+        else yaz(r.neden, true);
+      });
+      kutu.querySelector(".kaldir").addEventListener("click", async () => { goster(await T.platformSil(tur)); yaz("Kaldırıldı."); });
+    }
 
     // Ayarlar seçildiği an uygulanır.
     async function uygula(degisim) {

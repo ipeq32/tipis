@@ -1,9 +1,10 @@
-// Tıpış masaüstü: olay merkezi (Lumni ya da demo, tek bağlantı) + gösterim:
+// Tıpış masaüstü: olay merkezi (Lumni, Twitch, YouTube, Social Stream Ninja; geliştirmede demo) + gösterim:
 //   - masaüstü şeridi: ekranın altında saydam, tıklamaları arkaya geçiren pencere
 //   - OBS kipi: 127.0.0.1 üzerinde küçük sunucu; OBS «Tarayıcı kaynağı» bu adresi açar, çizimi OBS yapar
 //   - ikisi birden
 // Lumni bağlantısı: yayıncının Lumni'den kopyaladığı bağlantı anahtarı (lumni_ssn_…, «OBS ile yayın › Sohbet › Social
-// Stream Ninja»); bu bilgisayarda şifreli saklanır. Giriş, oturum yok. Demo yalnız geliştirmede (--demo).
+// Stream Ninja»); bu bilgisayarda şifreli saklanır. Twitch ve YouTube: yalnız kanal adı (ayarlar.json). Kick ve
+// ötekiler: Social Stream Ninja oturum kimliği (gizli; şifreli saklanır). Demo yalnız geliştirmede (--demo).
 //
 // Elle denemeler:
 //   electron . --demo                    demo sohbetle aç
@@ -85,6 +86,8 @@ const GORUNUMLER = ["masaustu", "obs", "ikisi"];
 const VARSAYILAN = {
   boy: 96, yukseklik: 320, hayvan: 24, kalite: "yuksek", gorunur: true, gorunum: "masaustu", obsPort: 43117,
   kimler: "herkes", // Lumni oturumu açıkken: «herkes» ya da «sahipler» (yalnız Lumni hayvanı olanlar)
+  twitch: null, // Twitch kanal adı
+  youtube: null, // YouTube kanalı (@ad) ya da yayını (video:KİMLİK)
   guncelleme: { denetle: true, duyurulan: null },
 };
 const DEMO = process.argv.includes("--demo") || process.env.TIPIS_DEMO === "1"; // yalnız geliştirme ve ölçüm
@@ -96,6 +99,7 @@ function ayarOku() {
     const a = { ...VARSAYILAN, ...JSON.parse(fs.readFileSync(path.join(klasor, "ayarlar.json"), "utf8")) };
     if (!GORUNUMLER.includes(a.gorunum)) a.gorunum = "masaustu";
     if (a.kimler !== "sahipler") a.kimler = "herkes";
+    for (const k of ["twitch", "youtube"]) if (typeof a[k] !== "string" || a[k].length > 120) a[k] = null;
     a.guncelleme = { ...VARSAYILAN.guncelleme, ...(a.guncelleme ?? {}) };
     return a;
   } catch {
@@ -132,6 +136,24 @@ function anahtarYaz(a) {
 }
 const maskele = (a) => (a ? `${a.slice(0, 14)}…${a.slice(-4)}` : null);
 
+// --- Social Stream Ninja oturum kimliği (Kick ve ötekiler): kimde varsa oturumu okuyabilir; anahtar gibi şifreli saklanır.
+const ssnYolu = () => path.join(klasor, "ssn-oturum.bin");
+function ssnOku() {
+  try {
+    const ham = fs.readFileSync(ssnYolu());
+    const metin = (safeStorage.isEncryptionAvailable() ? safeStorage.decryptString(ham) : ham.toString("utf8")).trim();
+    return M.ssnOturumu(metin);
+  } catch {
+    return null;
+  }
+}
+function ssnYaz(o) {
+  if (!o) return fs.rmSync(ssnYolu(), { force: true });
+  guvenliYaz(ssnYolu(), safeStorage.isEncryptionAvailable() ? safeStorage.encryptString(o) : Buffer.from(o, "utf8"));
+}
+// Ayar penceresi yayında görünebilir: kısa kimlikten hiçbir şey, uzundan yalnız son iki harf.
+const ssnMaskele = (o) => (o ? (o.length >= 10 ? `••••${o.slice(-2)}` : "••••") : null);
+
 // --- İsteğe bağlı Lumni oturumu (gerçek hayvanlar, yayından çıkan): anahtar zinciriyle şifreli. Yalnız okumak için
 // kullanılır. Gerçek bir anahtar zinciri yoksa (Linux'ta «basic_text») hesabın yenileme jetonu diske YAZILMAZ: oturum
 // yalnız bellekte kalır, Tıpış kapanınca yeniden açılır.
@@ -163,8 +185,18 @@ function hafizaKur() {
   }
   const kaydet = () => {
     hafizaZamani = null;
+    // Taşmada önce öteki platformların en eskileri gider (twitch:, yt:, kick:…): kalabalık bir Twitch, Lumni
+    // izleyicilerinin seçtiği türü ve izini silmesin. Lumni kimlikleri öneksiz (ya da «ad:») kalır.
     const kisiler = Object.keys(hafizaVeri);
-    if (kisiler.length > 5000) for (const k of kisiler.slice(0, kisiler.length - 5000)) delete hafizaVeri[k];
+    let fazla = kisiler.length - 5000;
+    for (const k of kisiler) {
+      if (fazla <= 0) break;
+      if (/^[a-z0-9_-]+:/.test(k) && !k.startsWith("ad:")) (delete hafizaVeri[k], fazla--);
+    }
+    for (const k of kisiler) {
+      if (fazla <= 0) break;
+      if (k in hafizaVeri) (delete hafizaVeri[k], fazla--);
+    }
     try {
       guvenliYaz(hafizaYolu(), JSON.stringify(hafizaVeri));
     } catch {}
@@ -185,6 +217,7 @@ function hafizaKur() {
 let merkez = null;
 let M = null; // merkez paketi (dist-merkez/merkez.cjs)
 let anahtar = null;
+let ssnOturum = null;
 let hafiza = null;
 let lumniOturum = null;
 let lumniSurum = 0; // her yeni oturumda (giriş, çıkış) artar: merkez aynı oturumun okuyucusunu korur
@@ -214,7 +247,7 @@ function merkezBaslat() {
         },
       }
     : null;
-  merkez.baslat({ anahtar, demo: DEMO, hafiza, api: SSN_API, lumni });
+  merkez.baslat({ anahtar, twitch: ayar.twitch, youtube: ayar.youtube, ssnOturum, demo: DEMO, hafiza, api: SSN_API, lumni });
 }
 
 let girisPenceresi = null;
@@ -395,6 +428,8 @@ function ayarGorunumu() {
     guncelleme: { ...(guncelleyici?.durum ?? { durum: "bos", surum: app.getVersion() }), denetle: ayar.guncelleme.denetle !== false },
     anahtar: maskele(anahtar),
     durum: merkez.durum,
+    platformlar: { twitch: ayar.twitch, youtube: ayar.youtube, ssn: ssnMaskele(ssnOturum) },
+    kaynaklar: merkez.kaynakDurumlari,
     lumni: lumniOturum ? { ad: lumniOturum.ad ?? null, misafir: !!lumniOturum.misafir, kalici: oturumSaklanir() } : null,
     lumniNotu: lumniNotu && Date.now() - lumniNotu.zaman < 8000 ? { ok: lumniNotu.ok, metin: lumniNotu.metin } : null,
     girisAcik: !!girisPenceresi,
@@ -416,9 +451,9 @@ function durumMetni() {
   const d = merkez?.durum;
   if (!d) return "Açılıyor…";
   if (d.tip === "hata") return `Sorun: ${d.neden}`.slice(0, 80);
-  if (d.tip === "baglaniyor") return "Lumni'ye bağlanıyor…";
+  if (d.tip === "baglaniyor") return (d.not || "Bağlanıyor…").slice(0, 80);
   if (d.uyari) return d.uyari.slice(0, 80);
-  return d.kanalAdi === "Demo sohbet" ? "Demo sohbet (geliştirme)" : "Lumni'ye bağlı";
+  return d.kanalAdi === "Demo sohbet" ? "Demo sohbet (geliştirme)" : `Bağlı: ${d.kanalAdi}`.slice(0, 80);
 }
 
 function menuKur() {
@@ -432,7 +467,7 @@ function menuKur() {
   };
   const menu = Menu.buildFromTemplate([
     { label: durumMetni(), enabled: false },
-    { label: "Ayarlar ve Lumni bağlantısı…", click: ayarPenceresiAc },
+    { label: "Ayarlar ve sohbet bağlantıları…", click: ayarPenceresiAc },
     ...guncellemeMenusu(),
     { type: "separator" },
     {
@@ -524,6 +559,7 @@ if (KARE) {
     anahtar = anahtarOku();
     hafiza = hafizaKur();
     M = require(path.join(KOK, "dist-merkez", "merkez.cjs"));
+    ssnOturum = ssnOku();
     lumniOturum = oturumOku();
     merkez = new M.Merkez();
     merkez.dinle({ olay: () => {}, durum: () => (menuKur(), ayarDuyur()) });
@@ -552,6 +588,40 @@ if (KARE) {
       merkezBaslat();
       menuKur();
       return { ok: true, ...ayarGorunumu() };
+    });
+    // Twitch, YouTube, Social Stream Ninja: girilen biçim burada denetlenir (kanal adresi de olur).
+    const PLATFORMLAR = {
+      twitch: { coz: (g) => M.twitchKanali(g), yanlis: "Bu bir Twitch kanal adına benzemiyor (ör. kanaladi ya da twitch.tv/kanaladi)." },
+      youtube: { coz: (g) => M.youtubeHedefi(g), yanlis: "Bu bir YouTube kanalına ya da yayın bağlantısına benzemiyor (ör. @kanaladi)." },
+      ssn: { coz: (g) => M.ssnOturumu(g), yanlis: "Bu bir Social Stream Ninja oturum kimliğine benzemiyor." },
+    };
+    ipcMain.handle("platform:yaz", (_e, tur, girdi) => {
+      const p = PLATFORMLAR[tur];
+      if (!p) return { ok: false, neden: "Bilinmeyen platform." };
+      const deger = p.coz(String(girdi ?? "").slice(0, 300));
+      if (!deger) return { ok: false, neden: p.yanlis };
+      if (tur === "ssn") {
+        ssnOturum = deger;
+        ssnYaz(deger);
+      } else {
+        ayar[tur] = deger;
+        ayarYaz();
+      }
+      merkezBaslat();
+      menuKur();
+      return { ok: true, ...ayarGorunumu() };
+    });
+    ipcMain.handle("platform:sil", (_e, tur) => {
+      if (tur === "ssn") {
+        ssnOturum = null;
+        ssnYaz(null);
+      } else if (tur === "twitch" || tur === "youtube") {
+        ayar[tur] = null;
+        ayarYaz();
+      } else return ayarGorunumu();
+      merkezBaslat();
+      menuKur();
+      return ayarGorunumu();
     });
     ipcMain.handle("lumni:ac", () => {
       lumniGirisi();
@@ -610,8 +680,9 @@ if (KARE) {
 
     tepsi = new Tray(simge());
     await gorunumUygula();
-    // İlk açılış (anahtar yok) ya da kip değişimiyle yeniden açılış: ayar penceresi kendiliğinden açılır.
-    if ((!anahtar && !DEMO) || process.argv.includes("--ayarlar")) ayarPenceresiAc();
+    // İlk açılış (hiçbir sohbet bağlı değil) ya da kip değişimiyle yeniden açılış: ayar penceresi kendiliğinden açılır.
+    const sohbetVar = anahtar || ayar.twitch || ayar.youtube || ssnOturum;
+    if ((!sohbetVar && !DEMO) || process.argv.includes("--ayarlar")) ayarPenceresiAc();
     // Ekran değişince yalnız şeridin sınırı güncellenir (sayfa yeniden yüklenmez; sahne yerinde kalır).
     let ekranZamani = null;
     screen.on("display-metrics-changed", () => {

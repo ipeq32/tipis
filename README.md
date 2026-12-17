@@ -2,8 +2,8 @@
 
 **Sen yazınca hayvanın sohbete iner.**
 
-Tıpış, [Lumni](https://lumni.live) kanalları için yapılmış bağımsız bir yan oyun (Lumni'nin resmî ürünü değildir). Lumni
-sohbetinde yazan herkesin bir hayvanı olur: kişi konuştukça hayvanı gökten süzülüp ekranın altına iner, sözü başının
+Tıpış, [Lumni](https://lumni.live) kanalları için yapılmış bağımsız bir yan oyun (Lumni'nin resmî ürünü değildir); Twitch,
+YouTube ve Kick sohbetlerini de okur. Sohbette yazan herkesin bir hayvanı olur: kişi konuştukça hayvanı gökten süzülüp ekranın altına iner, sözü başının
 üstünde balon olur. Hayvanlar gezinir, karşılıklı konuşanlar buluşur, davet edip rıza alanlar toz bulutunda kapışır,
 sessizleşenler kıvrılıp uyur.
 
@@ -15,9 +15,16 @@ sessizleşenler kıvrılıp uyur.
 ## Kurulum ve bağlantı
 
 1. Sürümler sayfasından sistemine uyan paketi indir, kur, aç. İlk açılışta ayar penceresi gelir.
-2. Lumni'de **OBS ile yayın › Sohbet › Social Stream Ninja** bölümünü aç, **Bağlantı anahtarı**'nın yanındaki
-   **Kopyala**'ya bas (anahtar `lumni_ssn_` ile başlar).
-3. Tıpış'ın ayarlarına yapıştır, «Bağla». Giriş gerekmez; sohbet o andan sonra canlı okunur.
+2. **Sohbete bağlan** (biri ya da birkaçı; hepsinin hayvanları aynı şeride iner):
+   - **Lumni:** Lumni'de **OBS ile yayın › Sohbet › Social Stream Ninja** bölümünü aç, **Bağlantı anahtarı**'nın
+     yanındaki **Kopyala**'ya bas (anahtar `lumni_ssn_` ile başlar), Tıpış'a yapıştır.
+   - **Twitch:** kanal adını yaz (`kanaladi` ya da `twitch.tv/kanaladi`).
+   - **YouTube:** kanalını (`@kanaladi`) ya da yayın bağlantısını yaz. Kanal verirsen canlı yayını kendisi bulur, yayın
+     bitince yenisini bekler.
+   - **Kick ve diğerleri:** [Social Stream Ninja](https://socialstream.ninja) ile. SSN'de Kick (TikTok, Facebook…)
+     sohbetini aç; **Global settings › Mechanics**'te **Enable remote API control of extension** ve **Send chat
+     messages to API server**'ı aç; SSN'in oturum kimliğini Tıpış'a yapıştır.
+3. «Bağla». Giriş gerekmez; sohbet o andan sonra canlı okunur.
 4. **Nerede gösterilsin**: masaüstü şeridi, OBS tarayıcı kaynağı ya da ikisi.
 5. İsteğe bağlı **Lumni hayvanları**: «Lumni'de oturum aç» ile Lumni'nin kendi sayfasında bir kez gir (e-posta ya da
    telefon koduyla; Google gömülü pencerede çalışmayabilir) ya da misafir kal. O zaman kişilerin Lumni'de yumurtadan
@@ -31,7 +38,9 @@ sessizleşenler kıvrılıp uyur.
 | **İkisi birden** | Aynı sahne hem masaüstünde hem yayında. |
 | **Komutlar kartı** | İzleyiciler ne yazacağını görsün: ikinci bir tarayıcı kaynağı `http://127.0.0.1:43117/komutlar` (520 × 320; alt şerit için `?yon=yatay`, sırayla göstermek için `?tek`, büyütmek için `?olcek=1.3`). |
 
-Kurulu uygulamada demo ya da uydurma veri yoktur: anahtar girilmeden sahne boş kalır.
+Kurulu uygulamada demo ya da uydurma veri yoktur: sohbet bağlanmadan sahne boş kalır. Kalabalık sohbette her bağlantıdan
+saniyede en çok 6, hepsinden 8 söz balonla iner (işlemci bütçesi); fazlası balonsuz iner, hayvan yine iner ve büyür.
+`!` komutları hiç sınırlanmaz.
 
 **Güncelleme uygulamanın içinden:** Tıpış açılıştan bir dakika sonra ve altı saatte bir yeni sürüme bakar (ayarlardan
 kapatılabilir; istekle kişiye ya da bilgisayara dair hiçbir veri gitmez). Yeni sürüm bildirimle duyurulur; tepsi
@@ -48,7 +57,8 @@ küçük, genç, olgun). Hepsi **koddan üretilir** (`src/sahne/`): tek iskelet,
 
 - Kişinin ilk sözünde hayvanı kimliğinden sabit bir türle gelir; sohbete `!hayvan kedi` yazarak türünü kendisi seçer.
 - **Yazdıkça büyür:** 5 sözde küçük, 20 sözde genç, 60 sözde olgun. Satın alınmaz, sohbetle kazanılır.
-- Seçilen tür ve söz sayısı bu bilgisayarda (`hayvanlar.json`) tutulur; sohbet metni hiçbir yere yazılmaz.
+- Seçilen tür ve söz sayısı, kişinin platformdaki kimliğiyle bu bilgisayarda (`hayvanlar.json`) tutulur; sohbet metni
+  hiçbir yere yazılmaz.
 - Lumni'nin bağlantı ucu kişinin Lumni'deki yumurta hayvanını göndermediği için o hayvanlar gösterilemiyor.
 
 ## Sohbet komutları
@@ -123,12 +133,27 @@ npx tauri build --no-bundle                       # src-tauri/target/release/tip
 node scripts/olc.mjs --kabuk=tauri --senaryo=yogun
 ```
 
-## Lumni bağlantısı
+## Sohbet bağlantıları
 
-Tıpış, Lumni'nin Social Stream Ninja için açtığı **resmî okuma ucunu** kullanır (`POST https://app.lumni.live/api/ssn/olaylar`,
+Tıpış hiçbir sohbete yazmaz, yalnız okur.
+
+**Lumni.** Tıpış, Lumni'nin Social Stream Ninja için açtığı **resmî okuma ucunu** kullanır (`POST https://app.lumni.live/api/ssn/olaylar`,
 yetki yalnız bağlantı anahtarında). Lumni'ye **hiçbir şey yazmaz**, kanalda izleyici olarak sayılmaz, sohbet metnini
 kaydetmez. Anahtar bu bilgisayarda işletim sisteminin anahtar zinciriyle şifreli saklanır; Lumni'de anahtarı yenilersen ya
 da bağlantıyı kapatırsan Tıpış bunu söyler, yenisini yapıştırırsın. Ayrıntı: [docs/lumni-entegrasyon.md](docs/lumni-entegrasyon.md).
+
+**Twitch.** Twitch'in herkese açık sohbet sunucusuna (IRC) anonim izleyici olarak bağlanır: giriş, jeton, uygulama izni
+yok. Silinen mesajın balonu kalkar, kanaldan yasaklananın hayvanı ayrılır.
+
+**YouTube.** YouTube'un kendi açılır sohbet penceresinin okuduğu yoldan okur; API anahtarı ve giriş gerekmez. Resmî bir
+API değildir: YouTube sayfasını değiştirirse sohbet bir süre okunamayabilir (ayarlarda «Sorun» yazar, sahne bozulmaz,
+güncellemeyle düzelir).
+
+**Kick ve diğerleri.** Kick otomatik erişimi engellediği için Tıpış Kick'e doğrudan bağlanmaz; sohbeti yayıncının kendi
+[Social Stream Ninja](https://github.com/steveseguin/social_stream)'sı okur ve SSN'in aktarma sunucusuna
+(`io.socialstream.ninja`) yollar, Tıpış o oturumu dinler. SSN bağımsız, kaynak kodu açık bir üçüncü taraftır; sohbet
+onun sunucusundan geçer. Oturum kimliği gizlidir (kimde varsa oturumunu okuyabilir): Tıpış onu bu bilgisayarda şifreli
+saklar ve SSN'e hiçbir komut göndermez. Twitch ya da YouTube'u ayrıca bağladıysan onların satırları SSN'den alınmaz.
 
 ## Geliştirme
 
@@ -147,8 +172,9 @@ Sayfa parametreleri: `kaynak=ipc|sse` (uygulamadan), `demo`, `kopru`, `boy` (px)
 ```
 src/cekirdek/   saf simülasyon: dünya, komutlar, balon metni (three.js'siz, test edilir)
 src/sahne/      three.js: hayvan yapıcı, türler, canlandırma, çizici, balon ve parçacık katmanı
-src/kaynak/     olay kaynakları: Lumni bağlantı anahtarı (ssn), demo, gömülü köprü, uzak (IPC / SSE)
-src/merkez/     olay merkezi (Electron ana süreci): tek bağlantı, şerit ve OBS'e dağıtım, hayvan hafızası
+src/kaynak/     olay kaynakları: Lumni (ssn), Twitch, YouTube, Social Stream Ninja oturumu, ortak yol (sohbet), demo,
+                gömülü köprü, uzak (IPC / SSE)
+src/merkez/     olay merkezi (Electron ana süreci): bütün bağlantılar, şerit ve OBS'e dağıtım, hayvan hafızası
 electron/       masaüstü şeridi, tepsi, ayar penceresi, OBS yerel sunucusu
 src-tauri/      Electron'suz deneme (Tauri)
 scripts/        ölçüm (olc.mjs), tür görselleri, yerel deneme
