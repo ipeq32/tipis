@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Apple onayı için gereken katı modda (hardened runtime) Tıpış'a yalnız V8'in anında derleyicisi açık kalır.
+     Uygulama Developer ID ile imzalanınca paketler.yml katı modu açar ve electron-builder'ı buraya yönlendirir. -->
+<plist version="1.0">
+<dict>
+    <key>com.apple.security.cs.allow-jit</key>
+    <true/>
+</dict>
+</plist>

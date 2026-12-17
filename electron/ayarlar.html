@@ -186,7 +186,7 @@
       <button type="button" id="guncellemeKur" class="ana" hidden>Şimdi güncelle</button>
       <button type="button" id="guncellemeDenetle">Güncellemeleri denetle</button>
     </div>
-    <div class="satir"><label class="anahtarci"><input type="checkbox" id="guncellemeOtomatik" /> Kendiliğinden denetle (açılışta ve 6 saatte bir)</label></div>
+    <div class="satir" id="guncellemeOtomatikSatiri"><label class="anahtarci"><input type="checkbox" id="guncellemeOtomatik" /> Kendiliğinden denetle (açılışta ve 6 saatte bir)</label></div>
   </section>
 
   <footer>Tıpış Lumni'ye hiçbir şey yazmaz; yalnız kanalının sohbetini okur.</footer>
@@ -264,10 +264,12 @@
         iniyor: `Güncelleme iniyor… %${gu.yuzde ?? 0}`,
         kuruluyor: "Güncelleme kuruluyor; Tıpış birazdan yeniden açılacak.",
         hata: `Güncelleme olmadı: ${gu.hata || "bilinmeyen hata"}`,
+        store: `Tıpış ${gu.surum}. Güncellemeleri Microsoft Store kurar.`,
       }[gu.durum] || `Tıpış ${gu.surum}.`;
       $("guncellemeKur").hidden = !(gu.durum === "var" || (gu.durum === "hata" && gu.yeni));
       $("guncellemeDenetle").disabled = ["denetleniyor", "iniyor", "kuruluyor"].includes(gu.durum);
       $("guncellemeOtomatik").checked = gu.denetle !== false;
+      $("guncellemeDenetle").hidden = $("guncellemeOtomatikSatiri").hidden = gu.durum === "store";
     }
 
     T.oku().then(goster);

@@ -341,6 +341,23 @@ export function sayfa(dil) {
           ${x('Bir kez kurman yeter: Tıpış yeni sürümü kendisi haber verir, tek tıkla güncellenir.', 'You only install it once: Tıpış lets you know about new versions and updates itself in one click.')}
           <a href="${github}/releases">${x('Bütün sürümler', 'All releases')}</a></p>
       </section>
+      <section id="${x('gizlilik', 'privacy')}" class="gizlilik">
+        <h2>${x('Gizlilik', 'Privacy')}</h2>
+        <ul>
+          <li>${x('Tıpış’ın bir sunucusu yok. Senden ya da izleyicilerinden bize hiçbir veri gelmez, kullanım sayılmaz.',
+            'Tıpış has no server of its own. No data about you or your viewers reaches us, and usage isn’t counted.')}</li>
+          <li>${x('Lumni’den yalnız okur: bağlantı anahtarıyla kanalının sohbetini; Lumni’de oturum açtıysan kanaldaki hayvanları ve kanalda kimin olduğunu. Lumni’ye hiçbir şey yazmaz.',
+            'It only reads from Lumni: your channel’s chat, with your connection key, and, if you sign in to Lumni, the pets in the channel and who is in it. It never writes anything to Lumni.')}</li>
+          <li>${x('Bu bilgisayarda tuttukları: bağlantı anahtarı ve Lumni oturumu (işletim sisteminin anahtar zinciriyle şifreli; anahtar zinciri yoksa oturum diske yazılmaz), ayarlar ve her izleyicinin seçtiği hayvanla, evresi için yazdığı mesaj sayısı. Mesajların kendisi ve Lumni’deki hayvanlar diske yazılmaz.',
+            'What it keeps on this computer: your connection key and Lumni session (encrypted with the operating system’s keychain; without a keychain the session is never written to disk), your settings, and for each viewer the pet they chose and how many messages they have sent, which sets the pet’s stage. The messages themselves and the pets from Lumni are never written to disk.')}</li>
+          <li>${x('OBS adresi yalnız bu bilgisayardan açılır (127.0.0.1).',
+            'The OBS address only opens on this computer (127.0.0.1).')}</li>
+          <li>${x('Güncelleme denetimi GitHub’dan sürüm dosyasını okur, seninle ilgili bir şey göndermez; ayarlardan kapatılabilir. Microsoft Store’dan kurulan kopyayı Store günceller.',
+            'The update check reads the version file from GitHub and sends nothing about you; you can turn it off in settings. A copy installed from the Microsoft Store is updated by the Store.')}</li>
+          <li>${x('Bu site çerez kullanmaz ve ziyaretleri saymaz; tema ve dil seçimin yalnız tarayıcında saklanır.',
+            'This site uses no cookies and doesn’t count visits; your theme and language choices are kept only in your browser.')}</li>
+        </ul>
+      </section>
       <section id="lisans">
         <h2>${x('Lisans ve durum', 'License and status')}</h2>
         <p>${x('Kaynak kodu açık (Commons Clause + MIT): kullanabilir, değiştirebilir, paylaşabilirsin; satamaz, ücretli bir ürün ya da hizmetin parçası yapamazsın.',
@@ -356,6 +373,7 @@ export function sayfa(dil) {
     <a href="https://lumni.live">Lumni</a>
     <a href="${github}">GitHub</a>
     <a href="${lisans}">${x('Lisans', 'License')}</a>
+    <a href="#${x('gizlilik', 'privacy')}">${x('Gizlilik', 'Privacy')}</a>
   </footer>
   <script type="module" src="${kok}js/site.js"></script>
   <script type="module" src="${kok}js/sahne.js"></script>

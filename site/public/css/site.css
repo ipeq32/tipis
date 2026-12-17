@@ -435,7 +435,11 @@ dd { margin-top: .85rem; }
 .sistemler strong { position: absolute; top: -.85rem; left: 1rem; color: var(--yesil); background: var(--yuzey); border-radius: 1rem; padding: .15rem .7rem; font-size: var(--kucuk); }
 .sistemler p { font-size: 1rem; }
 .paketler { display: flex; flex-wrap: wrap; gap: .6rem 1rem; margin-top: 1.25rem; font-size: 1rem; }
-#lisans h2 { font-size: var(--orta-boy); }
+#lisans h2, .gizlilik h2 { font-size: var(--orta-boy); }
+.gizlilik ul { max-width: 70ch; margin-top: 1rem; padding-left: 1.2rem; list-style: disc; color: var(--ikincil); }
+.gizlilik li { text-wrap: pretty; }
+.gizlilik li + li { margin-top: .6rem; }
+.gizlilik li::marker { color: var(--vurgu); }
 footer { padding-block: 2rem; flex-wrap: wrap; }
 footer .marka { margin-right: auto; }
 

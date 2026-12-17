@@ -18,6 +18,8 @@ const IS_LINUX = process.platform === "linux";
 const IS_WIN = process.platform === "win32";
 const arg = (ad) => process.argv.find((a) => a.startsWith(`--${ad}=`))?.slice(ad.length + 3) ?? null;
 const KARE = arg("kare");
+// --bilgi=dosya: sürümü, Store kopyası mı ve güncelleme türünü JSON yazıp çıkar (paket denemesi için).
+const BILGI = arg("bilgi");
 
 // --- GPU ve platform (Pofuduk'tan): Linux'ta X11 (XWayland) şart (pencere konumu ve tıklama geçirme), çift GPU'lu
 // makinede tümleşik GPU (az güç). Yazılımla çizim yalnız TIPIS_GPU=software ile (işlemciyi yakar).
@@ -36,7 +38,7 @@ const KARE = arg("kare");
   const zaman = Number(process.env.TIPIS_YENIDEN);
   const yenidenAcildi = zaman > 1e12 && Math.abs(Date.now() - zaman) < 60_000;
   delete process.env.TIPIS_YENIDEN;
-  if ((x11Gerek || mesaGerek) && !yenidenAcildi && !KARE) {
+  if ((x11Gerek || mesaGerek) && !yenidenAcildi && !KARE && !BILGI) {
     const env = { ...process.env, TIPIS_YENIDEN: String(Date.now()) };
     if (mesaVar) Object.assign(env, { __GLX_VENDOR_LIBRARY_NAME: "mesa", __EGL_VENDOR_LIBRARY_FILENAMES: mesa });
     const exe = process.env.APPIMAGE || process.execPath;
@@ -473,7 +475,7 @@ function menuKur() {
 
 function guncellemeMenusu() {
   const g = guncelleyici?.durum;
-  if (!g) return [];
+  if (!g || g.durum === "store") return [];
   if (g.durum === "var" || g.durum === "hata" && g.yeni) return [{ label: `Güncelle: Tıpış ${g.yeni}`, click: () => guncelleyici.kur() }];
   if (g.durum === "iniyor") return [{ label: `Güncelleme iniyor… %${g.yuzde ?? 0}`, enabled: false }];
   if (g.durum === "kuruluyor") return [{ label: "Güncelleme kuruluyor…", enabled: false }];
@@ -508,6 +510,10 @@ async function kareAl() {
 
 if (KARE) {
   app.whenReady().then(kareAl);
+} else if (BILGI) {
+  const { kurulumTuru } = require("./guncelleme.cjs");
+  fs.writeFileSync(BILGI, JSON.stringify({ surum: app.getVersion(), windowsStore: !!process.windowsStore, guncelleme: kurulumTuru() }));
+  app.exit(0);
 } else if (!app.requestSingleInstanceLock()) {
   app.exit(0);
 } else {

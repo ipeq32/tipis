@@ -5,7 +5,9 @@
 // saatte bir okunur (kişi ayarlardan kapatmadıysa). İstekle kişiye ya da bilgisayara dair hiçbir veri gitmez. Yeni sürüm
 // yalnız DUYURULUR; kişi «Güncelle» deyince indirilir, sha512 ile doğrulanır, kurulur ve Tıpış yeniden açılır.
 //   Windows (NSIS kurulum), Linux AppImage ve .deb (yönetici parolası polkit ile): electron-updater.
-//   macOS: uygulama geliştirici imzalı değil (Apple'ın güncelleyicisi imza ister): kurGuncelleMac paketi kendisi değiştirir.
+//   macOS: kurMac paketi kendisi değiştirir (indirilen .zip'teki uygulama da Developer ID imzalı ve Apple onaylı; imzasız
+//   eski bir kopya da aynı yolla güncellenir).
+//   Microsoft Store kopyası (process.windowsStore): Store günceller, burada hiçbir şey denetlenmez.
 //   Kendini değiştiremeyen kopya (kaynak koddan, .rpm, polkit'siz .deb, disk görüntüsünden açılan) sürümler sayfasını açar.
 
 const { app, shell, net } = require("electron");
@@ -39,9 +41,10 @@ function macPaketi() {
   return b.endsWith(".app") ? b : null;
 }
 
-/** Bu kopya kendini nasıl güncelleyebilir: nsis | appimage | deb | mac | elle (sürümler sayfası). */
+/** Bu kopya kendini nasıl güncelleyebilir: nsis | appimage | deb | mac | store (Store günceller) | elle (sürümler sayfası). */
 function kurulumTuru() {
   if (!app.isPackaged) return "elle";
+  if (process.windowsStore) return "store";
   if (process.platform === "win32") {
     try {
       return fs.readdirSync(path.dirname(process.execPath)).some((n) => /^Uninstall .*\.exe$/i.test(n)) ? "nsis" : "elle";
@@ -83,13 +86,13 @@ class Guncelleyici {
     this.degisti = degisti;
     this.duyur = duyur;
     this.tur = kurulumTuru();
-    this.durum = { durum: "bos", surum: app.getVersion(), tur: this.tur, sayfa: SAYFA };
+    this.durum = { durum: this.tur === "store" ? "store" : "bos", surum: app.getVersion(), tur: this.tur, sayfa: SAYFA };
     this.gu = null;
     this.bilgi = null;
   }
 
   acik() {
-    return app.isPackaged && this.ayar().denetle !== false;
+    return app.isPackaged && this.tur !== "store" && this.ayar().denetle !== false;
   }
   koy(p) {
     this.durum = { ...this.durum, ...p };
@@ -129,6 +132,7 @@ class Guncelleyici {
 
   /** elle: ayarlardan istendi (güncel / hata gösterilir); değilse sessiz. */
   async denetle(elle = false) {
+    if (this.tur === "store") return this.durum;
     if (!app.isPackaged) {
       if (elle) this.koy({ durum: "hata", hata: "Kaynak koddan çalışıyor: güncellemek için git pull yeterli." });
       return this.durum;
@@ -173,7 +177,7 @@ class Guncelleyici {
 
   /** Duyurulan sürümü indir, doğrula, kur, yeniden aç. */
   async kur() {
-    if (this.durum.durum !== "var" && this.durum.durum !== "hata") return this.durum;
+    if (this.tur === "store" || (this.durum.durum !== "var" && this.durum.durum !== "hata")) return this.durum;
     if (!this.bilgi) {
       await this.denetle(true);
       if (this.durum.durum !== "var") return this.durum;

@@ -100,6 +100,26 @@
       "language": "1055",
       "buildUniversalInstaller": false
     },
+    "appx": {
+      "identityName": "Tipis.Test",
+      "publisher": "CN=Tipis Test",
+      "publisherDisplayName": "Tunahan İPEK",
+      "applicationId": "Tipis",
+      "displayName": "Tıpış",
+      "languages": [
+        "tr-TR",
+        "en-US"
+      ],
+      "backgroundColor": "transparent",
+      "capabilities": [
+        "runFullTrust"
+      ],
+      "customManifestPath": "appxmanifest.xml",
+      "minVersion": "10.0.17763.0",
+      "maxVersionTested": "10.0.26100.0",
+      "artifactName": "Tipis-${version}-store-${arch}.${ext}"
+    },
+    "appxManifestCreated": "./scripts/appx-surum.cjs",
     "mac": {
       "target": [
         {
