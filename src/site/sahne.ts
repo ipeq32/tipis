@@ -8,6 +8,7 @@ import { adEsle, komutOku } from "../cekirdek/metin";
 import { ozet } from "../cekirdek/rastgele";
 import type { KaynakOlayi, Tur } from "../cekirdek/tipler";
 import { DemoKaynak } from "../kaynak/demo";
+import { hayvanKomutu } from "../kaynak/ssn";
 import { Cizici } from "../sahne/cizici";
 
 const kap = document.getElementById("tipis-sahne");
@@ -39,7 +40,7 @@ if (kap && webglVar()) {
   demo.kisiDegistir(0, "Pofi", "panda", 4);
   const kadro = demo.kadro;
   const ZIYARETCI_TURLERI: Tur[] = ["kedi", "tilki", "tavsan", "koala", "tekboynuz", "kopek", "aslan", "rakun"];
-  const ziyaretciTuru = ZIYARETCI_TURLERI[Math.floor(Math.random() * ZIYARETCI_TURLERI.length)];
+  let ziyaretciTuru = ZIYARETCI_TURLERI[Math.floor(Math.random() * ZIYARETCI_TURLERI.length)];
 
   const satirlar: HTMLLIElement[] = [];
   function satir(ad: string, metin: string, ben: boolean, kisi: string): void {
@@ -72,6 +73,8 @@ if (kap && webglVar()) {
   function gonder(metin: string): void {
     metin = metin.trim().slice(0, 90);
     if (!metin) return;
+    const secim = hayvanKomutu(metin); // «!hayvan kedi»: ziyaretçinin hayvanı o türe döner
+    if (secim) ziyaretciTuru = secim;
     const komut = komutOku(metin);
     const anilan = /@(\S.*)$/u.exec(metin)?.[1];
     const hedef = anilan ? adEsle(anilan, kadro) : null;

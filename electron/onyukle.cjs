@@ -1,12 +1,11 @@
-// Ayar penceresinin köprüsü: ayarlar, Lumni bağlantısı ve OBS adresi. Node erişimi yok.
+// Ayar penceresinin köprüsü: ayarlar, Lumni bağlantı anahtarı ve OBS adresi. Node erişimi yok.
 const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("tipisAyar", {
   oku: () => ipcRenderer.invoke("ayar:oku"),
   yaz: (a) => ipcRenderer.invoke("ayar:yaz", a),
-  lumniAc: () => ipcRenderer.invoke("lumni:ac"),
-  lumniAl: () => ipcRenderer.invoke("lumni:al"),
-  lumniCik: () => ipcRenderer.invoke("lumni:cik"),
+  anahtarYaz: (a) => ipcRenderer.invoke("anahtar:yaz", a),
+  anahtarSil: () => ipcRenderer.invoke("anahtar:sil"),
   obsKopyala: () => ipcRenderer.invoke("obs:kopyala"),
   degisince: (fn) => {
     const f = (_e, v) => fn(v);

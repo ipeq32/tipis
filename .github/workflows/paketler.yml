@@ -83,7 +83,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           D=$(mktemp -d); echo '{"demo":true,"gorunum":"obs","obsPort":43117}' > "$D/ayarlar.json"
-          TIPIS_AYAR_KLASORU="$D" TIPIS_YENIDEN=$(date +%s%3N) xvfb-run -a paket/linux-unpacked/tipis --no-sandbox &
+          TIPIS_AYAR_KLASORU="$D" TIPIS_YENIDEN=$(date +%s%3N) xvfb-run -a paket/linux-unpacked/tipis --no-sandbox --demo &
           sleep 12
           curl -sf -o /dev/null http://127.0.0.1:43117/obs/index.html
           test "$(timeout 5 curl -sN http://127.0.0.1:43117/olaylar | grep -c '^event: olay' || true)" -gt 0
@@ -93,7 +93,7 @@ jobs:
         run: |
           if [ "$(uname -m)" = arm64 ]; then APP="paket/mac-arm64/Tipis.app"; else APP="paket/mac/Tipis.app"; fi
           D=$(mktemp -d); echo '{"demo":true,"gorunum":"obs","obsPort":43117}' > "$D/ayarlar.json"
-          TIPIS_AYAR_KLASORU="$D" "$APP/Contents/MacOS/Tipis" &
+          TIPIS_AYAR_KLASORU="$D" "$APP/Contents/MacOS/Tipis" --demo &
           sleep 12
           curl -sf -o /dev/null http://127.0.0.1:43117/obs/index.html
           test "$( (curl -sN --max-time 5 http://127.0.0.1:43117/olaylar || true) | grep -c '^event: olay')" -gt 0
@@ -105,7 +105,7 @@ jobs:
           $d = New-Item -ItemType Directory -Force -Path (Join-Path $env:RUNNER_TEMP "tipis-ayar")
           '{"demo":true,"gorunum":"obs","obsPort":43117}' | Set-Content -Encoding utf8 (Join-Path $d "ayarlar.json")
           $env:TIPIS_AYAR_KLASORU = $d.FullName
-          Start-Process -FilePath "paket\win-unpacked\Tipis.exe"
+          Start-Process -FilePath "paket\win-unpacked\Tipis.exe" -ArgumentList "--demo"
           Start-Sleep -Seconds 12
           if ((Invoke-WebRequest -UseBasicParsing http://127.0.0.1:43117/obs/index.html).StatusCode -ne 200) { exit 1 }
 

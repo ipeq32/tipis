@@ -138,7 +138,7 @@ async function olc(anahtar, s) {
   const bildirim = KABUK === "tauri" ? await bildirimSunucusu() : null;
   const c = bildirim
     ? spawn(TAURI, [], { env: { ...env, TIPIS_SORGU: `${s.sorgu}&olcumAdresi=http://127.0.0.1:${bildirim.port}` }, stdio: "ignore" })
-    : spawn(elektron, [kok, "--ozone-platform=x11", ...(s.sorgu ? [`--sorgu=${s.sorgu}`] : [])], { env, stdio: "ignore" });
+    : spawn(elektron, [kok, "--ozone-platform=x11", ...(s.ayar ? ["--demo"] : []), ...(s.sorgu ? [`--sorgu=${s.sorgu}`] : [])], { env, stdio: "ignore" });
   await bekle(ISINMA * 1000);
 
   const agac0 = surecAgaci(c.pid);

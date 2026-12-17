@@ -242,3 +242,14 @@ describe("inceleme düzeltmeleri", () => {
     expect(d.hayvanlar.has("a")).toBe(false);
   });
 });
+
+describe("ikram", () => {
+  it("yazmadan ikram edenin hayvanı iner ve yere değince kutlar", () => {
+    const d = new Dunya({}, tohumlu(14));
+    d.olay(bilgi("a"));
+    d.olay({ tip: "ikram", kisi: "a", ad: "A", adet: 2 });
+    expect(d.hayvanlar.get("a")!.durum).toBe("iniyor");
+    ilerle(d, 4);
+    expect(d.efektleriAl().some((e) => e.tip === "konfeti")).toBe(true);
+  });
+});

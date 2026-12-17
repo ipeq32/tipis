@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tıpış: Sen yazınca hayvanın sohbete iner.</title>
-  <meta name="description" content="Lumni’de yumurtadan çıkardığın hayvan artık yayında sana eşlik ediyor. Sohbete bir “selam” yaz, gözün ekranın altında olsun.">
+  <meta name="description" content="Lumni sohbetinde yazan herkesin bir hayvanı var; yayında sana eşlik ediyor. Sohbete bir “selam” yaz, gözün ekranın altında olsun.">
   <meta property="og:title" content="Tıpış">
   <meta property="og:description" content="Sen yazınca hayvanın sohbete iner.">
   <meta property="og:type" content="website">
@@ -163,7 +163,7 @@
       <section id="nasil" class="akis">
         <div>
           <h2>Bir akşam</h2>
-          <p>Lumni’de yumurtadan çıkardığın hayvan artık yayında sana eşlik ediyor. Sohbete bir “selam” yaz, gözün ekranın altında olsun.</p>
+          <p>Lumni sohbetinde yazan herkesin bir hayvanı var; yayında sana eşlik ediyor. Sohbete bir “selam” yaz, gözün ekranın altında olsun.</p>
         </div>
         <ol class="zaman">
           <li>
@@ -184,14 +184,14 @@
           </li>
           <li>
             <span>Ertesi akşam</span>
-            <div><h3>Yine buradasınız</h3><p>Bir “selam” daha, yine aynı ışık. Lumni’deki hayvanın büyüdüyse bu kez biraz daha büyük iner.</p></div>
+            <div><h3>Yine buradasınız</h3><p>Bir “selam” daha, yine aynı ışık. Dün akşam çok yazdıysan hayvanın bu kez biraz daha büyük iner.</p></div>
           </li>
         </ol>
       </section>
       <section id="hayvanlar" aria-labelledby="suru-baslik">
         <h2 id="suru-baslik">28 hayvan, dört evre</h2>
-        <p>Lumni’deki yumurtadan hangisi çıktıysa o iner. Hepsi koddan üretilir: tek iskelet, türe göre kulak, burun, kuyruk, yele, boynuz.</p>
-        <p>Yavru, küçük, genç, olgun. Büyüdükçe sahnede de boyu uzar.</p>
+        <p>İlk sözünde sana bir hayvan düşer; istersen sohbete <code>!hayvan kedi</code> yazıp türünü kendin seçersin. Hepsi koddan üretilir: tek iskelet, türe göre kulak, burun, kuyruk, yele, boynuz.</p>
+        <p>Yavru, küçük, genç, olgun. Yazdıkça büyür; satın alınmaz, sohbetle kazanılır.</p>
         <a class="atla" href="#komutlar">Galeriyi atla</a>
         <ul class="suru">
           <li>
@@ -314,6 +314,7 @@
           <div><dt><button type="button" class="komut-cipi" data-komut="!zıpla">!zıpla</button></dt><dd>Zıplar.</dd></div>
           <div><dt><button type="button" class="komut-cipi" data-komut="!dans">!dans</button></dt><dd>Dans eder.</dd></div>
           <div><dt><button type="button" class="komut-cipi" data-komut="!uyu">!uyu</button></dt><dd>Kıvrılıp uyur.</dd></div>
+          <div><dt><button type="button" class="komut-cipi" data-komut="!hayvan kedi">!hayvan kedi</button></dt><dd>Hayvanının türünü seçer (28 tür).</dd></div>
           <div><dt><button type="button" class="komut-cipi" data-komut="!selam @Pofi">!selam @ad</button></dt><dd>Selam vermeye koşar.</dd></div>
           <div><dt><button type="button" class="komut-cipi" data-komut="!sarıl @Pofi">!sarıl @ad</button></dt><dd>Sarılmaya koşar.</dd></div>
           <div><dt><button type="button" class="komut-cipi" data-komut="!kapış @Pofi">!kapış @ad</button></dt><dd>Kapışmaya davet et.</dd></div>
@@ -328,7 +329,7 @@
         <div class="ortamlar">
           <div>
             <h3>Masaüstü</h3>
-            <p>Windows, macOS ve Linux’ta ekranın altında saydam bir şerit. Tıklamaların arkadaki pencereye geçer. Lumni’ye uygulamanın içinden, Lumni’nin kendi sayfasında girersin; kanalını ayarlardan seçersin. Şimdilik yalnız Linux’ta denendi; Windows ve macOS paketleri henüz denenmedi.</p>
+            <p>Windows, macOS ve Linux’ta ekranın altında saydam bir şerit. Tıklamaların arkadaki pencereye geçer. Lumni’de «OBS ile yayın › Sohbet › Social Stream Ninja» bölümündeki bağlantı anahtarını kopyalayıp uygulamanın ayarlarına yapıştırırsın; giriş gerekmez. Şimdilik yalnız Linux’ta denendi; Windows ve macOS paketleri henüz denenmedi.</p>
             <h3>Hafif</h3>
             <p>Kare hızı sahneye göre ayarlanır: hareket varken 30, durgunken 15, uykuda daha az, kimse yokken hiç. Geliştirme bilgisayarında 16 hayvanla, GPU’ya göre tek çekirdeğin %4–12’si ölçüldü; OBS kipinde uygulamanın kendisi neredeyse hiç işlemci kullanmaz.</p>
           </div>
@@ -348,25 +349,25 @@
       </section>
       <section id="indir" data-depo="ipeq32/tipis">
         <h2>İndir</h2>
-        <p id="surum">Tıpış 0.1.0</p>
+        <p id="surum">Tıpış 0.2.0</p>
         <div class="sistemler" data-eksik="Bu sistem için henüz paket yok">
           <article id="windows" data-indir="Windows için indir">
             <h3>Windows</h3>
             <strong hidden>Senin sistemin</strong>
             <p>x64 / ARM64</p>
-            <div class="paketler"><a href="https://github.com/ipeq32/tipis/releases/download/v0.1.0/Tipis-0.1.0-win-x64.exe" download>x64 (.exe)</a><a href="https://github.com/ipeq32/tipis/releases/download/v0.1.0/Tipis-0.1.0-win-arm64.exe" download>ARM64 (.exe)</a></div>
+            <div class="paketler"><a href="https://github.com/ipeq32/tipis/releases/download/v0.2.0/Tipis-0.2.0-win-x64.exe" download>x64 (.exe)</a><a href="https://github.com/ipeq32/tipis/releases/download/v0.2.0/Tipis-0.2.0-win-arm64.exe" download>ARM64 (.exe)</a></div>
           </article>
           <article id="mac" data-indir="macOS için indir">
             <h3>macOS</h3>
             <strong hidden>Senin sistemin</strong>
             <p>Apple Silicon / Intel</p>
-            <div class="paketler"><a href="https://github.com/ipeq32/tipis/releases/download/v0.1.0/Tipis-0.1.0-mac-arm64.dmg" download>Apple Silicon (.dmg)</a><a href="https://github.com/ipeq32/tipis/releases/download/v0.1.0/Tipis-0.1.0-mac-x64.dmg" download>Intel (.dmg)</a></div>
+            <div class="paketler"><a href="https://github.com/ipeq32/tipis/releases/download/v0.2.0/Tipis-0.2.0-mac-arm64.dmg" download>Apple Silicon (.dmg)</a><a href="https://github.com/ipeq32/tipis/releases/download/v0.2.0/Tipis-0.2.0-mac-x64.dmg" download>Intel (.dmg)</a></div>
           </article>
           <article id="linux" data-indir="Linux için indir">
             <h3>Linux</h3>
             <strong hidden>Senin sistemin</strong>
             <p>AppImage / DEB / RPM</p>
-            <div class="paketler"><a href="https://github.com/ipeq32/tipis/releases/download/v0.1.0/Tipis-0.1.0-linux-x86_64.AppImage" download>AppImage</a><a href="https://github.com/ipeq32/tipis/releases/download/v0.1.0/Tipis-0.1.0-linux-amd64.deb" download>DEB</a><a href="https://github.com/ipeq32/tipis/releases/download/v0.1.0/Tipis-0.1.0-linux-x86_64.rpm" download>RPM</a></div>
+            <div class="paketler"><a href="https://github.com/ipeq32/tipis/releases/download/v0.2.0/Tipis-0.2.0-linux-x86_64.AppImage" download>AppImage</a><a href="https://github.com/ipeq32/tipis/releases/download/v0.2.0/Tipis-0.2.0-linux-amd64.deb" download>DEB</a><a href="https://github.com/ipeq32/tipis/releases/download/v0.2.0/Tipis-0.2.0-linux-x86_64.rpm" download>RPM</a></div>
           </article>
         </div>
         <p>Paketler henüz imzasız. Windows «Windows bilgisayarınızı korudu» derse «Ek bilgi», sonra «Yine de çalıştır». macOS’ta ilk açılışta uygulamaya sağ tıklayıp «Aç». Linux’ta AppImage’a çalıştırma izni ver (<code>chmod +x</code>).
@@ -376,7 +377,7 @@
         <h2>Lisans ve durum</h2>
         <p>Kaynak kodu açık (Commons Clause + MIT): kullanabilir, değiştirebilir, paylaşabilirsin; satamaz, ücretli bir ürün ya da hizmetin parçası yapamazsın.</p>
         <p>Tıpış, Lumni kanalları için yapılmış bağımsız bir yan oyundur; Lumni’nin resmî ürünü değildir.</p>
-        <p><span id="durum" aria-live="polite">Sürüm 0.1.0 yayında: Windows, macOS ve Linux.</span> <a href="https://github.com/ipeq32/tipis">GitHub’da takip et</a></p>
+        <p><span id="durum" aria-live="polite">Sürüm 0.2.0 yayında: Windows, macOS ve Linux.</span> <a href="https://github.com/ipeq32/tipis">GitHub’da takip et</a></p>
       </section>
     </div>
   </main>

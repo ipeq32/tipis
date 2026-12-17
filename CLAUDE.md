@@ -17,7 +17,7 @@ yalnız gerçek mesajla hareketlenir); kapışma **rızayla** (davet edilen `!ka
   Ölçülmemiş sayı yazma.
 
 ## Kabuklar
-- **Electron** (`electron/`): asıl paket. Olay merkezi ana süreçte; şerit (IPC) ve OBS kipi (127.0.0.1 sunucusu, GPU kapalı).
+- **Electron** (`electron/`): asıl paket. Olay merkezi ana süreçte (Lumni anahtarı kaynağı); şerit (IPC) ve OBS kipi (127.0.0.1 sunucusu, GPU kapalı).
 - **Tauri** (`src-tauri/`): Electron'suz deneme. Linux'ta aynı GPU yolunda WebKitGTK ~1.6–2× işlemci harcadı, bellek
   kazancı görülmedi (README tablosu); pakete girmez. Ölçümde GPU yolunu eşitle (`olc.mjs --mesa=0` ya da varsayılan).
   Windows/macOS'ta ölçülmeden «daha hafif» denmez.
@@ -30,12 +30,14 @@ yalnız gerçek mesajla hareketlenir); kapışma **rızayla** (davet edilen `!ka
 - Görsel denetim: `npx electron . --kare=/tmp/k.png --sorgu='vitrin=kedi,panda&onizleme=1&boy=200'`.
 
 ## Lumni sözleşmesi (yalnız okuma)
-Lumni tarafında hiçbir şey değiştirilmez; bağlantı kişinin kendi girişinden gelir: `electron/lumni-giris.cjs` Lumni'nin kendi sayfasını açar, «Bu oturumu kullan»da oturum (sb-…-auth-token)
-ve herkese açık bağlantı bilgisi (isteklerdeki apikey) çalışma anında alınır; sitenin kopyası silinir. Depoya, pakete,
-.env'e Lumni anahtarı KONMAZ. Bot denetimi atlatılmaz (giriş gerçek kişiyle Lumni'nin sitesinde olur).
-`src/kaynak/lumni.ts` (ana süreçte, `src/merkez` üzerinden): `channels` → `channelflow:<id>` (+ `gizlendi`, `duzenlendi`,
-`hayvan`/`isaret` dürtüsü → yeniden sor, yoksa `hayvansiz`) → `read_channel_events` → `kanal_hayvanlari_sohbet`.
-Lumni'ye **hiçbir şey yazılmaz**; sohbet metni diske yazılmaz.
+Lumni tarafında hiçbir şey değiştirilmez. Bağlantı = yayıncının Lumni'den kopyaladığı **bağlantı anahtarı** (`lumni_ssn_…`,
+«OBS ile yayın › Sohbet › Social Stream Ninja»): `POST https://app.lumni.live/api/ssn/olaylar` (Bearer anahtar, `{son,
+istek}`), ayrıntı `docs/lumni-entegrasyon.md`. Giriş/oturum/Supabase YOK (eski giriş penceresi yolu çalışmadı, kaldırıldı).
+Anahtar depoya, pakete, .env'e KONMAZ; safeStorage ile şifreli saklanır. `/api/ssn/yaz` kullanılmaz: Lumni'ye **hiçbir şey
+yazılmaz**; sohbet metni diske yazılmaz. Uç kişinin Lumni hayvanını taşımaz: tür kimlikten sabit ya da `!hayvan`, evre söz
+sayısıyla (yerel `hayvanlar.json`).
+Kurulu uygulamada **demo yok** (kullanıcı isteği): anahtar yoksa sahne boş, ayar penceresi açılır. Demo yalnız `--demo`
+(geliştirme, ölçüm, CI) ve sitede.
 
 ## Lisans ve dil
 Commons Clause + MIT (`LICENSE.md`): kullanılır, değiştirilir, paylaşılır; satılamaz, ücretli hizmetin parçası olamaz.

@@ -1,7 +1,8 @@
 // Web girişi: masaüstü şeridi (Electron), OBS tarayıcı kaynağı ve Lumni'ye gömme aynı sayfayı kullanır.
 // Adres parametreleri:
-//   ?kanal=ad        Lumni kanalına bağlan (yoksa demo)
-//   ?demo            demo sohbeti (Lumni'siz)
+//   ?kaynak=ipc|sse  olaylar masaüstü uygulamasından (şerit: IPC, OBS: yerel sunucu); Lumni bağlantısı orada
+//   ?demo            uydurma sohbet (yalnız site, geliştirme, ölçüm; kurulu uygulamada yok)
+//   (parametresiz: boş sahne)
 //   ?kopru=origin    üst pencereden postMessage ile olay al (Lumni web'e gömme)
 //   ?boy=96          olgun hayvanın boyu (px)
 //   ?hayvan=24       aynı anda en çok hayvan
@@ -52,14 +53,11 @@ function durum(metin: string | null, kalici = false): void {
   if (metin && !kalici) durumZamani = setTimeout(() => (durumKutusu.hidden = true), 6000);
 }
 
-async function kaynakSec(): Promise<Kaynak> {
-  const kanal = p.get("kanal")?.trim();
+async function kaynakSec(): Promise<Kaynak | null> {
   const kopru = p.get("kopru");
   const uzak = p.get("kaynak");
-  const bildir = (d: BaglantiDurumu) => {
-    if (d.tip === "hata") durum(d.neden, true);
-    else if (d.tip === "bagli") durum(null);
-  };
+  // Masaüstü şeridinde ve OBS'te durum yazısı ekrana (yayına) çıkmaz: durum tepside ve ayarlarda görünür.
+  const bildir = (_d: BaglantiDurumu) => {};
   if (uzak === "ipc" || uzak === "sse") {
     const { IpcKaynak, SseKaynak } = await import("../kaynak/uzak");
     return uzak === "ipc" ? new IpcKaynak(bildir) : new SseKaynak(bildir);
@@ -68,14 +66,8 @@ async function kaynakSec(): Promise<Kaynak> {
     const { KopruKaynak } = await import("../kaynak/kopru");
     return new KopruKaynak(kopru);
   }
-  if (kanal && !p.has("demo")) {
-    const { LumniKaynak } = await import("../kaynak/lumni");
-    return new LumniKaynak(kanal, (d) => {
-      if (d.tip === "hata") durum(d.neden, true);
-      else if (d.tip === "bagli") durum(`${d.kanalAdi} kanalına bağlandı`);
-      else durum("Lumni'ye bağlanıyor…", true);
-    });
-  }
+  // Demo yalnız açıkça istenince (site, geliştirme, ölçüm). Parametresiz sayfa boş sahnedir.
+  if (!p.has("demo")) return null;
   return new DemoKaynak({
     tohum: sayi("tohum", 42, 1, 1e6),
     kisiSayisi: sayi("kisi", 8, 1, 24),

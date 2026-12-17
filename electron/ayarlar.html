@@ -15,9 +15,9 @@
     h2 { margin: 0 0 8px; font-size: 15px; font-weight: 800; }
     p { margin: 6px 0; color: #CBBFD6; }
     label { font-weight: 600; }
-    input[type=text] { width: 100%; padding: 9px 11px; border-radius: 10px; border: 2px solid #5A4A72; background: #241D3B;
+    input[type=text], input[type=password] { width: 100%; padding: 9px 11px; border-radius: 10px; border: 2px solid #5A4A72; background: #241D3B;
       color: #F6EFE6; font: inherit; }
-    input[type=text]:focus { outline: none; border-color: #FF9F43; }
+    input[type=text]:focus, input[type=password]:focus { outline: none; border-color: #FF9F43; }
     .sira { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .secenek { display: flex; gap: 6px; align-items: center; margin: 3px 14px 3px 0; font-weight: 600; }
     button { padding: 8px 12px; border-radius: 10px; border: 2px solid #5A4A72; background: #241D3B; color: #F6EFE6;
@@ -37,24 +37,22 @@
   <p class="alt">Lumni kanalının hayvanları ekranına insin.</p>
 
   <section>
-    <h2>Lumni bağlantısı</h2>
-    <p id="lumniDurum">Bağlı değil.</p>
-    <p class="kucuk" id="lumniYol">1. «Lumni'yi aç» de. 2. Açılan Lumni penceresinde giriş yap ya da bir kanala misafir gir. 3. Buraya dönüp «Bu oturumu kullan»a bas.</p>
-    <div class="sira">
-      <button id="lumniAc">Lumni'yi aç</button>
-      <button id="lumniAl" class="ana">Bu oturumu kullan</button>
-      <button id="lumniCik">Çıkış yap</button>
-    </div>
-    <p class="kucuk">Tıpış Lumni'ye hiçbir şey yazmaz; yalnız seçtiğin kanalın sohbetini okur. Oturumun bu bilgisayarda şifreli durur.</p>
+    <h2>Lumni bağlantı anahtarı</h2>
+    <p id="durum" role="status">Bağlı değil.</p>
+    <p class="kucuk">Lumni'de: <b>OBS ile yayın › Sohbet › Social Stream Ninja</b> bölümünü aç, <b>Bağlantı anahtarı</b>'nın
+      yanındaki <b>Kopyala</b>'ya bas ve buraya yapıştır. Anahtar <code style="display:inline;padding:1px 5px;white-space:nowrap;word-break:normal">lumni_ssn_</code> ile başlar.</p>
+    <form id="anahtarFormu">
+      <input id="anahtar" type="password" autocomplete="off" spellcheck="false" placeholder="lumni_ssn_…" aria-label="Lumni bağlantı anahtarı" />
+      <div class="sira" style="margin-top:8px">
+        <button type="submit" class="ana">Anahtarı kaydet</button>
+        <button type="button" id="anahtarSil">Anahtarı sil</button>
+      </div>
+    </form>
+    <p class="kucuk">Tıpış bu anahtarla kanalının sohbetini yalnız okur; Lumni'ye hiçbir şey yazmaz. Anahtar bu bilgisayarda şifreli durur.
+      Lumni'de anahtarı yenilersen ya da bağlantıyı kapatırsan buraya yenisini yapıştır.</p>
   </section>
 
   <form id="f">
-    <section>
-      <h2>Kanal</h2>
-      <input id="kanal" name="kanal" type="text" maxlength="64" autocomplete="off" placeholder="Kanalın adı (lumni.live/… kısmı)" />
-      <div class="sira" style="margin-top:8px"><label class="secenek"><input id="demo" name="demo" type="checkbox" /> Demo sohbet (Lumni'ye bağlanmadan)</label></div>
-    </section>
-
     <section>
       <h2>Nerede gösterilsin</h2>
       <div class="sira">
@@ -76,6 +74,9 @@
         <label class="secenek"><input type="radio" name="boy" value="96" /> Orta</label>
         <label class="secenek"><input type="radio" name="boy" value="128" /> Büyük</label>
       </div>
+      <p class="kucuk">Sohbette yazan herkesin bir hayvanı olur; yazdıkça büyür. İzleyici <code style="display:inline;padding:1px 5px;white-space:nowrap;word-break:normal">!hayvan kedi</code>
+        ile türünü seçer (28 tür). <code style="display:inline;padding:1px 5px;white-space:nowrap;word-break:normal">!zıpla</code>, <code style="display:inline;padding:1px 5px;white-space:nowrap;word-break:normal">!dans</code>,
+        <code style="display:inline;padding:1px 5px;white-space:nowrap;word-break:normal">!kapış @ad</code> da var.</p>
     </section>
 
     <button type="submit" class="ana" style="width:100%">Kaydet</button>
@@ -88,28 +89,32 @@
     const $ = (id) => document.getElementById(id);
 
     function goster(g) {
-      const { ayar, lumni, durum, obsAdresi } = g;
-      f.kanal.value = ayar.kanal || "";
-      f.demo.checked = !!ayar.demo;
+      const { ayar, anahtar, durum, obsAdresi } = g;
       for (const r of f.querySelectorAll("input[name=gorunum]")) r.checked = r.value === ayar.gorunum;
       for (const r of f.querySelectorAll("input[name=boy]")) r.checked = Number(r.value) === ayar.boy;
-      $("lumniDurum").innerHTML = "";
+      const kutu = $("durum");
+      kutu.replaceChildren();
       const s = document.createElement("span");
       s.className = "durum";
-      if (lumni) s.textContent = `Lumni'ye ${lumni.kim} olarak bağlı.`;
-      else { s.textContent = "Bağlı değil."; s.classList.add("sorun"); }
-      $("lumniDurum").append(s);
-      if (durum?.tip === "hata") {
-        const h = document.createElement("div");
-        h.className = "durum sorun";
-        h.textContent = durum.neden;
-        $("lumniDurum").append(h);
+      if (!anahtar) {
+        s.textContent = "Anahtar yok: hayvanlar inmez.";
+        s.classList.add("sorun");
+      } else if (durum?.tip === "hata") {
+        s.textContent = durum.neden;
+        s.classList.add("sorun");
       } else if (durum?.tip === "bagli") {
-        const h = document.createElement("div");
-        h.textContent = durum.kanalAdi === "Demo sohbet" ? "Şu an demo sohbet oynuyor." : `Şu an: ${durum.kanalAdi} kanalı.`;
-        $("lumniDurum").append(h);
+        s.textContent = "Lumni'ye bağlı: sohbet canlı okunuyor.";
+      } else {
+        s.textContent = "Lumni'ye bağlanıyor…";
       }
-      $("lumniCik").disabled = !lumni;
+      kutu.append(s);
+      if (anahtar) {
+        const k = document.createElement("div");
+        k.className = "kucuk";
+        k.textContent = `Kayıtlı anahtar: ${anahtar}`;
+        kutu.append(k);
+      }
+      $("anahtarSil").disabled = !anahtar;
       $("obsKutu").hidden = !obsAdresi;
       $("obsAdresi").textContent = obsAdresi || "";
     }
@@ -117,17 +122,18 @@
     T.oku().then(goster);
     T.degisince(goster);
 
-    $("lumniAc").addEventListener("click", () => T.lumniAc());
-    $("lumniAl").addEventListener("click", async () => {
-      const r = await T.lumniAl();
+    $("anahtarFormu").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const r = await T.anahtarYaz($("anahtar").value);
       if (r.ok) {
+        $("anahtar").value = "";
         goster(r);
-        $("not").textContent = "Lumni oturumu alındı.";
+        $("not").textContent = "Anahtar kaydedildi.";
       } else $("not").textContent = r.neden;
     });
-    $("lumniCik").addEventListener("click", async () => {
-      goster(await T.lumniCik());
-      $("not").textContent = "Lumni oturumundan çıkıldı.";
+    $("anahtarSil").addEventListener("click", async () => {
+      goster(await T.anahtarSil());
+      $("not").textContent = "Anahtar silindi.";
     });
     $("obsKopyala").addEventListener("click", async () => {
       if (await T.obsKopyala()) {
@@ -139,7 +145,7 @@
       e.preventDefault();
       const gorunum = f.querySelector("input[name=gorunum]:checked")?.value ?? "masaustu";
       const boy = f.querySelector("input[name=boy]:checked")?.value ?? 96;
-      goster(await T.yaz({ kanal: f.kanal.value, demo: f.demo.checked, gorunum, boy }));
+      goster(await T.yaz({ gorunum, boy }));
       $("not").textContent = "Kaydedildi.";
     });
   </script>

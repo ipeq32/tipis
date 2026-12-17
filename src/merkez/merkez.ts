@@ -5,17 +5,23 @@
 // Sohbet metni yalnız bellekte durur (son 25 dakika, kişi başına bir söz); diske yazılmaz.
 
 import { DemoKaynak } from "../kaynak/demo";
-import { LumniKaynak, type LumniBaglanti } from "../kaynak/lumni";
+import { SsnKaynak, SSN_ANAHTAR_BICIMI, bellekHafizasi, type HayvanHafizasi } from "../kaynak/ssn";
 import type { HayvanBilgisi, KaynakOlayi } from "../cekirdek/tipler";
 import type { BaglantiDurumu, Kaynak } from "../kaynak/tipler";
 
-export type { LumniBaglanti, LumniOturumu } from "../kaynak/lumni";
 export type { BaglantiDurumu } from "../kaynak/tipler";
+export type { HayvanHafizasi, HayvanKaydi } from "../kaynak/ssn";
+export { SSN_ANAHTAR_BICIMI };
 
 export interface MerkezAyari {
-  demo: boolean;
-  kanal: string;
-  baglanti: LumniBaglanti | null;
+  /** Lumni bağlantı anahtarı (lumni_ssn_…). Yoksa sahne boş kalır. */
+  anahtar: string | null;
+  /** Yalnız geliştirme ve ölçüm (--demo): uydurma sohbet. Kurulu uygulamada hiç görünmez. */
+  demo?: boolean;
+  /** Kişilerin seçtiği tür ve söz sayısı (masaüstü dosyaya yazar). */
+  hafiza?: HayvanHafizasi;
+  /** Yalnız deneme: Lumni ucu yerine yerel sahte sunucu. */
+  api?: string;
 }
 
 export interface Dinleyici {
@@ -47,11 +53,15 @@ export class Merkez {
     const bildir = (d: BaglantiDurumu) => {
       if (kusak === this.kusak) this.durumDagit(d);
     };
-    if (a.demo || !a.kanal) {
+    if (a.demo) {
       this.kaynak = new DemoKaynak({ tohum: (Date.now() % 9973) + 1, kisiSayisi: 8, aralik: 2.6 });
       bildir({ tip: "bagli", kanalAdi: "Demo sohbet" });
+    } else if (a.anahtar) {
+      this.kaynak = new SsnKaynak(a.anahtar, bildir, a.hafiza ?? bellekHafizasi(), a.api);
     } else {
-      this.kaynak = new LumniKaynak(a.kanal, bildir, a.baglanti);
+      this.kaynak = null;
+      bildir({ tip: "hata", neden: "Lumni bağlantı anahtarı yok: Ayarlar'dan ekle." });
+      return;
     }
     try {
       void Promise.resolve(this.kaynak.baslat(yay)).catch((e: unknown) => bildir({ tip: "hata", neden: String(e) }));

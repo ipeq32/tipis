@@ -94,8 +94,15 @@ export class Dunya {
         }
         return;
       case "ikram": {
-        const h = this.hayvanlar.get(o.kisi);
-        if (!h) return;
+        let h = this.hayvanlar.get(o.kisi);
+        if (!h) {
+          // Yazmadan ikram eden de görülsün: hayvanı biliniyorsa iner, yere değince kutlar.
+          const b = this.bilgiler.get(o.kisi);
+          if (!b) return;
+          h = this.sahneyeAl(b, o.ad, true) ?? undefined;
+          if (h) h.inisteKutla = true;
+          return;
+        }
         h.sonEylem = this.simdi;
         this.kutla(h, Math.min(3, 1.5 + o.adet * 0.3));
         return;

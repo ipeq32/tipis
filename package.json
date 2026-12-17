@@ -1,7 +1,7 @@
 {
   "name": "tipis",
   "productName": "Tipis",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Tıpış — Lumni kanalındaki hayvanlar sohbete iner: konuşur, koşuşur, kapışır.",
   "main": "electron/main.cjs",
@@ -31,7 +31,6 @@
     "merkez": "esbuild src/merkez/merkez.ts --bundle --platform=node --format=cjs --target=node22 --minify --log-override:empty-import-meta=silent --outfile=dist-merkez/merkez.cjs"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.120.1",
     "three": "^0.187.0"
   },
   "devDependencies": {

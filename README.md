@@ -2,32 +2,48 @@
 
 **Sen yazınca hayvanın sohbete iner.**
 
-Tıpış, [Lumni](https://lumni.live) kanalları için yapılmış bağımsız bir yan oyun (Lumni'nin resmî ürünü değildir). Lumni kanalında yumurtadan çıkardığın hayvan, sen sohbette
-konuştukça gökten süzülüp ekranının altına iner. Sözün başının üstünde balon olur; cevaplaştığın kişinin hayvanıyla
-burun buruna gelir; davet edip rıza alırsan toz bulutunda kapışır; sessizleşince kıvrılıp uyur, uzun süre yoksan
-usulca sahneden çıkar.
+Tıpış, [Lumni](https://lumni.live) kanalları için yapılmış bağımsız bir yan oyun (Lumni'nin resmî ürünü değildir). Lumni
+sohbetinde yazan herkesin bir hayvanı olur: kişi konuştukça hayvanı gökten süzülüp ekranın altına iner, sözü başının
+üstünde balon olur. Hayvanlar gezinir, karşılıklı konuşanlar buluşur, davet edip rıza alanlar toz bulutunda kapışır,
+sessizleşenler kıvrılıp uyur.
 
-> **Durum: 0.1.0 yayında** — [Sürümler](https://github.com/ipeq32/tipis/releases/latest): Windows (x64, ARM), macOS (Apple
+> **Durum: 0.2.0** — [Sürümler](https://github.com/ipeq32/tipis/releases/latest): Windows (x64, ARM), macOS (Apple
 > Silicon, Intel), Linux (AppImage, deb, rpm). Paketler GitHub Actions'ta derlenip her biri açılarak denendi; gerçek bir
 > Windows ya da Mac bilgisayarda henüz denenmedi. Paketler imzasız: Windows'ta «Ek bilgi → Yine de çalıştır», macOS'ta
 > ilk açılışta sağ tık → «Aç». Site: [tipis.kshup.com](https://tipis.kshup.com).
 
-## Nerede çalışır
+## Kurulum ve bağlantı
 
-Uygulamanın ayarlarında **nerede gösterileceği** seçilir:
+1. Sürümler sayfasından sistemine uyan paketi indir, kur, aç. İlk açılışta ayar penceresi gelir.
+2. Lumni'de **OBS ile yayın › Sohbet › Social Stream Ninja** bölümünü aç, **Bağlantı anahtarı**'nın yanındaki
+   **Kopyala**'ya bas (anahtar `lumni_ssn_` ile başlar).
+3. Tıpış'ın ayarlarına yapıştır, «Anahtarı kaydet». Giriş gerekmez; sohbet o andan sonra canlı okunur.
+4. **Nerede gösterilsin**: masaüstü şeridi, OBS tarayıcı kaynağı ya da ikisi.
 
 | Seçenek | Nasıl |
 |---|---|
-| **Masaüstü şeridi** (Windows, macOS, Linux) | Ekranın altında saydam bir şerit; tıklamalar arkadaki pencereye geçer. |
-| **OBS tarayıcı kaynağı** | Uygulama bu bilgisayarda küçük bir adres açar (`http://127.0.0.1:43117/obs/`); OBS'te «Tarayıcı kaynağı» olarak eklenir (1920 × 320, arka plan saydam). Çizimi OBS yapar; şerit kapanır, uygulama GPU kullanmaz. |
+| **Masaüstü şeridi** | Ekranın altında saydam bir şerit; tıklamalar arkadaki pencereye geçer. |
+| **OBS tarayıcı kaynağı** | Uygulama bu bilgisayarda `http://127.0.0.1:43117/obs/` adresini açar; OBS'te «Kaynak ekle → Tarayıcı» (1920 × 320, arka plan saydam). Çizimi OBS yapar, uygulama GPU kullanmaz. |
 | **İkisi birden** | Aynı sahne hem masaüstünde hem yayında. |
 
-Ayrıca Lumni web'e gömmek için `?kopru=https://lumni.live` ile iframe yolu var (`src/kaynak/kopru.ts`).
+Kurulu uygulamada demo ya da uydurma veri yoktur: anahtar girilmeden sahne boş kalır.
+
+## Hayvanlar
+
+28 tür (ayı, kedi, domuz, tavşan, sincap, köpek, kaplan, panda, aslan, tilki, inek, rakun, maymun, geyik, fil, su aygırı,
+boğa, koala, at, gergedan, zebra, tek boynuz, koyun, buldok, ren geyiği, terrier, eşek, tembel hayvan), dört evre (yavru,
+küçük, genç, olgun). Hepsi **koddan üretilir** (`src/sahne/`): tek iskelet, tür başına parametreler.
+
+- Kişinin ilk sözünde hayvanı kimliğinden sabit bir türle gelir; sohbete `!hayvan kedi` yazarak türünü kendisi seçer.
+- **Yazdıkça büyür:** 5 sözde küçük, 20 sözde genç, 60 sözde olgun. Satın alınmaz, sohbetle kazanılır.
+- Seçilen tür ve söz sayısı bu bilgisayarda (`hayvanlar.json`) tutulur; sohbet metni hiçbir yere yazılmaz.
+- Lumni'nin bağlantı ucu kişinin Lumni'deki yumurta hayvanını göndermediği için o hayvanlar gösterilemiyor.
 
 ## Sohbet komutları
 
 | Komut | Ne olur |
 |---|---|
+| `!hayvan kedi` | Hayvanının türünü seçer (Türkçe adla: `!hayvan ren geyiği`, `!hayvan su aygırı`). |
 | `!zıpla` | Hayvanın zıplar. |
 | `!dans` | Dans eder, notalar uçuşur. |
 | `!uyu` | Kıvrılıp uyur (bir sonraki sözünde uyanır). |
@@ -35,16 +51,8 @@ Ayrıca Lumni web'e gömmek için `?kopru=https://lumni.live` ile iframe yolu va
 | `!kapış @ad` | Kapışmaya davet eder; yalnız `!kapış` yazarsan kim isterse. |
 | `!kabul` / `!pas` | Daveti kabul et / geri çevir. Kabul edilmeden kavga olmaz. |
 
-Türkçe harfsiz de yazılır (`!zipla`, `!kapis`). Kapışmanın kazananı yazı-turayla belli olur ve üç dakika taç takar;
-evre, ikram ya da sıra kazandırmaz. İki kişi **karşılıklı** cevaplaşınca hayvanları kendiliğinden buluşur; tek taraflı
-anma yalnız bakışı çevirir.
-
-## Hayvanlar
-
-Lumni'deki 28 türün hepsi (ayı, kedi, domuz, tavşan, sincap, köpek, kaplan, panda, aslan, tilki, inek, rakun, maymun,
-geyik, fil, su aygırı, boğa, koala, at, gergedan, zebra, tek boynuz, koyun, buldok, ren geyiği, terrier, eşek, tembel
-hayvan) ve dört evresi (yavru, küçük, genç, olgun). Hepsi **koddan üretilir** (`src/sahne/`): tek iskelet, tür başına
-parametreler, evreler kemik ölçeği. İndirilen model dosyası yok. Bakımı aksamış hayvan Lumni'deki gibi solgun görünür.
+Türkçe harfsiz de yazılır (`!zipla`, `!kapis`). Kapışmanın kazananı yazı-turayla belli olur ve üç dakika taç takar.
+İki kişi birbirini `@ad` ile andıkça hayvanları buluşur; ikram edenin hayvanı kutlar.
 
 ## İşlemci ve bellek
 
@@ -105,39 +113,33 @@ node scripts/olc.mjs --kabuk=tauri --senaryo=yogun
 
 ## Lumni bağlantısı
 
-Ayarlarda **«Lumni'yi aç»** Lumni'nin kendi sayfasını ayrı bir pencerede açar. Orada her zamanki gibi girersin (e-posta
-ya da telefon kodu, sosyal hesap) ya da bir kanala misafir girersin; sonra **«Bu oturumu kullan»**. Tıpış oturumu ve
-Lumni'nin herkese açık bağlantı bilgisini o anda, sitenin kendi isteklerinden alır: depoda, pakette ya da derleme
-ayarlarında hiçbir anahtar yoktur. Oturum bu bilgisayarda işletim sisteminin anahtar zinciriyle şifreli saklanır;
-«Çıkış yap» siler.
-
-Tıpış Lumni'ye **hiçbir şey yazmaz**: mesaj göndermez, kanalda «izleyici» olarak sayılmaz, sohbet metnini diske
-kaydetmez. Kişi hayvanını sohbette gizlerse hayvanı Tıpış'ta da hemen kalkar.
-
-Bu, Lumni'nin resmî bir ucu değildir; Lumni web'in kendi okuma yolunu kullanır. Lumni o yolu değiştirirse Tıpış'ın
-güncellenmesi gerekir. Ayrıntı: [docs/lumni-entegrasyon.md](docs/lumni-entegrasyon.md).
+Tıpış, Lumni'nin Social Stream Ninja için açtığı **resmî okuma ucunu** kullanır (`POST https://app.lumni.live/api/ssn/olaylar`,
+yetki yalnız bağlantı anahtarında). Lumni'ye **hiçbir şey yazmaz**, kanalda izleyici olarak sayılmaz, sohbet metnini
+kaydetmez. Anahtar bu bilgisayarda işletim sisteminin anahtar zinciriyle şifreli saklanır; Lumni'de anahtarı yenilersen ya
+da bağlantıyı kapatırsan Tıpış bunu söyler, yenisini yapıştırırsın. Ayrıntı: [docs/lumni-entegrasyon.md](docs/lumni-entegrasyon.md).
 
 ## Geliştirme
 
 ```sh
 npm install
-npm run dev                 # http://localhost:5199/?demo&onizleme
-npm test                    # çekirdek ve kaynak testleri
-npm start                   # derle + masaüstü şeridi
+npm run build && npm start      # masaüstü (Linux: scripts/yerel-dene.sh, kapatınca her şey kapanır)
+npx electron . --demo           # yalnız geliştirme: uydurma sohbet
+npm run dev                     # http://localhost:5199/?demo&onizleme
+npm test
 npx electron . --kare=/tmp/k.png --sorgu='vitrin=kedi,panda,tilki&onizleme=1&boy=200'
 ```
 
-Sayfa parametreleri: `kanal`, `demo`, `kopru`, `boy` (px), `hayvan` (en çok), `kalite=dusuk`, `kare` (en yüksek kare
-hızı), `onizleme` (akşam gökyüzü arka planı), `vitrin=tur,tur` (türleri yan yana dizer), `evre=1..4`.
+Sayfa parametreleri: `kaynak=ipc|sse` (uygulamadan), `demo`, `kopru`, `boy` (px), `hayvan` (en çok), `kalite=dusuk`,
+`kare`, `onizleme` (akşam gökyüzü), `vitrin=tur,tur`, `evre=1..4`. Parametresiz sayfa boş sahnedir.
 
 ```
 src/cekirdek/   saf simülasyon: dünya, komutlar, balon metni (three.js'siz, test edilir)
 src/sahne/      three.js: hayvan yapıcı, türler, canlandırma, çizici, balon ve parçacık katmanı
-src/kaynak/     olay kaynakları: Lumni, demo, gömülü köprü, uzak (IPC / SSE)
-src/merkez/     olay merkezi (Electron ana süreci, Node): tek bağlantı, şerit ve OBS'e dağıtım
-src/web/        sayfa girişi ve stiller
-electron/       masaüstü şeridi, tepsi, ayar penceresi, Lumni girişi, OBS yerel sunucusu
-scripts/olc.mjs işlemci ve bellek ölçümü
+src/kaynak/     olay kaynakları: Lumni bağlantı anahtarı (ssn), demo, gömülü köprü, uzak (IPC / SSE)
+src/merkez/     olay merkezi (Electron ana süreci): tek bağlantı, şerit ve OBS'e dağıtım, hayvan hafızası
+electron/       masaüstü şeridi, tepsi, ayar penceresi, OBS yerel sunucusu
+src-tauri/      Electron'suz deneme (Tauri)
+scripts/        ölçüm (olc.mjs), tür görselleri, yerel deneme
 site/           tanıtım sitesi
 ```
 

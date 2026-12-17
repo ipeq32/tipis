@@ -1,5 +1,5 @@
 const SITE = 'https://tipis.kshup.com';
-const SURUM = '0.1.0';
+const SURUM = '0.2.0';
 const DEPO = 'ipeq32/tipis';
 const github = `https://github.com/${DEPO}`;
 const lisans = `${github}/blob/main/LICENSE.md`;
@@ -130,8 +130,8 @@ export function sayfa(dil) {
   const diger = x('en/', '../');
   const digerDil = x('en', 'tr');
   const slogan = x('Sen yazınca hayvanın sohbete iner.', 'Type in chat, and your pet drops in.');
-  const giris = x('Lumni’de yumurtadan çıkardığın hayvan artık yayında sana eşlik ediyor. Sohbete bir “selam” yaz, gözün ekranın altında olsun.',
-    'The pet you hatched in Lumni keeps you company on stream. Say hi in chat and watch the bottom of the screen.');
+  const giris = x('Lumni sohbetinde yazan herkesin bir hayvanı var; yayında sana eşlik ediyor. Sohbete bir “selam” yaz, gözün ekranın altında olsun.',
+    'Everyone who writes in Lumni chat has a pet, and it keeps them company on stream. Say hi in chat and watch the bottom of the screen.');
   const duraklar = [
     ['20:14', x('İlk sözün', 'Your first hello'),
       x('Hayvanın bir ışık huzmesiyle iner. Yere değer değmez başının üstünde ilk sözün belirir: “Selam!”',
@@ -146,13 +146,14 @@ export function sayfa(dil) {
       x('Sen okumaya dalınca hayvanın kıvrılıp uyur. Uzun süre sesin çıkmazsa usulca sahneden ayrılır.',
         'While you catch up on chat, your pet curls up for a nap. Stay quiet a little longer and it slips offstage.')],
     [x('Ertesi akşam', 'Next evening'), x('Yine buradasınız', 'Back together'),
-      x('Bir “selam” daha, yine aynı ışık. Lumni’deki hayvanın büyüdüyse bu kez biraz daha büyük iner.',
-        'Another hello, the same beam of light. If your pet has grown in Lumni, it lands a little bigger this time.')],
+      x('Bir “selam” daha, yine aynı ışık. Dün akşam çok yazdıysan hayvanın bu kez biraz daha büyük iner.',
+        'Another hello, the same beam of light. If you chatted a lot last night, your pet lands a little bigger this time.')],
   ];
   const komutlar = [
     ['!zıpla', x('Zıplar.', 'Jump.')],
     ['!dans', x('Dans eder.', 'Dance.')],
     ['!uyu', x('Kıvrılıp uyur.', 'Curl up for a nap.')],
+    ['!hayvan kedi', x('Hayvanının türünü seçer (28 tür).', 'Pick your pet’s kind (28 kinds).')],
     ['!selam @ad', x('Selam vermeye koşar.', 'Run over to say hi.')],
     ['!sarıl @ad', x('Sarılmaya koşar.', 'Run over for a hug.')],
     ['!kapış @ad', x('Kapışmaya davet et.', 'Challenge someone to a duel.')],
@@ -277,9 +278,9 @@ export function sayfa(dil) {
       </section>
       <section id="hayvanlar" aria-labelledby="suru-baslik">
         <h2 id="suru-baslik">${x('28 hayvan, dört evre', '28 animals, four stages')}</h2>
-        <p>${x('Lumni’deki yumurtadan hangisi çıktıysa o iner. Hepsi koddan üretilir: tek iskelet, türe göre kulak, burun, kuyruk, yele, boynuz.',
-          'Whichever animal hatched from your egg in Lumni is the one that drops in. Code gives them all the same skeleton, with different ears, noses, tails, manes and horns.')}</p>
-        <p>${x('Yavru, küçük, genç, olgun. Büyüdükçe sahnede de boyu uzar.', 'From baby to little one, youngster to adult, your pet grows taller on stage too.')}</p>
+        <p>${x('İlk sözünde sana bir hayvan düşer; istersen sohbete <code>!hayvan kedi</code> yazıp türünü kendin seçersin. Hepsi koddan üretilir: tek iskelet, türe göre kulak, burun, kuyruk, yele, boynuz.',
+          'Your first message brings you a pet; type <code>!hayvan kedi</code> in chat to pick your own kind. Code gives them all the same skeleton, with different ears, noses, tails, manes and horns.')}</p>
+        <p>${x('Yavru, küçük, genç, olgun. Yazdıkça büyür; satın alınmaz, sohbetle kazanılır.', 'From baby to little one, youngster to adult, it grows as you chat. You can’t buy it; you earn it by talking.')}</p>
         <a class="atla" href="#komutlar">${x('Galeriyi atla', 'Skip the gallery')}</a>
         <ul class="suru">
           ${hayvanlar.map(([tur, tr, en, genislik, yukseklik]) => `<li>
@@ -300,8 +301,8 @@ export function sayfa(dil) {
         <div class="ortamlar">
           <div>
             <h3>${x('Masaüstü', 'Desktop')}</h3>
-            <p>${x('Windows, macOS ve Linux’ta ekranın altında saydam bir şerit. Tıklamaların arkadaki pencereye geçer. Lumni’ye uygulamanın içinden, Lumni’nin kendi sayfasında girersin; kanalını ayarlardan seçersin. Şimdilik yalnız Linux’ta denendi; Windows ve macOS paketleri henüz denenmedi.',
-              'On Windows, macOS and Linux, your pets walk along a transparent strip at the bottom of the screen. Clicks pass through to the window behind them. You sign in to Lumni on Lumni’s own page inside the app, then pick your channel in settings. So far it has only been tested on Linux; the Windows and macOS packages haven’t been tested yet.')}</p>
+            <p>${x('Windows, macOS ve Linux’ta ekranın altında saydam bir şerit. Tıklamaların arkadaki pencereye geçer. Lumni’de «OBS ile yayın › Sohbet › Social Stream Ninja» bölümündeki bağlantı anahtarını kopyalayıp uygulamanın ayarlarına yapıştırırsın; giriş gerekmez. Şimdilik yalnız Linux’ta denendi; Windows ve macOS paketleri henüz denenmedi.',
+              'On Windows, macOS and Linux, your pets walk along a transparent strip at the bottom of the screen. Clicks pass through to the window behind them. Copy the connection key from Lumni’s “OBS ile yayın › Sohbet › Social Stream Ninja” section and paste it into the app’s settings; no sign-in needed. So far it has only been tested on Linux; the Windows and macOS packages haven’t been tested yet.')}</p>
             <h3>${x('Hafif', 'Light on your CPU')}</h3>
             <p>${x('Kare hızı sahneye göre ayarlanır: hareket varken 30, durgunken 15, uykuda daha az, kimse yokken hiç. Geliştirme bilgisayarında 16 hayvanla, GPU’ya göre tek çekirdeğin %4–12’si ölçüldü; OBS kipinde uygulamanın kendisi neredeyse hiç işlemci kullanmaz.',
               'The scene runs at 30 frames per second in motion, 15 at rest and fewer while the pets sleep. An empty stage draws no frames. On the development computer, 16 pets used 4–12% of one CPU core, depending on the GPU; in OBS mode the app itself uses almost no CPU.')}</p>

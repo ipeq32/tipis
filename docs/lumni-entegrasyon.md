@@ -1,41 +1,33 @@
 # Lumni bağlantısı
 
 Tıpış, Lumni kanalları için yapılmış **bağımsız, resmî olmayan** bir yan oyundur. Lumni'yi **yalnız okur**: Lumni'ye
-mesaj, beğeni, varlık bildirimi ya da başka hiçbir şey yazmaz; sohbet metnini diske kaydetmez.
+mesaj ya da başka hiçbir şey yazmaz; sohbet metnini diske kaydetmez.
 
-## Giriş: kişinin kendi oturumu (masaüstü, `electron/lumni-giris.cjs`)
+## Bağlantı anahtarı (`src/kaynak/ssn.ts`, ana süreçte `src/merkez` üzerinden)
 
-Uygulama Lumni'nin **kendi sayfasını** ayrı bir pencerede açar; kişi orada her zamanki gibi girer ya da bir kanala misafir
-olarak girer. Girişin bütün denetimleri Lumni'nin kendi sitesinde, gerçek kişiyle çalışır; Tıpış bunları atlatmaz.
-«Bu oturumu kullan» denince:
+Lumni, Social Stream Ninja için yayıncıya özel bir okuma ucu açar. Tıpış aynı ucu kullanır:
 
-- Lumni'nin herkese açık istemci bağlantı bilgisi (Supabase adresi ve herkese açık anahtar) sitenin kendi isteklerinden,
-  yalnız giriş penceresinin Lumni sayfasındayken attığı https isteklerinden okunur,
-- oturum sitenin tarayıcı deposundan alınır; bağlantı bilgisiyle eşleşmezse reddedilir,
-- sitenin kendi kopyası silinir (aynı yenileme anahtarını iki istemci kullanırsa sunucu ikisini birden kapatabilir),
-- oturum işletim sisteminin anahtar zinciriyle (`safeStorage`) şifreli saklanır, yenilendikçe güncellenir; «Çıkış yap» siler.
+- **Anahtar:** Lumni'de *OBS ile yayın › Sohbet › Social Stream Ninja › Bağlantı anahtarı › Kopyala*. Biçim
+  `lumni_ssn_` + 59 karakter. Tıpış'ın ayarlarına yapıştırılır, işletim sisteminin anahtar zinciriyle (`safeStorage`)
+  şifreli saklanır. Giriş, oturum, çerez yok.
+- **Uç:** `POST https://app.lumni.live/api/ssn/olaylar`, başlık `Authorization: Bearer <anahtar>`, gövde `{ son, istek }`.
+  İlk çağrı (`son: null`) yalnız imleci döner (geçmiş gelmez); sonra iki saniyede bir o imleçten sonraki satırlar.
+- **Satırlar** (Social Stream Ninja biçimi): `chatname`, `chatmessage`, `userid`, `chatimg`, `hasDonation` (ikram),
+  `event: "follow" | "joined"`. Tıpış sözü, ikramı ve takibi kullanır; katılma ve konuk istekleri yok sayılır.
+- **401:** anahtar yenilenmiş ya da bağlantı Lumni'de kapatılmış; Tıpış bunu söyler, dakikada bir yeniden dener.
+- Tıpış `POST /api/ssn/yaz` ucunu **kullanmaz** (Lumni'ye yazmaz).
 
-Depoda, pakette ya da derleme ayarlarında Lumni anahtarı yoktur.
+## Hayvanlar
 
-## Okuma (`src/kaynak/lumni.ts`, ana süreçte `src/merkez` üzerinden)
+Bu uç kişinin Lumni'deki yumurta hayvanını taşımaz. Bu yüzden:
 
-Lumni web'in bir izleyici olarak kanal sohbetini okurken yaptıklarının aynısı:
-
-- **Kanal:** kişinin yazdığı adres adı (ya da yapıştırdığı bağlantı) kanalın kimliğine çevrilir.
-- **Canlı akış:** kanalın özel yayın konusu; mesaj satırları, silme ve düzenleme olayları, «hayvanını sohbette gösterme»
-  değişince gelen dürtü (o kişinin hayvanı yeniden sorulur; artık gösterilmiyorsa sahneden hemen kalkar).
-- **Yakın geçmiş:** son 20 dakikada konuşanların hayvanları sahneye balonsuz yerleşir.
-- **Hayvanlar:** yalnız sahibinin sohbette gösterdiği hayvanlar.
-- **Engeller:** üye oturumunda kişinin kendi engellediklerinin canlı satırları düşer (Lumni web de böyle yapar).
-
-**Bilinen riskler**
-- **Resmî değil:** Lumni bu yolu değiştirirse Tıpış'ın güncellenmesi gerekir.
-- **Doğrudan misafir yolu** (giriş penceresi olmadan, yalnız geliştirme derlemesinde `.env` verilirse) Lumni'nin giriş
-  denetimlerine takılabilir; masaüstü uygulaması bu yolu kullanmaz.
+- Her kişinin hayvanı kimliğinden sabit seçilen bir türle gelir; kişi sohbete `!hayvan kedi` yazarak türünü seçer.
+- Evre söz sayısıyla büyür (5 → küçük, 20 → genç, 60 → olgun): kazanılır, satın alınmaz.
+- Seçilen tür ve söz sayısı yerelde (`hayvanlar.json`, en çok 5000 kişi) tutulur; sohbet metni tutulmaz.
 
 ## Gömülü köprü (`src/kaynak/kopru.ts`)
 
-Tıpış bir iframe içinde çalışıp olayları üst pencereden de alabilir; bu yol ağa hiç çıkmaz, oturum gerektirmez:
+Tıpış bir iframe içinde çalışıp olayları üst pencereden de alabilir; bu yol ağa hiç çıkmaz:
 
 ```html
 <iframe src="https://tipis.kshup.com/oyna/?kopru=https://ornek.site" allowtransparency style="border:0;background:transparent"></iframe>
