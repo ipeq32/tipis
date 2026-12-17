@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tıpış komutları</title>
+  <!-- OBS «Tarayıcı kaynağı» için: arka plan saydam. Biçimler: (varsayılan) dikey kart · ?yon=yatay alt şerit ·
+       ?tek her komutu sırayla tek tek gösterir (6 sn). ?olcek=1.2 büyütür. Dışarıdan hiçbir şey yüklenmez. -->
+  <style>
+    :root { --olcek: 1; }
+    html, body { margin: 0; background: transparent; overflow: hidden; } /* OBS'te kaydırma çubuğu yayına düşmesin */
+    body { font: 600 calc(17px * var(--olcek)) / 1.35 "Nunito", "Segoe UI", system-ui, sans-serif; color: #F6EFE6; -webkit-font-smoothing: antialiased; }
+    .kart {
+      display: inline-block; margin: 12px; padding: 16px 20px 14px; border-radius: 20px;
+      background: linear-gradient(170deg, rgba(36, 27, 69, .92), rgba(74, 36, 64, .92));
+      border: 2px solid rgba(255, 159, 67, .55); box-shadow: 0 6px 0 rgba(20, 10, 30, .35);
+    }
+    h1 { margin: 0 0 10px; font-size: calc(20px * var(--olcek)); font-weight: 900; line-height: 1; letter-spacing: .01em; color: #FFD36B; white-space: nowrap; }
+    h1 span { color: #F6EFE6; font-weight: 700; font-size: .8em; margin-left: 6px; }
+    ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+    li { display: flex; gap: 10px; align-items: baseline; white-space: nowrap; }
+    code {
+      font: 700 calc(15px * var(--olcek)) / 1 ui-monospace, "SFMono-Regular", Consolas, monospace; color: #2A1A14;
+      background: #FFB86B; padding: 4px 8px 5px; border-radius: 9px; box-shadow: 0 2px 0 rgba(120, 50, 20, .45);
+    }
+    li span { color: #EADFF2; font-weight: 600; }
+    /* ?yon=yatay: tek satır alt şerit */
+    body.yatay .kart { display: inline-flex; align-items: center; gap: 18px; padding: 10px 16px; white-space: nowrap; }
+    body.yatay h1 { margin: 0; }
+    body.yatay h1 span { display: none; }
+    body.yatay ul { display: flex; flex-wrap: nowrap; gap: 16px; }
+    body.yatay li span { font-size: .92em; }
+    /* ?tek: komutlar sırayla */
+    body.tek ul li { display: none; }
+    body.tek ul li.gorunur { display: flex; animation: gir .45s cubic-bezier(.2, 1.4, .4, 1); }
+    @keyframes gir { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { body.tek ul li.gorunur { animation: none; } }
+  </style>
+</head>
+<body>
+  <div class="kart">
+    <h1>Tıpış <span>sohbete yaz, hayvanın insin</span></h1>
+    <ul>
+      <li><code>!hayvan kedi</code><span>hayvanını seç (28 tür)</span></li>
+      <li><code>!zıpla</code><span>zıplar</span></li>
+      <li><code>!dans</code><span>dans eder</span></li>
+      <li><code>!selam @ad</code><span>ona koşar</span></li>
+      <li><code>!kapış @ad</code><span>kapışmaya davet · <b>!kabul</b> ya da <b>!pas</b></span></li>
+      <li><code>!uyu</code><span>kıvrılıp uyur</span></li>
+    </ul>
+  </div>
+  <script>
+    const p = new URLSearchParams(location.search);
+    const olcek = Number(p.get("olcek"));
+    if (olcek > 0.4 && olcek < 4) document.documentElement.style.setProperty("--olcek", String(olcek));
+    if (p.get("yon") === "yatay") document.body.classList.add("yatay");
+    if (p.has("tek")) {
+      document.body.classList.add("tek");
+      const satirlar = [...document.querySelectorAll("li")];
+      let i = 0;
+      const goster = () => {
+        satirlar.forEach((s, j) => s.classList.toggle("gorunur", j === i));
+        i = (i + 1) % satirlar.length;
+      };
+      goster();
+      setInterval(goster, 6000);
+    }
+  </script>
+</body>
+</html>

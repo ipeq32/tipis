@@ -2,6 +2,7 @@
 // Lumni bağlantısı masaüstü uygulamasında kalır (tek oturum, tek bağlantı).
 //   /obs/           oyunun sayfası (kaynak=sse)
 //   /olaylar        canlı olay akışı (Server-Sent Events)
+//   /komutlar       izleyicilere komutları gösteren kart (ayrı bir OBS tarayıcı kaynağı; ?yon=yatay, ?tek, ?olcek=1.2)
 // Host başlığı denetlenir: başka bir site DNS yeniden bağlama ile bu akışı okuyamaz.
 
 const fs = require("node:fs");
@@ -45,6 +46,14 @@ function obsSunucusu({ kok, merkez, port, sorgu }) {
       for (const [k, v] of u.searchParams) p.set(k, v); // OBS adresine yazılan parametre kazanır (boy, hayvan…)
       p.set("kaynak", "sse");
       c.writeHead(302, { Location: `/obs/index.html?${p}` }).end();
+      return;
+    }
+    if (u.pathname === "/komutlar" || u.pathname === "/komutlar/") {
+      fs.readFile(path.join(__dirname, "komutlar.html"), (h, veri) => {
+        if (h) return void c.writeHead(404).end();
+        c.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
+        c.end(veri);
+      });
       return;
     }
     if (u.pathname === "/olaylar") {
@@ -97,6 +106,7 @@ function obsSunucusu({ kok, merkez, port, sorgu }) {
     sunucu.listen(aktifPort, "127.0.0.1", () =>
       coz({
         adres: () => `http://127.0.0.1:${aktifPort}/obs/`,
+        komutAdresi: () => `http://127.0.0.1:${aktifPort}/komutlar`,
         kapat: () => {
           // Açık akışlar da kesilsin: OBS kapatılınca sohbet OBS'e gitmeye devam etmesin.
           for (const c of akislar) c.end();

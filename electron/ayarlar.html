@@ -5,177 +5,273 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'" />
   <title>Tıpış ayarları</title>
   <style>
-    :root { color-scheme: dark; }
+    :root { color-scheme: dark; --zemin: #1B1633; --kart: rgba(255, 255, 255, .045); --cizgi: rgba(203, 191, 214, .18);
+      --yazi: #F6EFE6; --ikincil: #CBBFD6; --vurgu: #FF9F43; --iyi: #4FD8A0; --sorun: #FF8F9C; }
     * { box-sizing: border-box; }
-    body { margin: 0; padding: 20px 22px 24px; font: 500 14.5px/1.5 system-ui, sans-serif; color: #F6EFE6;
-      background: linear-gradient(180deg, #1B1633 0%, #2C1D45 60%, #4A2440 100%); min-height: 100vh; }
-    h1 { margin: 0 0 2px; font-size: 24px; font-weight: 900; }
-    .alt { margin: 0 0 14px; color: #CBBFD6; }
-    section { padding: 14px 0; border-top: 1px solid rgba(203, 191, 214, .18); }
-    h2 { margin: 0 0 8px; font-size: 15px; font-weight: 800; }
-    p { margin: 6px 0; color: #CBBFD6; }
-    label { font-weight: 600; }
-    input[type=text], input[type=password] { width: 100%; padding: 9px 11px; border-radius: 10px; border: 2px solid #5A4A72; background: #241D3B;
-      color: #F6EFE6; font: inherit; }
-    input[type=text]:focus, input[type=password]:focus { outline: none; border-color: #FF9F43; }
-    .sira { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .secenek { display: flex; gap: 6px; align-items: center; margin: 3px 14px 3px 0; font-weight: 600; }
-    button { padding: 8px 12px; border-radius: 10px; border: 2px solid #5A4A72; background: #241D3B; color: #F6EFE6;
-      font: 700 14px system-ui, sans-serif; cursor: pointer; }
+    [hidden] { display: none !important; } /* görünür kutuların display kuralı hidden'ı ezmesin */
+    body { margin: 0; padding: 18px 18px 22px; font: 500 14px/1.5 system-ui, "Segoe UI", sans-serif; color: var(--yazi);
+      background: linear-gradient(180deg, #1B1633 0%, #2C1D45 55%, #43223F 100%) fixed; min-height: 100vh; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    h1 { margin: 0; font-size: 24px; font-weight: 900; letter-spacing: .01em; }
+    .surum { color: var(--ikincil); font-size: 12px; }
+    .rozet { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 999px; font-weight: 800; font-size: 13px;
+      background: rgba(255, 143, 156, .14); color: var(--sorun); white-space: nowrap; }
+    .rozet::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .rozet.canli { background: rgba(79, 216, 160, .14); color: var(--iyi); }
+    .rozet.bekliyor { background: rgba(255, 159, 67, .14); color: var(--vurgu); }
+    .durum-metni { margin: -6px 0 14px; color: var(--ikincil); font-size: 13px; }
+    section { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 14px; padding: 14px 14px 12px; margin-bottom: 12px; }
+    h2 { margin: 0 0 8px; font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    h2 .no { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--vurgu); color: #2A1A14; font-size: 12px; font-weight: 900; }
+    p { margin: 6px 0; color: var(--ikincil); }
+    ol.adimlar { margin: 6px 0 10px; padding-left: 20px; color: var(--ikincil); }
+    ol.adimlar b { color: var(--yazi); }
+    input[type=password], input[type=text] { width: 100%; padding: 9px 11px; border-radius: 10px; border: 2px solid #5A4A72; background: #241D3B;
+      color: var(--yazi); font: 13px ui-monospace, monospace; }
+    input:focus { outline: none; border-color: var(--vurgu); }
+    .sira { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+    button { padding: 8px 12px; border-radius: 10px; border: 1px solid #5A4A72; background: #241D3B; color: var(--yazi);
+      font: 700 13px system-ui, sans-serif; cursor: pointer; }
+    button:hover { border-color: #7A6A92; }
     button.ana { border: 0; color: #fff; background: linear-gradient(90deg, #F5651D, #FF6A45 55%, #E8407E); }
+    button.sade { border: 0; background: none; color: var(--ikincil); text-decoration: underline; padding: 8px 4px; }
     button:disabled { opacity: .45; cursor: default; }
-    button:focus-visible, input:focus-visible { outline: 3px solid #FFD36B; outline-offset: 2px; }
-    .durum { font-weight: 700; color: #4FD8A0; }
-    .durum.sorun { color: #FF8F9C; }
-    code { font: 600 13px ui-monospace, monospace; background: #241D3B; padding: 6px 8px; border-radius: 8px; display: block;
-      word-break: break-all; color: #FFD36B; }
-    .kucuk { font-size: 12.5px; }
+    :focus-visible { outline: 3px solid #FFD36B; outline-offset: 2px; }
+    .bagli { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .anahtar { font: 13px ui-monospace, monospace; color: var(--yazi); background: #241D3B; padding: 5px 8px; border-radius: 8px; }
+    .secimler { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .secim { position: relative; display: block; padding: 10px; border-radius: 12px; border: 2px solid var(--cizgi); cursor: pointer; background: #241D3B; }
+    .secim input { position: absolute; opacity: 0; pointer-events: none; }
+    .secim b { display: block; font-size: 13px; }
+    .secim small { display: block; color: var(--ikincil); font-size: 11.5px; line-height: 1.35; margin-top: 3px; }
+    .secim:has(input:checked) { border-color: var(--vurgu); background: rgba(255, 159, 67, .1); }
+    .secim:has(input:focus-visible) { outline: 3px solid #FFD36B; outline-offset: 2px; }
+    .adres { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; align-items: center; margin-top: 10px; }
+    .adres .etiket { grid-column: 1 / -1; font-weight: 800; color: var(--yazi); font-size: 13px; }
+    .adres .etiket small { font-weight: 600; color: var(--ikincil); margin-left: 6px; }
+    .adres code { font: 12.5px ui-monospace, monospace; color: #FFD36B; background: #241D3B; padding: 7px 9px; border-radius: 8px; overflow-wrap: anywhere; }
+    .bolumlu { display: inline-flex; border: 1px solid #5A4A72; border-radius: 10px; overflow: hidden; }
+    .bolumlu label { padding: 7px 12px; cursor: pointer; font-weight: 700; font-size: 13px; }
+    .bolumlu input { position: absolute; opacity: 0; pointer-events: none; }
+    .bolumlu label:has(input:checked) { background: var(--vurgu); color: #2A1A14; }
+    .bolumlu label + label { border-left: 1px solid #5A4A72; }
+    .satir { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+    .satir > span { color: var(--yazi); font-weight: 600; }
+    .anahtarci { display: flex; gap: 8px; align-items: center; color: var(--yazi); font-weight: 600; cursor: pointer; }
+    table.komutlar { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 13px; }
+    table.komutlar td { padding: 4px 0; vertical-align: baseline; color: var(--ikincil); }
+    table.komutlar td:first-child { width: 42%; }
+    table.komutlar code { font: 700 12.5px ui-monospace, monospace; color: #2A1A14; background: #FFB86B; padding: 2px 6px; border-radius: 6px; white-space: nowrap; }
+    p code { font: 12px ui-monospace, monospace; color: #FFD36B; background: #241D3B; padding: 1px 5px; border-radius: 5px; white-space: nowrap; }
+    .not { min-height: 1.2em; font-size: 12.5px; color: var(--iyi); margin: 4px 0 0; }
+    .not.sorun { color: var(--sorun); }
+    footer { color: var(--ikincil); font-size: 12px; text-align: center; margin-top: 6px; }
   </style>
 </head>
 <body>
-  <h1>Tıpış</h1>
-  <p class="alt">Lumni kanalının hayvanları ekranına insin.</p>
+  <header>
+    <div><h1>Tıpış</h1><div class="surum" id="surum"></div></div>
+    <span class="rozet" id="rozet">Anahtar gerekli</span>
+  </header>
+  <p class="durum-metni" id="durumMetni"></p>
 
-  <section>
-    <h2>Lumni bağlantı anahtarı</h2>
-    <p id="durum" role="status">Bağlı değil.</p>
-    <p class="kucuk">Lumni'de: <b>OBS ile yayın › Sohbet › Social Stream Ninja</b> bölümünü aç, <b>Bağlantı anahtarı</b>'nın
-      yanındaki <b>Kopyala</b>'ya bas ve buraya yapıştır. Anahtar <code style="display:inline;padding:1px 5px;white-space:nowrap;word-break:normal">lumni_ssn_</code> ile başlar.</p>
-    <form id="anahtarFormu">
-      <input id="anahtar" type="password" autocomplete="off" spellcheck="false" placeholder="lumni_ssn_…" aria-label="Lumni bağlantı anahtarı" />
-      <div class="sira" style="margin-top:8px">
-        <button type="submit" class="ana">Anahtarı kaydet</button>
-        <button type="button" id="anahtarSil">Anahtarı sil</button>
-      </div>
-    </form>
-    <p class="kucuk">Tıpış bu anahtarla kanalının sohbetini yalnız okur; Lumni'ye hiçbir şey yazmaz. Anahtar bu bilgisayarda şifreli durur.
-      Lumni'de anahtarı yenilersen ya da bağlantıyı kapatırsan buraya yenisini yapıştır.</p>
-  </section>
-
-  <form id="f">
-    <section>
-      <h2>Nerede gösterilsin</h2>
-      <div class="sira">
-        <label class="secenek"><input type="radio" name="gorunum" value="masaustu" /> Masaüstü şeridi</label>
-        <label class="secenek"><input type="radio" name="gorunum" value="obs" /> OBS tarayıcı kaynağı</label>
-        <label class="secenek"><input type="radio" name="gorunum" value="ikisi" /> İkisi</label>
-      </div>
-      <div id="obsKutu" hidden>
-        <p class="kucuk">OBS'te «Kaynak ekle → Tarayıcı» ve bu adresi yaz (genişlik 1920, yükseklik 320). Çizimi OBS yapar.</p>
-        <code id="obsAdresi"></code>
-        <div class="sira" style="margin-top:8px"><button type="button" id="obsKopyala">Adresi kopyala</button></div>
-      </div>
-    </section>
-
-    <section>
-      <h2>Hayvanların boyu</h2>
-      <div class="sira">
-        <label class="secenek"><input type="radio" name="boy" value="72" /> Küçük</label>
-        <label class="secenek"><input type="radio" name="boy" value="96" /> Orta</label>
-        <label class="secenek"><input type="radio" name="boy" value="128" /> Büyük</label>
-      </div>
-      <p class="kucuk">Sohbette yazan herkesin bir hayvanı olur; yazdıkça büyür. İzleyici <code style="display:inline;padding:1px 5px;white-space:nowrap;word-break:normal">!hayvan kedi</code>
-        ile türünü seçer (28 tür). <code style="display:inline;padding:1px 5px;white-space:nowrap;word-break:normal">!zıpla</code>, <code style="display:inline;padding:1px 5px;white-space:nowrap;word-break:normal">!dans</code>,
-        <code style="display:inline;padding:1px 5px;white-space:nowrap;word-break:normal">!kapış @ad</code> da var.</p>
-    </section>
-
-    <button type="submit" class="ana" style="width:100%">Kaydet</button>
-    <p class="kucuk" id="not" role="status"></p>
-  </form>
-
-  <section>
-    <h2>Güncelleme</h2>
-    <p id="guncellemeDurumu" role="status">Tıpış</p>
-    <div class="sira">
-      <button type="button" id="guncellemeDenetle">Güncellemeleri denetle</button>
-      <button type="button" id="guncellemeKur" class="ana" hidden>Şimdi güncelle</button>
+  <!-- 1. Lumni bağlantısı -->
+  <section aria-labelledby="b1">
+    <h2 id="b1"><span class="no">1</span> Lumni'ye bağlan</h2>
+    <div id="bagliDegil">
+      <ol class="adimlar">
+        <li>Lumni'de <b>OBS ile yayın › Sohbet › Social Stream Ninja</b> bölümünü aç.</li>
+        <li><b>Bağlantı anahtarı</b>'nın yanındaki <b>Kopyala</b>'ya bas.</li>
+        <li>Aşağıya yapıştır, <b>Bağla</b>'ya bas.</li>
+      </ol>
+      <form id="anahtarFormu">
+        <input id="anahtar" type="password" autocomplete="off" spellcheck="false" placeholder="lumni_ssn_…" aria-label="Lumni bağlantı anahtarı" />
+        <div class="sira">
+          <button type="submit" class="ana">Bağla</button>
+          <button type="button" class="sade" id="vazgec" hidden>Vazgeç</button>
+        </div>
+      </form>
     </div>
-    <div class="sira" style="margin-top:8px"><label class="secenek"><input type="checkbox" id="guncellemeOtomatik" /> Kendiliğinden denetle (açılışta ve 6 saatte bir)</label></div>
-    <p class="kucuk">Yeni sürüm yalnız haber verilir; «Şimdi güncelle» deyince indirilir, doğrulanır, kurulur ve Tıpış yeniden açılır.</p>
+    <div id="bagliKutu" class="bagli" hidden>
+      <span>Anahtar: <span class="anahtar" id="maske"></span></span>
+      <span><button type="button" id="degistir">Değiştir</button> <button type="button" class="sade" id="kaldir">Kaldır</button></span>
+    </div>
+    <p class="not" id="anahtarNotu" role="status"></p>
   </section>
+
+  <!-- 2. Nerede -->
+  <section aria-labelledby="b2">
+    <h2 id="b2"><span class="no">2</span> Nerede görünsün?</h2>
+    <div class="secimler" role="radiogroup" aria-labelledby="b2">
+      <label class="secim"><input type="radio" name="gorunum" value="masaustu" /><b>Masaüstümde</b><small>Ekranın altında saydam şerit.</small></label>
+      <label class="secim"><input type="radio" name="gorunum" value="obs" /><b>Yayında (OBS)</b><small>Tarayıcı kaynağı; çizimi OBS yapar.</small></label>
+      <label class="secim"><input type="radio" name="gorunum" value="ikisi" /><b>İkisinde de</b><small>Masaüstü ve yayın.</small></label>
+    </div>
+    <p class="not" id="gorunumNotu" role="status"></p>
+  </section>
+
+  <!-- 3. OBS -->
+  <section aria-labelledby="b3" id="obsBolumu" hidden>
+    <h2 id="b3"><span class="no">3</span> OBS'e ekle</h2>
+    <p>OBS'te <b>Kaynaklar › + › Tarayıcı</b>; «Yerel dosya» kapalı, adresi yapıştır.</p>
+    <div class="adres">
+      <div class="etiket">Hayvanlar <small>genişlik 1920, yükseklik 320</small></div>
+      <code id="obsAdresi"></code><button type="button" data-kopyala="obs">Kopyala</button>
+    </div>
+    <div class="adres">
+      <div class="etiket">Komutlar kartı <small>izleyiciler ne yazacağını görsün · 520 × 320</small></div>
+      <code id="komutAdresi"></code><button type="button" data-kopyala="komutlar">Kopyala</button>
+    </div>
+    <p style="font-size:12.5px">Komutlar kartını alt şerit yapmak için adresin sonuna <code>?yon=yatay</code>, sırayla tek tek göstermek için <code>?tek</code> ekle.</p>
+  </section>
+
+  <!-- Görünüm -->
+  <section aria-labelledby="b4">
+    <h2 id="b4">Görünüm</h2>
+    <div class="satir">
+      <span>Hayvan boyu</span>
+      <div class="bolumlu" role="radiogroup" aria-label="Hayvan boyu">
+        <label><input type="radio" name="boy" value="72" />Küçük</label>
+        <label><input type="radio" name="boy" value="96" />Orta</label>
+        <label><input type="radio" name="boy" value="128" />Büyük</label>
+      </div>
+    </div>
+    <div class="satir">
+      <label class="anahtarci"><input type="checkbox" id="azIslemci" /> Az işlemci <small style="color:var(--ikincil);font-weight:500">(kenar yumuşatma ve çizgi kapalı)</small></label>
+    </div>
+  </section>
+
+  <!-- Komutlar -->
+  <section aria-labelledby="b5">
+    <h2 id="b5">İzleyiciler ne yazabilir?</h2>
+    <p>Sohbette yazan herkesin bir hayvanı olur ve yazdıkça büyür: yavru, küçük, genç, olgun.</p>
+    <table class="komutlar">
+      <tr><td><code>!hayvan kedi</code></td><td>hayvanını seç (28 tür)</td></tr>
+      <tr><td><code>!zıpla</code> <code>!dans</code></td><td>zıplar, dans eder</td></tr>
+      <tr><td><code>!selam @ad</code></td><td>ona koşar</td></tr>
+      <tr><td><code>!kapış @ad</code></td><td>kapışmaya davet; <code>!kabul</code> ya da <code>!pas</code></td></tr>
+      <tr><td><code>!uyu</code></td><td>kıvrılıp uyur</td></tr>
+    </table>
+  </section>
+
+  <!-- Güncelleme -->
+  <section aria-labelledby="b6">
+    <h2 id="b6">Güncelleme</h2>
+    <p id="guncellemeDurumu" role="status"></p>
+    <div class="sira">
+      <button type="button" id="guncellemeKur" class="ana" hidden>Şimdi güncelle</button>
+      <button type="button" id="guncellemeDenetle">Güncellemeleri denetle</button>
+    </div>
+    <div class="satir"><label class="anahtarci"><input type="checkbox" id="guncellemeOtomatik" /> Kendiliğinden denetle (açılışta ve 6 saatte bir)</label></div>
+  </section>
+
+  <footer>Tıpış Lumni'ye hiçbir şey yazmaz; yalnız kanalının sohbetini okur.</footer>
 
   <script>
     const T = window.tipisAyar;
-    const f = document.getElementById("f");
     const $ = (id) => document.getElementById(id);
+    let son = null;
+    let degistiriyor = false;
+
+    function not(id, metin, sorun = false) {
+      const el = $(id);
+      el.textContent = metin || "";
+      el.classList.toggle("sorun", !!sorun);
+      if (metin && !sorun) setTimeout(() => { if (el.textContent === metin) el.textContent = ""; }, 3500);
+    }
 
     function goster(g) {
-      const { ayar, anahtar, durum, obsAdresi } = g;
-      for (const r of f.querySelectorAll("input[name=gorunum]")) r.checked = r.value === ayar.gorunum;
-      for (const r of f.querySelectorAll("input[name=boy]")) r.checked = Number(r.value) === ayar.boy;
-      const kutu = $("durum");
-      kutu.replaceChildren();
-      const s = document.createElement("span");
-      s.className = "durum";
-      if (!anahtar) {
-        s.textContent = "Anahtar yok: hayvanlar inmez.";
-        s.classList.add("sorun");
-      } else if (durum?.tip === "hata") {
-        s.textContent = durum.neden;
-        s.classList.add("sorun");
-      } else if (durum?.tip === "bagli") {
-        s.textContent = "Lumni'ye bağlı: sohbet canlı okunuyor.";
-      } else {
-        s.textContent = "Lumni'ye bağlanıyor…";
-      }
-      kutu.append(s);
-      if (anahtar) {
-        const k = document.createElement("div");
-        k.className = "kucuk";
-        k.textContent = `Kayıtlı anahtar: ${anahtar}`;
-        kutu.append(k);
-      }
-      $("anahtarSil").disabled = !anahtar;
+      son = g;
+      const { ayar, anahtar, durum, obsAdresi, komutAdresi } = g;
       const gu = g.guncelleme || {};
-      const metin = {
-        bos: `Tıpış ${gu.surum}`,
-        denetleniyor: `Tıpış ${gu.surum}: denetleniyor…`,
+      $("surum").textContent = `Sürüm ${gu.surum || ""}`;
+
+      // Üst durum
+      const rozet = $("rozet");
+      rozet.className = "rozet";
+      let metin = "";
+      if (!anahtar) { rozet.textContent = "Anahtar gerekli"; metin = "Lumni anahtarını ekleyince sohbetinde yazanların hayvanları iner."; }
+      else if (durum?.tip === "bagli") { rozet.classList.add("canli"); rozet.textContent = "Canlı"; metin = "Lumni sohbeti okunuyor; yazan herkesin hayvanı iner."; }
+      else if (durum?.tip === "hata") { rozet.textContent = "Sorun"; metin = durum.neden; }
+      else { rozet.classList.add("bekliyor"); rozet.textContent = "Bağlanıyor"; metin = "Lumni'ye bağlanıyor…"; }
+      $("durumMetni").textContent = metin;
+
+      // 1. bağlantı
+      const bagli = !!anahtar && !degistiriyor;
+      $("bagliDegil").hidden = bagli;
+      $("bagliKutu").hidden = !bagli;
+      $("maske").textContent = anahtar || "";
+      $("vazgec").hidden = !(anahtar && degistiriyor);
+
+      // 2. nerede
+      for (const r of document.querySelectorAll("input[name=gorunum]")) r.checked = r.value === ayar.gorunum;
+
+      // 3. OBS
+      $("obsBolumu").hidden = !obsAdresi;
+      $("obsAdresi").textContent = obsAdresi || "";
+      $("komutAdresi").textContent = komutAdresi || "";
+
+      // Görünüm
+      for (const r of document.querySelectorAll("input[name=boy]")) r.checked = Number(r.value) === ayar.boy;
+      $("azIslemci").checked = ayar.kalite === "dusuk";
+
+      // Güncelleme
+      $("guncellemeDurumu").textContent = {
+        bos: `Tıpış ${gu.surum}.`,
+        denetleniyor: "Denetleniyor…",
         guncel: `Tıpış ${gu.surum}: güncel.`,
         var: `Yeni sürüm hazır: ${gu.yeni} (şu an ${gu.surum}).`,
         iniyor: `Güncelleme iniyor… %${gu.yuzde ?? 0}`,
         kuruluyor: "Güncelleme kuruluyor; Tıpış birazdan yeniden açılacak.",
         hata: `Güncelleme olmadı: ${gu.hata || "bilinmeyen hata"}`,
-      }[gu.durum] || `Tıpış ${gu.surum}`;
-      $("guncellemeDurumu").textContent = metin;
+      }[gu.durum] || `Tıpış ${gu.surum}.`;
       $("guncellemeKur").hidden = !(gu.durum === "var" || (gu.durum === "hata" && gu.yeni));
       $("guncellemeDenetle").disabled = ["denetleniyor", "iniyor", "kuruluyor"].includes(gu.durum);
       $("guncellemeOtomatik").checked = gu.denetle !== false;
-      $("obsKutu").hidden = !obsAdresi;
-      $("obsAdresi").textContent = obsAdresi || "";
     }
 
     T.oku().then(goster);
     T.degisince(goster);
 
+    // 1. bağlantı
     $("anahtarFormu").addEventListener("submit", async (e) => {
       e.preventDefault();
       const r = await T.anahtarYaz($("anahtar").value);
-      if (r.ok) {
-        $("anahtar").value = "";
-        goster(r);
-        $("not").textContent = "Anahtar kaydedildi.";
-      } else $("not").textContent = r.neden;
+      if (r.ok) { $("anahtar").value = ""; degistiriyor = false; goster(r); not("anahtarNotu", "Bağlandı. Sohbette biri yazınca hayvanı iner."); }
+      else not("anahtarNotu", r.neden, true);
     });
-    $("anahtarSil").addEventListener("click", async () => {
-      goster(await T.anahtarSil());
-      $("not").textContent = "Anahtar silindi.";
-    });
+    $("degistir").addEventListener("click", () => { degistiriyor = true; goster(son); $("anahtar").focus(); });
+    $("vazgec").addEventListener("click", () => { degistiriyor = false; $("anahtar").value = ""; goster(son); });
+    $("kaldir").addEventListener("click", async () => { goster(await T.anahtarSil()); not("anahtarNotu", "Anahtar kaldırıldı; hayvanlar artık inmez."); });
+
+    // Ayarlar seçildiği an uygulanır.
+    async function uygula(degisim) {
+      goster(await T.yaz({ gorunum: son.ayar.gorunum, boy: son.ayar.boy, kalite: son.ayar.kalite, ...degisim }));
+    }
+    for (const r of document.querySelectorAll("input[name=gorunum]")) {
+      r.addEventListener("change", () => {
+        const obsSiniri = (r.value === "obs") !== (son.ayar.gorunum === "obs");
+        if (obsSiniri) not("gorunumNotu", "Tıpış bu değişiklik için birkaç saniyeliğine yeniden açılıyor…");
+        uygula({ gorunum: r.value });
+      });
+    }
+    for (const r of document.querySelectorAll("input[name=boy]")) r.addEventListener("change", () => uygula({ boy: Number(r.value) }));
+    $("azIslemci").addEventListener("change", (e) => uygula({ kalite: e.target.checked ? "dusuk" : "yuksek" }));
+
+    // OBS adresleri
+    for (const b of document.querySelectorAll("[data-kopyala]")) {
+      b.addEventListener("click", async () => {
+        if (await T.obsKopyala(b.dataset.kopyala)) {
+          b.textContent = "Kopyalandı";
+          setTimeout(() => (b.textContent = "Kopyala"), 1600);
+        }
+      });
+    }
+
+    // Güncelleme
     $("guncellemeDenetle").addEventListener("click", async () => goster(await T.guncellemeDenetle()));
     $("guncellemeKur").addEventListener("click", async () => goster(await T.guncellemeKur()));
     $("guncellemeOtomatik").addEventListener("change", async (e) => goster(await T.guncellemeOtomatik(e.target.checked)));
-    $("obsKopyala").addEventListener("click", async () => {
-      if (await T.obsKopyala()) {
-        $("obsKopyala").textContent = "Kopyalandı";
-        setTimeout(() => ($("obsKopyala").textContent = "Adresi kopyala"), 1600);
-      }
-    });
-    f.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const gorunum = f.querySelector("input[name=gorunum]:checked")?.value ?? "masaustu";
-      const boy = f.querySelector("input[name=boy]:checked")?.value ?? 96;
-      goster(await T.yaz({ gorunum, boy }));
-      $("not").textContent = "Kaydedildi.";
-    });
   </script>
 </body>
 </html>

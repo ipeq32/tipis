@@ -7,7 +7,7 @@ sohbetinde yazan herkesin bir hayvanı olur: kişi konuştukça hayvanı gökten
 üstünde balon olur. Hayvanlar gezinir, karşılıklı konuşanlar buluşur, davet edip rıza alanlar toz bulutunda kapışır,
 sessizleşenler kıvrılıp uyur.
 
-> **Durum: 0.3.0** — [Sürümler](https://github.com/ipeq32/tipis/releases/latest): Windows (x64, ARM), macOS (Apple
+> **Durum: 0.3.1** — [Sürümler](https://github.com/ipeq32/tipis/releases/latest): Windows (x64, ARM), macOS (Apple
 > Silicon, Intel), Linux (AppImage, deb, rpm). Paketler GitHub Actions'ta derlenip her biri açılarak denendi; gerçek bir
 > Windows ya da Mac bilgisayarda henüz denenmedi. Paketler imzasız: Windows'ta «Ek bilgi → Yine de çalıştır», macOS'ta
 > ilk açılışta sağ tık → «Aç». Site: [tipis.kshup.com](https://tipis.kshup.com).
@@ -25,6 +25,7 @@ sessizleşenler kıvrılıp uyur.
 | **Masaüstü şeridi** | Ekranın altında saydam bir şerit; tıklamalar arkadaki pencereye geçer. |
 | **OBS tarayıcı kaynağı** | Uygulama bu bilgisayarda `http://127.0.0.1:43117/obs/` adresini açar; OBS'te «Kaynak ekle → Tarayıcı» (1920 × 320, arka plan saydam). Çizimi OBS yapar, uygulama GPU kullanmaz. |
 | **İkisi birden** | Aynı sahne hem masaüstünde hem yayında. |
+| **Komutlar kartı** | İzleyiciler ne yazacağını görsün: ikinci bir tarayıcı kaynağı `http://127.0.0.1:43117/komutlar` (520 × 320; alt şerit için `?yon=yatay`, sırayla göstermek için `?tek`, büyütmek için `?olcek=1.3`). |
 
 Kurulu uygulamada demo ya da uydurma veri yoktur: anahtar girilmeden sahne boş kalır.
 

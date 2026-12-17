@@ -273,7 +273,10 @@ async function gorunumUygula() {
   if (masa === GPU_KAPALI) {
     // OBS ↔ şerit geçişi: GPU açık/kapalı yeniden başlatmayla değişir. AppImage'da bağlı klasör çıkışta kalkar:
     // AppImage dosyasının kendisi yeniden açılır.
-    app.relaunch({ execPath: process.env.APPIMAGE || process.execPath, args: process.argv.slice(1) });
+    // Ayar penceresi açıksa yeni açılışta da açılsın (kişi pencerenin neden kapandığını merak etmesin).
+    const argv = process.argv.slice(1).filter((a) => a !== "--ayarlar");
+    if (ayarPenceresi) argv.push("--ayarlar");
+    app.relaunch({ execPath: process.env.APPIMAGE || process.execPath, args: argv });
     app.exit(0);
     return;
   }
@@ -293,8 +296,8 @@ let tepsi = null;
 function ayarPenceresiAc() {
   if (ayarPenceresi) return ayarPenceresi.focus();
   ayarPenceresi = new BrowserWindow({
-    width: 460,
-    height: 860,
+    width: 480,
+    height: 880,
     resizable: false,
     title: "Tıpış ayarları",
     backgroundColor: "#1B1633",
@@ -317,6 +320,7 @@ function ayarGorunumu() {
     anahtar: maskele(anahtar),
     durum: merkez.durum,
     obsAdresi: obs?.adres() ?? null,
+    komutAdresi: obs?.komutAdresi() ?? null,
   };
 }
 function ayarDuyur() {
@@ -359,6 +363,7 @@ function menuKur() {
       ],
     },
     { label: "OBS adresini kopyala", enabled: !!obs, click: () => obs && clipboard.writeText(obs.adres()) },
+    { label: "Komutlar ekranının adresini kopyala", enabled: !!obs, click: () => obs && clipboard.writeText(obs.komutAdresi()) },
     {
       label: "Boy",
       submenu: [
@@ -442,10 +447,11 @@ if (KARE) {
     ipcMain.handle("ayar:yaz", async (_e, yeni) => {
       const boy = [72, 96, 128].includes(Number(yeni?.boy)) ? Number(yeni.boy) : ayar.boy;
       const gorunum = GORUNUMLER.includes(yeni?.gorunum) ? yeni.gorunum : ayar.gorunum;
-      const boyDegisti = boy !== ayar.boy;
-      Object.assign(ayar, { boy, gorunum });
+      const kalite = yeni?.kalite === "dusuk" || yeni?.kalite === "yuksek" ? yeni.kalite : ayar.kalite;
+      const yeniden = boy !== ayar.boy || kalite !== ayar.kalite;
+      Object.assign(ayar, { boy, gorunum, kalite });
       ayarYaz();
-      if (boyDegisti) serit?.webContents.reload();
+      if (yeniden) serit?.webContents.reload();
       await gorunumUygula();
       return ayarGorunumu();
     });
@@ -494,15 +500,15 @@ if (KARE) {
       guncelleyici.baslat();
       return ayarGorunumu();
     });
-    ipcMain.handle("obs:kopyala", () => {
-      if (obs) clipboard.writeText(obs.adres());
+    ipcMain.handle("obs:kopyala", (_e, ne) => {
+      if (obs) clipboard.writeText(ne === "komutlar" ? obs.komutAdresi() : obs.adres());
       return !!obs;
     });
 
     tepsi = new Tray(simge());
     await gorunumUygula();
-    // İlk açılış (anahtar yok): ne yapılacağını göstermek için ayar penceresi kendiliğinden açılır.
-    if (!anahtar && !DEMO) ayarPenceresiAc();
+    // İlk açılış (anahtar yok) ya da kip değişimiyle yeniden açılış: ayar penceresi kendiliğinden açılır.
+    if ((!anahtar && !DEMO) || process.argv.includes("--ayarlar")) ayarPenceresiAc();
     // Ekran değişince yalnız şeridin sınırı güncellenir (sayfa yeniden yüklenmez; sahne yerinde kalır).
     let ekranZamani = null;
     screen.on("display-metrics-changed", () => {
