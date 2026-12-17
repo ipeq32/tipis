@@ -63,6 +63,10 @@
     table.komutlar td:first-child { width: 42%; }
     table.komutlar code { font: 700 12.5px ui-monospace, monospace; color: #2A1A14; background: #FFB86B; padding: 2px 6px; border-radius: 6px; white-space: nowrap; }
     p code { font: 12px ui-monospace, monospace; color: #FFD36B; background: #241D3B; padding: 1px 5px; border-radius: 5px; white-space: nowrap; }
+    .etiketcik { font-size: 11px; font-weight: 700; color: var(--ikincil); border: 1px solid var(--cizgi); border-radius: 999px; padding: 1px 8px; }
+    .secimler.iki { grid-template-columns: 1fr 1fr; }
+    .secim:has(input:disabled) { opacity: .45; cursor: default; }
+    .ipucu { font-size: 12.5px; }
     .not { min-height: 1.2em; font-size: 12.5px; color: var(--iyi); margin: 4px 0 0; }
     .not.sorun { color: var(--sorun); }
     footer { color: var(--ikincil); font-size: 12px; text-align: center; margin-top: 6px; }
@@ -125,6 +129,26 @@
     <p style="font-size:12.5px">Komutlar kartını alt şerit yapmak için adresin sonuna <code>?yon=yatay</code>, sırayla tek tek göstermek için <code>?tek</code> ekle.</p>
   </section>
 
+  <!-- Lumni hayvanları (isteğe bağlı) -->
+  <section aria-labelledby="b7">
+    <h2 id="b7">Lumni hayvanları <span class="etiketcik">isteğe bağlı</span></h2>
+    <p>Kişilerin Lumni'de yumurtadan çıkardığı hayvanlar insin, yayından çıkanın hayvanı sahneden ayrılsın. Bunun için bir kez Lumni'de oturum aç: hesabınla ya da misafir olarak.</p>
+    <div id="lumniYok">
+      <div class="sira"><button type="button" class="ana" id="lumniAc">Lumni'de oturum aç</button></div>
+      <p class="ipucu" id="lumniIpucu">Google ile giriş bu pencerede çalışmayabilir; e-posta ya da telefon koduyla gir.</p>
+    </div>
+    <div id="lumniVar" class="bagli" hidden>
+      <span>Oturum: <b id="lumniAd"></b></span>
+      <button type="button" class="sade" id="lumniKapat">Oturumu kapat</button>
+    </div>
+    <p class="not" id="lumniNotu" role="status"></p>
+    <h2 id="b8" style="margin-top:6px;font-size:13.5px">Kimin hayvanı insin?</h2>
+    <div class="secimler iki" role="radiogroup" aria-labelledby="b8">
+      <label class="secim"><input type="radio" name="kimler" value="herkes" /><b>Herkesin</b><small>Lumni hayvanı olmayana Tıpış bir hayvan verir.</small></label>
+      <label class="secim"><input type="radio" name="kimler" value="sahipler" /><b>Yalnız hayvanı olanların</b><small>Lumni'de yumurtası çatlamış olanlar.</small></label>
+    </div>
+  </section>
+
   <!-- Görünüm -->
   <section aria-labelledby="b4">
     <h2 id="b4">Görünüm</h2>
@@ -144,9 +168,9 @@
   <!-- Komutlar -->
   <section aria-labelledby="b5">
     <h2 id="b5">İzleyiciler ne yazabilir?</h2>
-    <p>Sohbette yazan herkesin bir hayvanı olur ve yazdıkça büyür: yavru, küçük, genç, olgun.</p>
+    <p>Sohbette yazan herkesin bir hayvanı olur ve yazdıkça büyür: yavru, küçük, genç, olgun. Lumni hayvanı olanın kendi hayvanı iner.</p>
     <table class="komutlar">
-      <tr><td><code>!hayvan kedi</code></td><td>hayvanını seç (28 tür)</td></tr>
+      <tr><td><code>!hayvan kedi</code></td><td>hayvanını seç (28 tür; Lumni hayvanı olana işlemez)</td></tr>
       <tr><td><code>!zıpla</code> <code>!dans</code></td><td>zıplar, dans eder</td></tr>
       <tr><td><code>!selam @ad</code></td><td>ona koşar</td></tr>
       <tr><td><code>!kapış @ad</code></td><td>kapışmaya davet; <code>!kabul</code> ya da <code>!pas</code></td></tr>
@@ -191,7 +215,10 @@
       rozet.className = "rozet";
       let metin = "";
       if (!anahtar) { rozet.textContent = "Anahtar gerekli"; metin = "Lumni anahtarını ekleyince sohbetinde yazanların hayvanları iner."; }
-      else if (durum?.tip === "bagli") { rozet.classList.add("canli"); rozet.textContent = "Canlı"; metin = "Lumni sohbeti okunuyor; yazan herkesin hayvanı iner."; }
+      else if (durum?.tip === "bagli") {
+        rozet.classList.add("canli"); rozet.textContent = "Canlı";
+        metin = durum.uyari || (g.lumni && g.kimler === "sahipler" ? "Lumni sohbeti okunuyor; Lumni hayvanı olanların hayvanı iner." : "Lumni sohbeti okunuyor; yazan herkesin hayvanı iner.");
+      }
       else if (durum?.tip === "hata") { rozet.textContent = "Sorun"; metin = durum.neden; }
       else { rozet.classList.add("bekliyor"); rozet.textContent = "Bağlanıyor"; metin = "Lumni'ye bağlanıyor…"; }
       $("durumMetni").textContent = metin;
@@ -210,6 +237,19 @@
       $("obsBolumu").hidden = !obsAdresi;
       $("obsAdresi").textContent = obsAdresi || "";
       $("komutAdresi").textContent = komutAdresi || "";
+
+      // Lumni hayvanları
+      $("lumniYok").hidden = !!g.lumni;
+      $("lumniVar").hidden = !g.lumni;
+      $("lumniAd").textContent = g.lumni ? (g.lumni.misafir ? "Misafir" : g.lumni.ad || "Lumni hesabı") + (g.lumni.kalici ? "" : " (Tıpış kapanınca kapanır: bu bilgisayarda güvenli saklanamıyor)") : "";
+      $("lumniAc").disabled = !anahtar || g.girisAcik;
+      $("lumniAc").textContent = g.girisAcik ? "Lumni penceresi açık…" : "Lumni'de oturum aç";
+      $("lumniIpucu").textContent = anahtar ? "Google ile giriş bu pencerede çalışmayabilir; e-posta ya da telefon koduyla gir." : "Önce 1. adımda Lumni'ye bağlan.";
+      if (g.lumniNotu) not("lumniNotu", g.lumniNotu.metin, !g.lumniNotu.ok);
+      for (const r of document.querySelectorAll("input[name=kimler]")) {
+        r.checked = r.value === (g.lumni ? g.kimler : "herkes");
+        r.disabled = !g.lumni;
+      }
 
       // Görünüm
       for (const r of document.querySelectorAll("input[name=boy]")) r.checked = Number(r.value) === ayar.boy;
@@ -246,7 +286,7 @@
 
     // Ayarlar seçildiği an uygulanır.
     async function uygula(degisim) {
-      goster(await T.yaz({ gorunum: son.ayar.gorunum, boy: son.ayar.boy, kalite: son.ayar.kalite, ...degisim }));
+      goster(await T.yaz({ gorunum: son.ayar.gorunum, boy: son.ayar.boy, kalite: son.ayar.kalite, kimler: son.kimler, ...degisim }));
     }
     for (const r of document.querySelectorAll("input[name=gorunum]")) {
       r.addEventListener("change", () => {
@@ -256,6 +296,9 @@
       });
     }
     for (const r of document.querySelectorAll("input[name=boy]")) r.addEventListener("change", () => uygula({ boy: Number(r.value) }));
+    for (const r of document.querySelectorAll("input[name=kimler]")) r.addEventListener("change", () => uygula({ kimler: r.value }));
+    $("lumniAc").addEventListener("click", async () => goster(await T.lumniAc()));
+    $("lumniKapat").addEventListener("click", async () => { goster(await T.lumniKapat()); not("lumniNotu", "Oturum kapatıldı."); });
     $("azIslemci").addEventListener("change", (e) => uygula({ kalite: e.target.checked ? "dusuk" : "yuksek" }));
 
     // OBS adresleri

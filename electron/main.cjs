@@ -82,6 +82,7 @@ const SAYFA = path.join(KOK, "dist", "index.html");
 const GORUNUMLER = ["masaustu", "obs", "ikisi"];
 const VARSAYILAN = {
   boy: 96, yukseklik: 320, hayvan: 24, kalite: "yuksek", gorunur: true, gorunum: "masaustu", obsPort: 43117,
+  kimler: "herkes", // Lumni oturumu açıkken: «herkes» ya da «sahipler» (yalnız Lumni hayvanı olanlar)
   guncelleme: { denetle: true, duyurulan: null },
 };
 const DEMO = process.argv.includes("--demo") || process.env.TIPIS_DEMO === "1"; // yalnız geliştirme ve ölçüm
@@ -92,6 +93,7 @@ function ayarOku() {
   try {
     const a = { ...VARSAYILAN, ...JSON.parse(fs.readFileSync(path.join(klasor, "ayarlar.json"), "utf8")) };
     if (!GORUNUMLER.includes(a.gorunum)) a.gorunum = "masaustu";
+    if (a.kimler !== "sahipler") a.kimler = "herkes";
     a.guncelleme = { ...VARSAYILAN.guncelleme, ...(a.guncelleme ?? {}) };
     return a;
   } catch {
@@ -128,6 +130,25 @@ function anahtarYaz(a) {
 }
 const maskele = (a) => (a ? `${a.slice(0, 14)}…${a.slice(-4)}` : null);
 
+// --- İsteğe bağlı Lumni oturumu (gerçek hayvanlar, yayından çıkan): anahtar zinciriyle şifreli. Yalnız okumak için
+// kullanılır. Gerçek bir anahtar zinciri yoksa (Linux'ta «basic_text») hesabın yenileme jetonu diske YAZILMAZ: oturum
+// yalnız bellekte kalır, Tıpış kapanınca yeniden açılır.
+const oturumYolu = () => path.join(klasor, "lumni-oturum.bin");
+const oturumSaklanir = () => safeStorage.isEncryptionAvailable() && !(IS_LINUX && safeStorage.getSelectedStorageBackend?.() === "basic_text");
+function oturumOku() {
+  try {
+    if (!oturumSaklanir()) return null;
+    const o = JSON.parse(safeStorage.decryptString(fs.readFileSync(oturumYolu())));
+    return M.oturumGecerliMi(o) ? o : null;
+  } catch {
+    return null;
+  }
+}
+function oturumYaz(o) {
+  if (!o || !oturumSaklanir()) return fs.rmSync(oturumYolu(), { force: true });
+  guvenliYaz(oturumYolu(), safeStorage.encryptString(JSON.stringify(o)));
+}
+
 // --- Hayvan hafızası: kişinin seçtiği tür (!hayvan) ve söz sayısı (evre). Sohbet metni YOK. Yazma 3 sn'de bir toplanır.
 let hafizaVeri = {};
 let hafizaZamani = null;
@@ -160,15 +181,68 @@ function hafizaKur() {
 // ------------------------------------------------------------------------------------------------ merkez
 
 let merkez = null;
+let M = null; // merkez paketi (dist-merkez/merkez.cjs)
 let anahtar = null;
 let hafiza = null;
+let lumniOturum = null;
+let lumniSurum = 0; // her yeni oturumda (giriş, çıkış) artar: merkez aynı oturumun okuyucusunu korur
 
 // Yalnız deneme: TIPIS_SSN_API ile yerel sahte sunucu (http://127.0.0.1:port) ya da Lumni'nin test sitesi.
 const SSN_API = /^https:\/\/(app|test)\.lumni\.live$|^http:\/\/127\.0\.0\.1:\d+$/.test(process.env.TIPIS_SSN_API ?? "") ? process.env.TIPIS_SSN_API : undefined;
 
+// Lumni'nin web sayfası (giriş penceresi). Deneme: TIPIS_LUMNI_WEB ile test sitesi ya da yerel sahte sunucu.
+const LUMNI_WEB = /^https:\/\/(app|test)\.lumni\.live$|^http:\/\/127\.0\.0\.1:\d+$/.test(process.env.TIPIS_LUMNI_WEB ?? "") ? process.env.TIPIS_LUMNI_WEB : "https://app.lumni.live";
+const apiIzinli = (kok) => /^https:\/\/([a-z0-9-]+\.)*lumni\.live$/.test(kok) || (LUMNI_WEB.startsWith("http://127.0.0.1:") && /^http:\/\/127\.0\.0\.1:\d+$/.test(kok));
+
 function merkezBaslat() {
-  merkez.baslat({ anahtar, demo: DEMO, hafiza, api: SSN_API });
+  const lumni = lumniOturum && anahtar && !DEMO
+    ? {
+        oturum: lumniOturum,
+        surum: lumniSurum,
+        kimler: ayar.kimler,
+        kaydet: (o) => {
+          lumniOturum = o;
+          try {
+            oturumYaz(o);
+          } catch {}
+          if (!o) {
+            menuKur();
+            ayarDuyur();
+          }
+        },
+      }
+    : null;
+  merkez.baslat({ anahtar, demo: DEMO, hafiza, api: SSN_API, lumni });
 }
+
+let girisPenceresi = null;
+function lumniGirisi() {
+  if (girisPenceresi) return girisPenceresi.odakla();
+  const { lumniGirisAc } = require("./lumni-giris.cjs");
+  girisPenceresi = lumniGirisAc({
+    web: LUMNI_WEB,
+    apiIzinli,
+    bitti: async (o) => {
+      girisPenceresi = null;
+      if (!o) return ayarDuyur();
+      try {
+        // Hemen tazele: Tıpış jetonun tek sahibi olur, oturumun çalıştığı da görülür.
+        lumniOturum = await M.lumniOturumuDogrula(o);
+        lumniSurum++;
+        oturumYaz(lumniOturum);
+        lumniNotu = { ok: true, metin: o.misafir ? "Misafir olarak bağlandı." : "Lumni hesabıyla bağlandı.", zaman: Date.now() };
+        merkezBaslat();
+      } catch {
+        lumniNotu = { ok: false, metin: "Oturum alınamadı; yeniden dene.", zaman: Date.now() };
+      }
+      menuKur();
+      ayarDuyur();
+      ayarPenceresi?.focus();
+    },
+  });
+  ayarDuyur();
+}
+let lumniNotu = null;
 
 // ------------------------------------------------------------------------------------------------ şerit
 
@@ -319,6 +393,10 @@ function ayarGorunumu() {
     guncelleme: { ...(guncelleyici?.durum ?? { durum: "bos", surum: app.getVersion() }), denetle: ayar.guncelleme.denetle !== false },
     anahtar: maskele(anahtar),
     durum: merkez.durum,
+    lumni: lumniOturum ? { ad: lumniOturum.ad ?? null, misafir: !!lumniOturum.misafir, kalici: oturumSaklanir() } : null,
+    lumniNotu: lumniNotu && Date.now() - lumniNotu.zaman < 8000 ? { ok: lumniNotu.ok, metin: lumniNotu.metin } : null,
+    girisAcik: !!girisPenceresi,
+    kimler: ayar.kimler,
     obsAdresi: obs?.adres() ?? null,
     komutAdresi: obs?.komutAdresi() ?? null,
   };
@@ -337,6 +415,7 @@ function durumMetni() {
   if (!d) return "Açılıyor…";
   if (d.tip === "hata") return `Sorun: ${d.neden}`.slice(0, 80);
   if (d.tip === "baglaniyor") return "Lumni'ye bağlanıyor…";
+  if (d.uyari) return d.uyari.slice(0, 80);
   return d.kanalAdi === "Demo sohbet" ? "Demo sohbet (geliştirme)" : "Lumni'ye bağlı";
 }
 
@@ -438,8 +517,9 @@ if (KARE) {
     ayar = ayarOku();
     anahtar = anahtarOku();
     hafiza = hafizaKur();
-    const { Merkez } = require(path.join(KOK, "dist-merkez", "merkez.cjs"));
-    merkez = new Merkez();
+    M = require(path.join(KOK, "dist-merkez", "merkez.cjs"));
+    lumniOturum = oturumOku();
+    merkez = new M.Merkez();
     merkez.dinle({ olay: () => {}, durum: () => (menuKur(), ayarDuyur()) });
     merkezBaslat();
 
@@ -448,10 +528,13 @@ if (KARE) {
       const boy = [72, 96, 128].includes(Number(yeni?.boy)) ? Number(yeni.boy) : ayar.boy;
       const gorunum = GORUNUMLER.includes(yeni?.gorunum) ? yeni.gorunum : ayar.gorunum;
       const kalite = yeni?.kalite === "dusuk" || yeni?.kalite === "yuksek" ? yeni.kalite : ayar.kalite;
+      const kimler = yeni?.kimler === "sahipler" || yeni?.kimler === "herkes" ? yeni.kimler : ayar.kimler;
       const yeniden = boy !== ayar.boy || kalite !== ayar.kalite;
-      Object.assign(ayar, { boy, gorunum, kalite });
+      const kimlerDegisti = kimler !== ayar.kimler;
+      Object.assign(ayar, { boy, gorunum, kalite, kimler });
       ayarYaz();
       if (yeniden) serit?.webContents.reload();
+      if (kimlerDegisti && lumniOturum) merkezBaslat();
       await gorunumUygula();
       return ayarGorunumu();
     });
@@ -463,6 +546,20 @@ if (KARE) {
       merkezBaslat();
       menuKur();
       return { ok: true, ...ayarGorunumu() };
+    });
+    ipcMain.handle("lumni:ac", () => {
+      lumniGirisi();
+      return ayarGorunumu();
+    });
+    ipcMain.handle("lumni:kapat", async () => {
+      const o = lumniOturum;
+      lumniOturum = null;
+      lumniSurum++;
+      oturumYaz(null);
+      merkezBaslat();
+      menuKur();
+      if (o) await M.lumniOturumuKapat(o).catch(() => {});
+      return ayarGorunumu();
     });
     ipcMain.handle("anahtar:sil", () => {
       anahtar = null;

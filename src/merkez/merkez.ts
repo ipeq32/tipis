@@ -5,13 +5,25 @@
 // Sohbet metni yalnız bellekte durur (son 25 dakika, kişi başına bir söz); diske yazılmaz.
 
 import { DemoKaynak } from "../kaynak/demo";
-import { SsnKaynak, SSN_ANAHTAR_BICIMI, bellekHafizasi, type HayvanHafizasi } from "../kaynak/ssn";
+import { LumniOkuyucu, kanalaBagla, oturumGecerliMi, type LumniOturumu } from "../kaynak/lumniOturum";
+import { SsnKaynak, SSN_ANAHTAR_BICIMI, bellekHafizasi, ssnKanali, type HayvanHafizasi } from "../kaynak/ssn";
 import type { HayvanBilgisi, KaynakOlayi } from "../cekirdek/tipler";
 import type { BaglantiDurumu, Kaynak } from "../kaynak/tipler";
 
 export type { BaglantiDurumu } from "../kaynak/tipler";
 export type { HayvanHafizasi, HayvanKaydi } from "../kaynak/ssn";
-export { SSN_ANAHTAR_BICIMI };
+export type { LumniOturumu } from "../kaynak/lumniOturum";
+export { SSN_ANAHTAR_BICIMI, oturumGecerliMi, ssnKanali };
+
+/** Giriş penceresinden gelen oturumu hemen tazele (Tıpış tek sahibi olur); düşükse hata fırlatır. */
+export async function lumniOturumuDogrula(o: LumniOturumu, getir?: typeof fetch): Promise<LumniOturumu> {
+  return new LumniOkuyucu(o, () => {}, getir).dogrula();
+}
+
+/** «Oturumu kapat»: oturumu Lumni'de de kapatır (hata yutulur). */
+export async function lumniOturumuKapat(o: LumniOturumu, getir?: typeof fetch): Promise<void> {
+  if (oturumGecerliMi(o)) await new LumniOkuyucu(o, () => {}, getir).kapat();
+}
 
 export interface MerkezAyari {
   /** Lumni bağlantı anahtarı (lumni_ssn_…). Yoksa sahne boş kalır. */
@@ -22,6 +34,15 @@ export interface MerkezAyari {
   hafiza?: HayvanHafizasi;
   /** Yalnız deneme: Lumni ucu yerine yerel sahte sunucu. */
   api?: string;
+  /** İsteğe bağlı Lumni oturumu: gerçek hayvanlar ve yayından çıkanın hayvanının ayrılması. */
+  lumni?: {
+    oturum: LumniOturumu;
+    /** Oturumun kimliği: yeni oturum açılınca değişir. Aynı kaldıkça okuyucu (ve jetonu) korunur. */
+    surum: number;
+    kimler: "herkes" | "sahipler";
+    /** Tazelenen oturumu sakla; null: oturum düştü. */
+    kaydet(o: LumniOturumu | null): void;
+  } | null;
 }
 
 export interface Dinleyici {
@@ -41,6 +62,9 @@ export class Merkez {
   private readonly sonSoz = new Map<string, { olay: Mesaj; zaman: number }>();
   private sonDurum: BaglantiDurumu = { tip: "baglaniyor" };
   private kusak = 0;
+  /** Lumni oturumunun tek okuyucusu: merkez yeniden başlasa da korunur (tazelenen jeton kaybolmasın). */
+  private okuyucu: { surum: number; o: LumniOkuyucu } | null = null;
+  private lumniKaydet: ((o: LumniOturumu | null) => void) | null = null;
 
   baslat(a: MerkezAyari): void {
     const oncekiVardi = this.kaynak !== null;
@@ -57,7 +81,11 @@ export class Merkez {
       this.kaynak = new DemoKaynak({ tohum: (Date.now() % 9973) + 1, kisiSayisi: 8, aralik: 2.6 });
       bildir({ tip: "bagli", kanalAdi: "Demo sohbet" });
     } else if (a.anahtar) {
-      this.kaynak = new SsnKaynak(a.anahtar, bildir, a.hafiza ?? bellekHafizasi(), a.api);
+      const kanal = ssnKanali(a.anahtar);
+      const okuyucu = kanal && a.lumni ? this.okuyucuAl(a.lumni) : null;
+      if (!okuyucu) this.okuyucuBirak();
+      const lumni = okuyucu && kanal && a.lumni ? { okuyucu: kanalaBagla(okuyucu, kanal), kimler: a.lumni.kimler } : null;
+      this.kaynak = new SsnKaynak(a.anahtar, bildir, a.hafiza ?? bellekHafizasi(), a.api, undefined, { lumni });
     } else {
       this.kaynak = null;
       bildir({ tip: "hata", neden: "Lumni bağlantı anahtarı yok: Ayarlar'dan ekle." });
@@ -68,6 +96,22 @@ export class Merkez {
     } catch (e) {
       bildir({ tip: "hata", neden: String(e) });
     }
+  }
+
+  private okuyucuAl(l: NonNullable<MerkezAyari["lumni"]>): LumniOkuyucu | null {
+    this.lumniKaydet = l.kaydet;
+    if (this.okuyucu && this.okuyucu.surum === l.surum && !this.okuyucu.o.olu) return this.okuyucu.o;
+    if (!oturumGecerliMi(l.oturum)) return null;
+    const o: LumniOkuyucu = new LumniOkuyucu(l.oturum, (x) => {
+      if (this.okuyucu?.o === o) this.lumniKaydet?.(x); // yerine yenisi geçtiyse (çıkış, yeni oturum) söz hakkı yok
+    });
+    this.okuyucu = { surum: l.surum, o };
+    return o;
+  }
+
+  private okuyucuBirak(): void {
+    this.okuyucu = null;
+    this.lumniKaydet = null;
   }
 
   durdur(): void {
@@ -100,6 +144,7 @@ export class Merkez {
         if (this.hayvanlar.size > 400) this.temizle();
         break;
       case "hayvansiz":
+      case "ayrildi":
         this.hayvanlar.delete(o.kisi);
         this.sonSoz.delete(o.kisi);
         break;

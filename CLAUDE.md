@@ -37,10 +37,17 @@ yükler; yüklemezse kurulu kopyalar güncellenemez. Yeni sürüm yalnız duyuru
 ## Lumni sözleşmesi (yalnız okuma)
 Lumni tarafında hiçbir şey değiştirilmez. Bağlantı = yayıncının Lumni'den kopyaladığı **bağlantı anahtarı** (`lumni_ssn_…`,
 «OBS ile yayın › Sohbet › Social Stream Ninja»): `POST https://app.lumni.live/api/ssn/olaylar` (Bearer anahtar, `{son,
-istek}`), ayrıntı `docs/lumni-entegrasyon.md`. Giriş/oturum/Supabase YOK (eski giriş penceresi yolu çalışmadı, kaldırıldı).
-Anahtar depoya, pakete, .env'e KONMAZ; safeStorage ile şifreli saklanır. `/api/ssn/yaz` kullanılmaz: Lumni'ye **hiçbir şey
-yazılmaz**; sohbet metni diske yazılmaz. Uç kişinin Lumni hayvanını taşımaz: tür kimlikten sabit ya da `!hayvan`, evre söz
-sayısıyla (yerel `hayvanlar.json`).
+istek}`), ayrıntı `docs/lumni-entegrasyon.md`. Anahtar depoya, pakete, .env'e KONMAZ; safeStorage ile şifreli saklanır.
+`/api/ssn/yaz` kullanılmaz: Lumni'ye **hiçbir şey yazılmaz**; sohbet metni diske yazılmaz. Uç kişinin Lumni hayvanını
+taşımaz: tür kimlikten sabit ya da `!hayvan`, evre söz sayısıyla (yerel `hayvanlar.json`).
+**İsteğe bağlı Lumni oturumu** (kullanıcı 2026-12-17, «Yol 1»): ayarlardaki «Lumni'de oturum aç», Tıpış'ın içinde
+Lumni'nin KENDİ sayfasını açar (`electron/lumni-giris.cjs`); kişi hesabıyla girer ya da misafir kalır, Tıpış yalnız
+sayfanın deposundaki jetonu ve isteğindeki açık anahtarı alır, pencereyi kapatıp geçici depoyu siler (jetonun tek
+sahibi). Oturumla YALNIZ iki okuma + tazeleme/çıkış (`src/kaynak/lumniOturum.ts`): kişinin hayvanı
+(`kanal_hayvanlari_sohbet`) ve kanalda kim var (`channel_roster`). Nabız yok, yazma yok. Gerçek hayvanlar diske yazılmaz,
+5 dk'da bir yeniden sorulur (gizleyen kalkar). Seçim: «herkes» / «sahipler» (yalnız Lumni hayvanı olanlar). Yayından
+çıkan: listede görülmüş biri art arda iki okumada yoksa ve 2 dk yazmadıysa hayvanı yürüyerek ayrılır; listede hiç
+görünmeyen (misafir, gizli izleyen, yayıncı) için eski uzun sessizlik. Google girişi gömülü pencerede reddedilebilir.
 Kurulu uygulamada **demo yok** (kullanıcı isteği): anahtar yoksa sahne boş, ayar penceresi açılır. Demo yalnız `--demo`
 (geliştirme, ölçüm, CI) ve sitede.
 

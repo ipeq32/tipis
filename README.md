@@ -17,8 +17,12 @@ sessizleşenler kıvrılıp uyur.
 1. Sürümler sayfasından sistemine uyan paketi indir, kur, aç. İlk açılışta ayar penceresi gelir.
 2. Lumni'de **OBS ile yayın › Sohbet › Social Stream Ninja** bölümünü aç, **Bağlantı anahtarı**'nın yanındaki
    **Kopyala**'ya bas (anahtar `lumni_ssn_` ile başlar).
-3. Tıpış'ın ayarlarına yapıştır, «Anahtarı kaydet». Giriş gerekmez; sohbet o andan sonra canlı okunur.
+3. Tıpış'ın ayarlarına yapıştır, «Bağla». Giriş gerekmez; sohbet o andan sonra canlı okunur.
 4. **Nerede gösterilsin**: masaüstü şeridi, OBS tarayıcı kaynağı ya da ikisi.
+5. İsteğe bağlı **Lumni hayvanları**: «Lumni'de oturum aç» ile Lumni'nin kendi sayfasında bir kez gir (e-posta ya da
+   telefon koduyla; Google gömülü pencerede çalışmayabilir) ya da misafir kal. O zaman kişilerin Lumni'de yumurtadan
+   çıkardığı hayvanlar iner, yayından çıkanın hayvanı sahneden ayrılır; «Kimin hayvanı insin»: herkesin ya da yalnız
+   Lumni hayvanı olanların. Oturum yalnız okumak için kullanılır.
 
 | Seçenek | Nasıl |
 |---|---|

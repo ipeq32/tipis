@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'" />
+  <title>Lumni'de oturum aç</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html { overflow: hidden; background: #2C1D45; }
+    body { margin: 0; overflow: hidden; } /* yükseklik içerikten: aşağıda bildirilir (100% olsaydı kendi kendini büyütürdü) */
+    body { padding: 9px 14px; font: 500 13px/1.4 system-ui, "Segoe UI", sans-serif; color: #F6EFE6;
+      background: linear-gradient(180deg, #1B1633, #2C1D45); border-bottom: 1px solid rgba(203, 191, 214, .2); }
+    .sira { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    b { font-weight: 800; }
+    p { margin: 4px 0 0; color: #CBBFD6; font-size: 12.5px; }
+    .adres { font: 12px ui-monospace, monospace; color: #FFD36B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
+    .adres.guvenli::before { content: "🔒 "; }
+    button { padding: 6px 11px; border-radius: 9px; border: 1px solid #5A4A72; background: #241D3B; color: #F6EFE6; font: 700 12.5px system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+    button.ana { border: 0; color: #fff; background: linear-gradient(90deg, #F5651D, #FF6A45 55%, #E8407E); }
+    button:disabled { opacity: .4; cursor: default; }
+    :focus-visible { outline: 3px solid #FFD36B; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <div class="sira"><b>Lumni'de oturum aç</b><span class="adres" id="adres">app.lumni.live</span></div>
+  <p id="bilgi">Hesabınla gir (en sorunsuzu e-posta ya da telefon kodu); girince pencere kendiliğinden kapanır. Tıpış oturumla yalnız hayvanları ve kanalda kimin olduğunu okur.</p>
+  <div class="sira" style="margin-top:7px">
+    <button type="button" class="ana" id="misafir" disabled>Misafir olarak bağlan</button>
+    <button type="button" id="vazgec">Vazgeç</button>
+  </div>
+  <script>
+    const misafir = document.getElementById("misafir");
+    misafir.addEventListener("click", () => window.tipisGiris.misafir());
+    document.getElementById("vazgec").addEventListener("click", () => window.tipisGiris.vazgec());
+    // Şerit yüksekliği yazı tipine göre değişir: pencereye bildir (Lumni sayfası hemen altından başlasın).
+    const boyBildir = () => window.tipisGiris.boy(document.body.offsetHeight);
+    boyBildir();
+    new ResizeObserver(boyBildir).observe(document.body);
+    window.tipisGiris.durum((d) => {
+      const a = document.getElementById("adres");
+      a.textContent = d.adres || "";
+      a.classList.toggle("guvenli", !!d.guvenli);
+      misafir.disabled = !d.misafir;
+      misafir.title = d.misafir ? "" : "Misafir kalmak için Lumni'de bir yayına gir.";
+    });
+  </script>
+</body>
+</html>

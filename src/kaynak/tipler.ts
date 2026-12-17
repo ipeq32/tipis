@@ -10,5 +10,5 @@ export interface Kaynak {
 
 export type BaglantiDurumu =
   | { tip: "baglaniyor" }
-  | { tip: "bagli"; kanalAdi: string }
+  | { tip: "bagli"; kanalAdi: string; /** Sohbet okunuyor ama bir şey eksik (ör. Lumni oturumu kapandı). */ uyari?: string }
   | { tip: "hata"; neden: string };

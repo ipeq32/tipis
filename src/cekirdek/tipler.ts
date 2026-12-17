@@ -42,6 +42,8 @@ export type KaynakOlayi =
   | { tip: "hayvan"; bilgi: HayvanBilgisi }
   /** Kişinin hayvanı artık gösterilmiyor (sohbette gizledi, vedalaştı): hemen sahneden kalkar. */
   | { tip: "hayvansiz"; kisi: string }
+  /** Kişi yayından çıktı: hayvanı (kapışmada değilse) yürüyerek sahneden ayrılır. */
+  | { tip: "ayrildi"; kisi: string }
   | { tip: "catladi"; kisi: string; ad: string }
   | { tip: "buyudu"; kisi: string; ad: string };
 
@@ -102,6 +104,8 @@ export interface Hayvan {
   esKisi: string | null;
   /** Sahibin son gerçek eylemi (mesaj, ikram). Uyku ve gidiş buna bakar. */
   sonEylem: number;
+  /** Kişi yayından çıktı: eldeki iş bitince sahneden yürüyerek ayrılır. */
+  ayrildi?: boolean;
   balon: Balon | null;
   ifade: Ifade;
   /** Kazanılmış taç (kapış): bu ana dek başında durur. */

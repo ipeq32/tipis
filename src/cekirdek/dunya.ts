@@ -82,6 +82,14 @@ export class Dunya {
         return this.bilgiGeldi(o.bilgi);
       case "hayvansiz":
         return this.hayvaniKaldir(o.kisi);
+      case "ayrildi": {
+        // Yayından çıktı: bekleyen sözü düşer; hayvan eldeki işi (kapışma dahil) bitince yürüyerek ayrılır.
+        this.bekleyen.delete(o.kisi);
+        this.bekleyenKabul.delete(o.kisi);
+        const h = this.hayvanlar.get(o.kisi);
+        if (h) h.ayrildi = true;
+        return;
+      }
       case "mesaj":
         return this.mesaj(o);
       case "sil":
@@ -162,6 +170,7 @@ export class Dunya {
     h.ad = o.ad;
     if (o.gecmis) return;
     h.sonEylem = this.simdi;
+    h.ayrildi = false; // yazdıysa buradadır
     if (h.durum === "gidiyor") {
       // Çıkarken geri çağrıldı: şeridin içine yürüyerek döner (ekran dışında kalmasın).
       h.hedefX = this.sinirla(h.x);
@@ -452,7 +461,7 @@ export class Dunya {
         return;
       case "duruyor":
       case "konusuyor":
-        if (sessiz > this.ayar.gidisSn) return this.git(h);
+        if (sessiz > this.ayar.gidisSn || (h.ayrildi && !this.kapismada(h.kisi))) return this.git(h);
         if (sessiz > this.ayar.uykuSn && !h.balon) {
           this.durumYap(h, "uyuyor", 1e9);
           return;
@@ -464,7 +473,7 @@ export class Dunya {
       case "gidiyor":
         return this.yuru(h, dt, t);
       case "uyuyor":
-        if (sessiz > this.ayar.gidisSn) return this.git(h);
+        if (sessiz > this.ayar.gidisSn || h.ayrildi) return this.git(h);
         if (Math.floor((t - h.durumBasi) / 3) !== Math.floor((t - dt - h.durumBasi) / 3)) this.efekt({ tip: "zzz", x: h.x, y: 0.9 });
         if (t >= h.durumSonu) this.durumYap(h, "duruyor", 2);
         return;
@@ -549,7 +558,12 @@ export class Dunya {
     this.durumYap(h, "duruyor", aralik(this.rnd, 2, 6));
   }
 
+  private kapismada(kisi: string): boolean {
+    return this.kapismalar.some((k) => k.a === kisi || k.b === kisi);
+  }
+
   private git(h: Hayvan): void {
+    h.ayrildi = false;
     h.balon = null;
     h.hedefX = h.x < this.ayar.genislik / 2 ? -1.5 : this.ayar.genislik + 1.5;
     this.durumYap(h, "gidiyor", 60);

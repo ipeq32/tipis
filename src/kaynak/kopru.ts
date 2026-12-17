@@ -24,6 +24,8 @@ export function olayOku(v: unknown): KaynakOlayi | null {
       return metin(o.kisi, 64) && metin(o.ad, 80) ? { tip: "ikram", kisi: o.kisi, ad: o.ad, adet: Math.min(99, Math.max(1, Number(o.adet) || 1)) } : null;
     case "hayvansiz":
       return metin(o.kisi, 64) ? { tip: "hayvansiz", kisi: o.kisi } : null;
+    case "ayrildi":
+      return metin(o.kisi, 64) ? { tip: "ayrildi", kisi: o.kisi } : null;
     case "catladi":
     case "buyudu":
       return metin(o.kisi, 64) && metin(o.ad, 80) ? { tip: o.tip, kisi: o.kisi, ad: o.ad } : null;
