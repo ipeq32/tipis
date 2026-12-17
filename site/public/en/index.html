@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tıpış: Type in chat, and your pet drops in.</title>
+  <meta name="description" content="The pet you hatched in Lumni keeps you company on stream. Say hi in chat and watch the bottom of the screen.">
+  <meta property="og:title" content="Tıpış">
+  <meta property="og:description" content="Type in chat, and your pet drops in.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tipis.kshup.com/en/">
+  <link rel="alternate" hreflang="tr" href="../">
+  <link rel="alternate" hreflang="en" href="./">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="../js/theme.js"></script>
+  <link rel="stylesheet" href="../css/fonts.css">
+  <link rel="stylesheet" href="../css/site.css">
+</head>
+<body id="bas">
+  <a href="#icerik" class="atla">Skip to content</a>
+  <div id="dil-bandi">
+    <div class="genislik bant">
+      <a lang="tr" href="../">Bu sayfayı Türkçe oku</a>
+      <button type="button" aria-label="Dismiss">×</button>
+    </div>
+  </div>
+  <header class="genislik menu">
+    <a class="marka" href="#bas"><img src="../favicon.svg" width="34" height="34" alt="">Tıpış</a>
+    <nav aria-label="Main menu">
+      <a href="#nasil">How it works</a>
+      <a href="#komutlar">Commands</a>
+      <a href="#indir">Download</a>
+    </nav>
+    <div class="ayarlar">
+      <button type="button" id="tema" aria-label="Switch theme" data-light="Switch to light theme" data-dark="Switch to dark theme"><svg class="simge gunes" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg><svg class="simge ay" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 14.5A9.2 9.2 0 0 1 9.5 3.2a9.2 9.2 0 1 0 11.3 11.3Z"/></svg></button>
+      <a href="../" lang="tr" aria-label="Türkçe">TR</a>
+    </div>
+  </header>
+  <main id="icerik">
+    <section class="aksam" aria-labelledby="baslik">
+      <div class="genislik">
+        <h1 id="baslik" aria-label="Tıpış"><span style="--sira:0">T</span><span style="--sira:1">ı</span><span style="--sira:2">p</span><span style="--sira:3">ı</span><span style="--sira:4">ş</span></h1>
+        <div class="karsilama">
+          <p>Type in chat, and your pet drops in.</p>
+          <div class="eylemler">
+            <a class="dugme ana" href="#indir" id="ana-indir"><svg class="simge " aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><span>Download</span></a>
+            <a class="dugme ikincil" href="#obs"><svg class="simge " aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M9 21h6m-3-3v3"/></svg>Add to OBS</a>
+          </div>
+        </div>
+        <div class="oyun" id="onizleme" tabindex="-1" role="group" aria-label="Stage and chat">
+          <svg class="tepeler" viewBox="0 0 1440 380" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <path id="cam" d="M-2 0v-13h-13l9-17h-5l7-15h-4l8-21 8 21H4l7 15H6l9 17H2V0Z"/>
+    <path id="koru" d="M0 0q-6-6 3-23t9-22q10 20 10 28T31 0Z"/>
+  </defs>
+  <g fill="var(--bulut)">
+    <path d="M-10 95q38-4 55 0c15-29 65-28 73 3q34-6 53 6h-181Zm215 20q41-8 67 0Zm542 34q27-10 51-6c17-31 69-24 79 1q27-5 63 5Z"/>
+    <path d="M998 63q23-8 38-7c10-19 38-23 55-9 14-37 78-42 94 7q35-4 55 9Zm259 15q35-10 89 0ZM76 198q78-9 124 0Z"/>
+  </g>
+  <path fill="var(--uzak)" d="M0 214q80-31 177 13t181 13c100-23 129-60 226-23s127 27 225-27 130-24 242 20c172 67 237-103 389-63v233H0Z"/>
+  <path fill="var(--orta)" d="M0 175c121 1 205 136 384 100s246-2 357-37 201-43 291-2 226 63 408-58v202H0Z"/>
+  <g fill="var(--yakin)">
+    <path d="M0 222c151 11 247 94 387 85s201 5 362-41 215-7 335 22 254-9 356-61v153H0Z"/>
+    <use href="#cam" x="91" y="258"/><use href="#cam" x="115" y="268" transform="translate(21 34) scale(.87)"/>
+    <use href="#koru" x="159" y="276"/><use href="#cam" x="728" y="282"/><use href="#cam" x="753" y="270"/>
+    <use href="#cam" x="824" y="267"/><use href="#koru" x="908" y="269"/><use href="#cam" x="1352" y="275"/>
+  </g>
+  <g fill="var(--zemin)">
+    <path d="M0 252c150 42 197 91 409 89 232-2 309 15 503-54s263 98 528-31v124H0Z"/>
+    <use href="#cam" transform="translate(12 288) scale(2.35)"/><use href="#cam" transform="translate(65 304) scale(1.7)"/>
+    <use href="#cam" transform="translate(115 317) scale(1.25)"/><use href="#cam" x="144" y="325"/>
+    <use href="#cam" transform="translate(897 302) scale(1.4)"/><use href="#cam" x="850" y="320"/>
+    <use href="#cam" transform="translate(1418 283) scale(2.2)"/><use href="#cam" transform="translate(1379 305) scale(1.35)"/>
+  </g>
+</svg>
+          <div id="tipis-sahne" class="sahne">
+            <div class="sahne-yedek" aria-hidden="true">
+              <div class="dostlar"><svg viewBox="0 0 800 330" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="isik" x2="0" y2="1">
+      <stop stop-color="#fff1ae" stop-opacity="0"/><stop offset="1" stop-color="#fff1ae" stop-opacity=".64"/>
+    </linearGradient>
+    <radialGradient id="tarcin" cx=".33" cy=".18" r=".8">
+      <stop stop-color="#ffd28a"/><stop offset=".8" stop-color="#ff923e"/><stop offset="1" stop-color="#db5729"/>
+    </radialGradient>
+    <radialGradient id="pofi" cx=".27" cy=".22" r=".85">
+      <stop stop-color="#fff5ff"/><stop offset=".75" stop-color="#d6bdf9"/><stop offset="1" stop-color="#9870c3"/>
+    </radialGradient>
+    <g id="goz"><ellipse rx="5" ry="7" fill="#381e34"/><circle cx="-1.5" cy="-2.8" r="1.7" fill="white"/></g>
+    <path id="parilti" d="M0-13Q1 0 10 0 1 1 0 13-1 1-10 0-1 0 0-13"/>
+  </defs>
+  <path fill="url(#isik)" d="M236 0h118l43 312H193Z"/>
+  <g fill="#fff4c2">
+    <use href="#parilti" x="199" y="125"/><use href="#parilti" x="387" y="89"/>
+    <use href="#parilti" x="416" y="194"/><use href="#parilti" x="224" y="260"/>
+    <use href="#parilti" x="359" y="262"/><circle cx="373" cy="135" r="3"/><circle cx="178" cy="198" r="2"/>
+    <circle cx="399" cy="237" r="2.5"/><circle cx="257" cy="278" r="2"/><circle cx="601" cy="247" r="2.5"/>
+  </g>
+  <path stroke="#fff1ae" stroke-width="3" stroke-linecap="round" d="M231 95v23m124-40v28m37 51v19M198 164v13"/>
+  <ellipse cx="295" cy="312" rx="102" ry="9" fill="#ffd784" opacity=".66"/>
+  <ellipse cx="295" cy="312" rx="49" ry="5" fill="#a34824" opacity=".5"/>
+  <ellipse cx="504" cy="312" rx="80" ry="8" fill="#321938" opacity=".4"/>
+  <g transform="translate(294 168) rotate(9)" stroke="#793425" stroke-width="3.5" stroke-linejoin="round">
+    <path d="M-32 56c-59 17-61-24-57-36" stroke-width="26" stroke-linecap="round"/>
+    <path d="M-32 56c-59 17-61-24-57-36" stroke="#fb8b35" stroke-width="19" stroke-linecap="round"/>
+    <path d="M-90 32q-1-7 1-12" stroke="#ffebbd" stroke-width="19" stroke-linecap="round"/>
+    <path fill="url(#tarcin)" d="M-39 16c-39-21-48 18-5 25-1 34 18 38 44 38 37 0 46-17 45-38 40-4 36-46-5-25Z"/>
+    <ellipse cy="52" rx="27" ry="22" fill="#ffedc7" stroke="none"/>
+    <ellipse cx="-23" cy="71" rx="16" ry="14" fill="#fff0cc"/><ellipse cx="27" cy="71" rx="16" ry="14" fill="#fff0cc"/>
+    <path fill="url(#tarcin)" d="M-65-14c-2-14 0-49 7-56 6-5 23 4 37 14a98 98 0 0 1 45 0c15-12 30-19 35-14 6 5 10 32 7 55C79 20 51 39 1 39s-77-20-66-53Z"/>
+    <path fill="#ec7957" stroke="none" d="M-57-36q0-26 4-26l20 12Zm114 0q0-26-4-26L34-50Z"/>
+    <path stroke="#e66c24" stroke-width="7" stroke-linecap="round" d="M-11-50v8M3-52v14m14-12v8"/>
+    <ellipse cx="10" cy="16" rx="39" ry="20" fill="#ffeac4" stroke="none"/>
+    <g stroke="none"><use href="#goz" x="-15" y="-6"/><use href="#goz" x="38" y="-6"/></g>
+    <path stroke="#ff8660" stroke-width="7" stroke-linecap="round" d="M-34 5h9m71-2h8"/>
+    <path d="M0 8q10 2 19 0c-1 16-17 17-19 0Z" fill="#b34438"/><path d="M7 2h6l-3 3Z" fill="#763126"/>
+  </g>
+  <g transform="translate(510 250) rotate(-6)" stroke="#583462" stroke-width="3.5" stroke-linecap="round">
+    <circle cx="44" cy="46" r="15" fill="#ebdaff"/>
+    <ellipse cy="30" rx="41" ry="33" fill="url(#pofi)"/>
+    <ellipse cx="-24" cy="52" rx="16" ry="11" fill="#f8eaff"/><ellipse cx="23" cy="52" rx="16" ry="11" fill="#f8eaff"/>
+    <path fill="url(#pofi)" d="M-45-39c-30-86 21-106 28-12 9-2 18-2 27 0 28-95 78-52 29 9C87 3 47 33-1 33s-87-28-44-72Z"/>
+    <path d="M-36-59q-9-30-3-34m72 37q11-26 19-24" stroke="#efabc4" stroke-width="10"/>
+    <g stroke="none"><use href="#goz" x="-39" y="-13"/><use href="#goz" x="9" y="-13"/></g>
+    <path d="M-50-3h5m64 2h8" stroke="#f594ad" stroke-width="7"/>
+    <path d="M-23-3q6 7 9 0 4 7 9 0" stroke-width="3"/>
+    <ellipse cx="-31" cy="30" rx="12" ry="14" fill="#ecdfff"/><ellipse cx="14" cy="30" rx="12" ry="14" fill="#ecdfff"/>
+  </g>
+  <path fill="#e8407e" stroke="#ffcedb" stroke-width="2" d="M431 143c-21-18-31-31-17-36q8-2 12 6c6-19 32-7 5 30Z"/>
+</svg><span>Hi Pofi!</span></div>
+            </div>
+          </div>
+          <div class="panel">
+            <h2><svg class="simge " aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c0-5 3.5-8 9-8s9 3 9 8-3.5 8-9 8a11 11 0 0 1-4-.8l-5 1.3L4.2 16A8 8 0 0 1 3 12Z"/><path d="M8 12h.1m3.9 0h.1m3.9 0h.1"/></svg>Lumni chat<small>Example</small></h2>
+            <ol id="tipis-sohbet" class="sohbet" aria-live="polite"></ol>
+            <ol class="ornek" aria-label="Example chat">
+              <li class="satir"><b class="ad" style="--renk:var(--mor)">Pofi</b> <span class="metin">Who’s here?</span></li>
+              <li class="satir"><b class="ad" style="--renk:var(--yesil)">Mavi</b> <span class="metin">I’m here!</span></li>
+              <li class="satir"><b class="ad" style="--renk:var(--mor)">Pofi</b> <span class="metin">!dans</span></li>
+              <li class="satir"><b class="ad" style="--renk:var(--yesil)">Mavi</b> <span class="metin">!zıpla</span></li>
+              <li class="satir"><b class="ad" style="--renk:var(--turuncu)">Tarçın</b> <span class="metin">Hi Pofi!</span></li>
+              <li class="satir"><b class="ad" style="--renk:var(--mor)">Pofi</b> <span class="metin">Welcome @Tarçın!</span></li>
+              <li class="satir"><b class="ad" style="--renk:var(--turuncu)">Tarçın</b> <span class="metin">!sarıl @Pofi</span></li>
+            </ol>
+            <form id="tipis-yaz" class="yaz">
+              <input name="metin" maxlength="90" autocomplete="off" placeholder="Type and your pet drops in…" aria-label="Chat message">
+              <button type="submit">Send</button>
+            </form>
+          </div>
+        </div>
+        <div class="cipler">
+          <button type="button" class="komut-cipi" data-komut="!zıpla">!zıpla</button>
+          <button type="button" class="komut-cipi" data-komut="!dans">!dans</button>
+          <button type="button" class="komut-cipi" data-komut="!kapış @Pofi">!kapış @Pofi</button>
+          <button type="button" class="komut-cipi" data-komut="!uyu">!uyu</button>
+          <span id="sahne-notu" role="status" hidden>The stage isn’t ready yet. Your message wasn’t sent.</span>
+        </div>
+      </div>
+    </section>
+    <div class="genislik bolumler">
+      <section id="nasil" class="akis">
+        <div>
+          <h2>One evening</h2>
+          <p>The pet you hatched in Lumni keeps you company on stream. Say hi in chat and watch the bottom of the screen.</p>
+        </div>
+        <ol class="zaman">
+          <li>
+            <span><time>20:14</time></span>
+            <div><h3>Your first hello</h3><p>Your pet floats down in a beam of light. The moment it lands, your words appear in a bubble over its head.</p></div>
+          </li>
+          <li>
+            <span><time>20:31</time></span>
+            <div><h3>Nose to nose</h3><p>Mention Pofi and the panda turns to look. When Pofi replies, the two pets run to meet each other, hearts floating between them.</p></div>
+          </li>
+          <li>
+            <span><time>21:05</time></span>
+            <div><h3>Who gets the crown?</h3><p>Type <code>!kapış @Pofi</code>. If Pofi replies with <code>!kabul</code>, the pets tumble into a cloud of dust. A coin toss decides who wears the crown for three minutes.</p></div>
+          </li>
+          <li>
+            <span><time>23:40</time></span>
+            <div><h3>Time for a nap</h3><p>While you catch up on chat, your pet curls up for a nap. Stay quiet a little longer and it slips offstage.</p></div>
+          </li>
+          <li>
+            <span>Next evening</span>
+            <div><h3>Back together</h3><p>Another hello, the same beam of light. If your pet has grown in Lumni, it lands a little bigger this time.</p></div>
+          </li>
+        </ol>
+      </section>
+      <section id="hayvanlar" aria-labelledby="suru-baslik">
+        <h2 id="suru-baslik">28 animals, four stages</h2>
+        <p>Whichever animal hatched from your egg in Lumni is the one that drops in. Code gives them all the same skeleton, with different ears, noses, tails, manes and horns.</p>
+        <p>From baby to little one, youngster to adult, your pet grows taller on stage too.</p>
+        <a class="atla" href="#komutlar">Skip the gallery</a>
+        <ul class="suru">
+          <li>
+            <img src="../img/turler/ayi.webp" width="116" height="186" loading="lazy" alt="Bear" tabindex="0">
+            <span aria-hidden="true">Bear</span>
+          </li>
+          <li>
+            <img src="../img/turler/kedi.webp" width="116" height="197" loading="lazy" alt="Cat" tabindex="0">
+            <span aria-hidden="true">Cat</span>
+          </li>
+          <li>
+            <img src="../img/turler/domuz.webp" width="117" height="190" loading="lazy" alt="Pig" tabindex="0">
+            <span aria-hidden="true">Pig</span>
+          </li>
+          <li>
+            <img src="../img/turler/tavsan.webp" width="117" height="228" loading="lazy" alt="Rabbit" tabindex="0">
+            <span aria-hidden="true">Rabbit</span>
+          </li>
+          <li>
+            <img src="../img/turler/sincap.webp" width="122" height="201" loading="lazy" alt="Squirrel" tabindex="0">
+            <span aria-hidden="true">Squirrel</span>
+          </li>
+          <li>
+            <img src="../img/turler/kopek.webp" width="116" height="176" loading="lazy" alt="Dog" tabindex="0">
+            <span aria-hidden="true">Dog</span>
+          </li>
+          <li>
+            <img src="../img/turler/kaplan.webp" width="117" height="186" loading="lazy" alt="Tiger" tabindex="0">
+            <span aria-hidden="true">Tiger</span>
+          </li>
+          <li>
+            <img src="../img/turler/panda.webp" width="116" height="187" loading="lazy" alt="Panda" tabindex="0">
+            <span aria-hidden="true">Panda</span>
+          </li>
+          <li>
+            <img src="../img/turler/aslan.webp" width="121" height="190" loading="lazy" alt="Lion" tabindex="0">
+            <span aria-hidden="true">Lion</span>
+          </li>
+          <li>
+            <img src="../img/turler/tilki.webp" width="116" height="205" loading="lazy" alt="Fox" tabindex="0">
+            <span aria-hidden="true">Fox</span>
+          </li>
+          <li>
+            <img src="../img/turler/inek.webp" width="130" height="184" loading="lazy" alt="Cow" tabindex="0">
+            <span aria-hidden="true">Cow</span>
+          </li>
+          <li>
+            <img src="../img/turler/rakun.webp" width="117" height="193" loading="lazy" alt="Raccoon" tabindex="0">
+            <span aria-hidden="true">Raccoon</span>
+          </li>
+          <li>
+            <img src="../img/turler/maymun.webp" width="116" height="175" loading="lazy" alt="Monkey" tabindex="0">
+            <span aria-hidden="true">Monkey</span>
+          </li>
+          <li>
+            <img src="../img/turler/geyik.webp" width="130" height="230" loading="lazy" alt="Deer" tabindex="0">
+            <span aria-hidden="true">Deer</span>
+          </li>
+          <li>
+            <img src="../img/turler/fil.webp" width="138" height="176" loading="lazy" alt="Elephant" tabindex="0">
+            <span aria-hidden="true">Elephant</span>
+          </li>
+          <li>
+            <img src="../img/turler/suaygiri.webp" width="121" height="173" loading="lazy" alt="Hippopotamus" tabindex="0">
+            <span aria-hidden="true">Hippopotamus</span>
+          </li>
+          <li>
+            <img src="../img/turler/boga.webp" width="129" height="198" loading="lazy" alt="Bull" tabindex="0">
+            <span aria-hidden="true">Bull</span>
+          </li>
+          <li>
+            <img src="../img/turler/koala.webp" width="125" height="189" loading="lazy" alt="Koala" tabindex="0">
+            <span aria-hidden="true">Koala</span>
+          </li>
+          <li>
+            <img src="../img/turler/at.webp" width="116" height="200" loading="lazy" alt="Horse" tabindex="0">
+            <span aria-hidden="true">Horse</span>
+          </li>
+          <li>
+            <img src="../img/turler/gergedan.webp" width="119" height="192" loading="lazy" alt="Rhinoceros" tabindex="0">
+            <span aria-hidden="true">Rhinoceros</span>
+          </li>
+          <li>
+            <img src="../img/turler/zebra.webp" width="116" height="201" loading="lazy" alt="Zebra" tabindex="0">
+            <span aria-hidden="true">Zebra</span>
+          </li>
+          <li>
+            <img src="../img/turler/tekboynuz.webp" width="116" height="207" loading="lazy" alt="Unicorn" tabindex="0">
+            <span aria-hidden="true">Unicorn</span>
+          </li>
+          <li>
+            <img src="../img/turler/koyun.webp" width="116" height="187" loading="lazy" alt="Sheep" tabindex="0">
+            <span aria-hidden="true">Sheep</span>
+          </li>
+          <li>
+            <img src="../img/turler/buldok.webp" width="121" height="171" loading="lazy" alt="Bulldog" tabindex="0">
+            <span aria-hidden="true">Bulldog</span>
+          </li>
+          <li>
+            <img src="../img/turler/ren.webp" width="118" height="230" loading="lazy" alt="Reindeer" tabindex="0">
+            <span aria-hidden="true">Reindeer</span>
+          </li>
+          <li>
+            <img src="../img/turler/terrier.webp" width="117" height="189" loading="lazy" alt="Terrier" tabindex="0">
+            <span aria-hidden="true">Terrier</span>
+          </li>
+          <li>
+            <img src="../img/turler/esek.webp" width="116" height="230" loading="lazy" alt="Donkey" tabindex="0">
+            <span aria-hidden="true">Donkey</span>
+          </li>
+          <li>
+            <img src="../img/turler/tembel.webp" width="117" height="176" loading="lazy" alt="Sloth" tabindex="0">
+            <span aria-hidden="true">Sloth</span>
+          </li>
+        </ul>
+      </section>
+      <section id="komutlar">
+        <h2>Commands</h2>
+        <dl class="balonlar">
+          <div><dt><button type="button" class="komut-cipi" data-komut="!zıpla">!zıpla</button></dt><dd>Jump.</dd></div>
+          <div><dt><button type="button" class="komut-cipi" data-komut="!dans">!dans</button></dt><dd>Dance.</dd></div>
+          <div><dt><button type="button" class="komut-cipi" data-komut="!uyu">!uyu</button></dt><dd>Curl up for a nap.</dd></div>
+          <div><dt><button type="button" class="komut-cipi" data-komut="!selam @Pofi">!selam @ad</button></dt><dd>Run over to say hi.</dd></div>
+          <div><dt><button type="button" class="komut-cipi" data-komut="!sarıl @Pofi">!sarıl @ad</button></dt><dd>Run over for a hug.</dd></div>
+          <div><dt><button type="button" class="komut-cipi" data-komut="!kapış @Pofi">!kapış @ad</button></dt><dd>Challenge someone to a duel.</dd></div>
+          <div><dt><button type="button" class="komut-cipi" data-komut="!kapış">!kapış</button></dt><dd>Challenge anyone who’s up for it.</dd></div>
+          <div><dt><button type="button" class="komut-cipi" data-komut="!kabul">!kabul</button></dt><dd>Accept the challenge.</dd></div>
+          <div><dt><button type="button" class="komut-cipi" data-komut="!pas">!pas</button></dt><dd>Turn it down.</dd></div>
+        </dl>
+        <p>You can also type without Turkish characters: <code>!zipla</code>, <code>!kapis</code>.</p>
+      </section>
+      <section id="nerede">
+        <h2>Where does it run?</h2>
+        <div class="ortamlar">
+          <div>
+            <h3>Desktop</h3>
+            <p>On Windows, macOS and Linux, your pets walk along a transparent strip at the bottom of the screen. Clicks pass through to the window behind them. You sign in to Lumni on Lumni’s own page inside the app, then pick your channel in settings. So far it has only been tested on Linux; the Windows and macOS packages haven’t been tested yet.</p>
+            <h3>Light on your CPU</h3>
+            <p>The scene runs at 30 frames per second in motion, 15 at rest and fewer while the pets sleep. An empty stage draws no frames. On the development computer, 16 pets used 4–12% of one CPU core, depending on the GPU; in OBS mode the app itself uses almost no CPU.</p>
+          </div>
+          <div id="obs">
+            <h3>OBS</h3>
+            <p>In Tıpış settings, choose “OBS browser source”. The app opens an address on this computer; in OBS, add a Browser source with that address. OBS does the drawing while the app quietly listens to your channel.</p>
+            <div class="adres">
+              <code id="obs-adresi">http://127.0.0.1:43117/obs/</code>
+              <div class="adres-eylemler">
+                <button id="kopyala" type="button" aria-live="polite" data-tamam="Copied" data-hata="Copy manually">Copy</button>
+                <a href="../oyna/?demo&amp;onizleme" target="_blank" rel="noopener" aria-label="Open demo (new tab)">Open demo</a>
+              </div>
+            </div>
+            <p>The background is transparent. We recommend a width of 1920 pixels and a height of 320.</p>
+          </div>
+        </div>
+      </section>
+      <section id="indir" data-depo="ipeq32/tipis">
+        <h2>Download</h2>
+        <p id="surum">Development version: 0.1.0</p>
+        <div class="sistemler" data-eksik="No package for this system yet">
+          <article id="windows" data-indir="Download for Windows">
+            <h3>Windows</h3>
+            <strong hidden>Your system</strong>
+            <p>x64 / ARM64</p>
+            <div class="paketler"><a href="https://github.com/ipeq32/tipis">First release in the works</a></div>
+          </article>
+          <article id="mac" data-indir="Download for macOS">
+            <h3>macOS</h3>
+            <strong hidden>Your system</strong>
+            <p>Apple Silicon / Intel</p>
+            <div class="paketler"><a href="https://github.com/ipeq32/tipis">First release in the works</a></div>
+          </article>
+          <article id="linux" data-indir="Download for Linux">
+            <h3>Linux</h3>
+            <strong hidden>Your system</strong>
+            <p>AppImage / DEB / RPM</p>
+            <div class="paketler"><a href="https://github.com/ipeq32/tipis">First release in the works</a></div>
+          </article>
+        </div>
+      </section>
+      <section id="lisans">
+        <h2>License and status</h2>
+        <p>Tıpış is source-available (Commons Clause + MIT). You can use, change and share it, but you can’t sell it or make it part of a paid product or service.</p>
+        <p>Tıpış is an independent side game made for Lumni channels; it is not an official Lumni product.</p>
+        <p><span id="durum" aria-live="polite">Development build. The first package hasn’t been released yet.</span> <a href="https://github.com/ipeq32/tipis">Follow development on GitHub</a></p>
+      </section>
+    </div>
+  </main>
+  <footer class="genislik">
+    <a class="marka" href="#bas"><img src="../favicon.svg" width="34" height="34" alt="">Tıpış</a>
+    <a href="https://lumni.live">Lumni</a>
+    <a href="https://github.com/ipeq32/tipis">GitHub</a>
+    <a href="https://github.com/ipeq32/tipis/blob/main/LICENSE.md">License</a>
+  </footer>
+  <script type="module" src="../js/site.js"></script>
+  <script type="module" src="../js/sahne.js"></script>
+</body>
+</html>

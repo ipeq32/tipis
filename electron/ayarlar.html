@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'" />
+  <title>Tıpış ayarları</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 20px 22px 24px; font: 500 14.5px/1.5 system-ui, sans-serif; color: #F6EFE6;
+      background: linear-gradient(180deg, #1B1633 0%, #2C1D45 60%, #4A2440 100%); min-height: 100vh; }
+    h1 { margin: 0 0 2px; font-size: 24px; font-weight: 900; }
+    .alt { margin: 0 0 14px; color: #CBBFD6; }
+    section { padding: 14px 0; border-top: 1px solid rgba(203, 191, 214, .18); }
+    h2 { margin: 0 0 8px; font-size: 15px; font-weight: 800; }
+    p { margin: 6px 0; color: #CBBFD6; }
+    label { font-weight: 600; }
+    input[type=text] { width: 100%; padding: 9px 11px; border-radius: 10px; border: 2px solid #5A4A72; background: #241D3B;
+      color: #F6EFE6; font: inherit; }
+    input[type=text]:focus { outline: none; border-color: #FF9F43; }
+    .sira { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .secenek { display: flex; gap: 6px; align-items: center; margin: 3px 14px 3px 0; font-weight: 600; }
+    button { padding: 8px 12px; border-radius: 10px; border: 2px solid #5A4A72; background: #241D3B; color: #F6EFE6;
+      font: 700 14px system-ui, sans-serif; cursor: pointer; }
+    button.ana { border: 0; color: #fff; background: linear-gradient(90deg, #F5651D, #FF6A45 55%, #E8407E); }
+    button:disabled { opacity: .45; cursor: default; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #FFD36B; outline-offset: 2px; }
+    .durum { font-weight: 700; color: #4FD8A0; }
+    .durum.sorun { color: #FF8F9C; }
+    code { font: 600 13px ui-monospace, monospace; background: #241D3B; padding: 6px 8px; border-radius: 8px; display: block;
+      word-break: break-all; color: #FFD36B; }
+    .kucuk { font-size: 12.5px; }
+  </style>
+</head>
+<body>
+  <h1>Tıpış</h1>
+  <p class="alt">Lumni kanalının hayvanları ekranına insin.</p>
+
+  <section>
+    <h2>Lumni bağlantısı</h2>
+    <p id="lumniDurum">Bağlı değil.</p>
+    <p class="kucuk" id="lumniYol">1. «Lumni'yi aç» de. 2. Açılan Lumni penceresinde giriş yap ya da bir kanala misafir gir. 3. Buraya dönüp «Bu oturumu kullan»a bas.</p>
+    <div class="sira">
+      <button id="lumniAc">Lumni'yi aç</button>
+      <button id="lumniAl" class="ana">Bu oturumu kullan</button>
+      <button id="lumniCik">Çıkış yap</button>
+    </div>
+    <p class="kucuk">Tıpış Lumni'ye hiçbir şey yazmaz; yalnız seçtiğin kanalın sohbetini okur. Oturumun bu bilgisayarda şifreli durur.</p>
+  </section>
+
+  <form id="f">
+    <section>
+      <h2>Kanal</h2>
+      <input id="kanal" name="kanal" type="text" maxlength="64" autocomplete="off" placeholder="Kanalın adı (lumni.live/… kısmı)" />
+      <div class="sira" style="margin-top:8px"><label class="secenek"><input id="demo" name="demo" type="checkbox" /> Demo sohbet (Lumni'ye bağlanmadan)</label></div>
+    </section>
+
+    <section>
+      <h2>Nerede gösterilsin</h2>
+      <div class="sira">
+        <label class="secenek"><input type="radio" name="gorunum" value="masaustu" /> Masaüstü şeridi</label>
+        <label class="secenek"><input type="radio" name="gorunum" value="obs" /> OBS tarayıcı kaynağı</label>
+        <label class="secenek"><input type="radio" name="gorunum" value="ikisi" /> İkisi</label>
+      </div>
+      <div id="obsKutu" hidden>
+        <p class="kucuk">OBS'te «Kaynak ekle → Tarayıcı» ve bu adresi yaz (genişlik 1920, yükseklik 320). Çizimi OBS yapar.</p>
+        <code id="obsAdresi"></code>
+        <div class="sira" style="margin-top:8px"><button type="button" id="obsKopyala">Adresi kopyala</button></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Hayvanların boyu</h2>
+      <div class="sira">
+        <label class="secenek"><input type="radio" name="boy" value="72" /> Küçük</label>
+        <label class="secenek"><input type="radio" name="boy" value="96" /> Orta</label>
+        <label class="secenek"><input type="radio" name="boy" value="128" /> Büyük</label>
+      </div>
+    </section>
+
+    <button type="submit" class="ana" style="width:100%">Kaydet</button>
+    <p class="kucuk" id="not" role="status"></p>
+  </form>
+
+  <script>
+    const T = window.tipisAyar;
+    const f = document.getElementById("f");
+    const $ = (id) => document.getElementById(id);
+
+    function goster(g) {
+      const { ayar, lumni, durum, obsAdresi } = g;
+      f.kanal.value = ayar.kanal || "";
+      f.demo.checked = !!ayar.demo;
+      for (const r of f.querySelectorAll("input[name=gorunum]")) r.checked = r.value === ayar.gorunum;
+      for (const r of f.querySelectorAll("input[name=boy]")) r.checked = Number(r.value) === ayar.boy;
+      $("lumniDurum").innerHTML = "";
+      const s = document.createElement("span");
+      s.className = "durum";
+      if (lumni) s.textContent = `Lumni'ye ${lumni.kim} olarak bağlı.`;
+      else { s.textContent = "Bağlı değil."; s.classList.add("sorun"); }
+      $("lumniDurum").append(s);
+      if (durum?.tip === "hata") {
+        const h = document.createElement("div");
+        h.className = "durum sorun";
+        h.textContent = durum.neden;
+        $("lumniDurum").append(h);
+      } else if (durum?.tip === "bagli") {
+        const h = document.createElement("div");
+        h.textContent = durum.kanalAdi === "Demo sohbet" ? "Şu an demo sohbet oynuyor." : `Şu an: ${durum.kanalAdi} kanalı.`;
+        $("lumniDurum").append(h);
+      }
+      $("lumniCik").disabled = !lumni;
+      $("obsKutu").hidden = !obsAdresi;
+      $("obsAdresi").textContent = obsAdresi || "";
+    }
+
+    T.oku().then(goster);
+    T.degisince(goster);
+
+    $("lumniAc").addEventListener("click", () => T.lumniAc());
+    $("lumniAl").addEventListener("click", async () => {
+      const r = await T.lumniAl();
+      if (r.ok) {
+        goster(r);
+        $("not").textContent = "Lumni oturumu alındı.";
+      } else $("not").textContent = r.neden;
+    });
+    $("lumniCik").addEventListener("click", async () => {
+      goster(await T.lumniCik());
+      $("not").textContent = "Lumni oturumundan çıkıldı.";
+    });
+    $("obsKopyala").addEventListener("click", async () => {
+      if (await T.obsKopyala()) {
+        $("obsKopyala").textContent = "Kopyalandı";
+        setTimeout(() => ($("obsKopyala").textContent = "Adresi kopyala"), 1600);
+      }
+    });
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const gorunum = f.querySelector("input[name=gorunum]:checked")?.value ?? "masaustu";
+      const boy = f.querySelector("input[name=boy]:checked")?.value ?? 96;
+      goster(await T.yaz({ kanal: f.kanal.value, demo: f.demo.checked, gorunum, boy }));
+      $("not").textContent = "Kaydedildi.";
+    });
+  </script>
+</body>
+</html>

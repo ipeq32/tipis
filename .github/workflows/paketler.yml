@@ -1,0 +1,137 @@
+# Her sistemde kurulum paketlerini derler, her paketi bir kez açıp bir kare çizdirir (hayvanlar koddan üretilip
+# çiziliyor mu: boş olmayan PNG), "v*" etiketinde paketleri taslak bir sürüme koyar.
+name: Paketler
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Hangi sistem derlensin
+        type: choice
+        options: [all, linux, windows, mac]
+        default: all
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        env:
+          PLATFORM: ${{ inputs.platform || 'all' }}
+        run: |
+          all='[{"key":"linux","os":"ubuntu-latest","args":"--linux --x64"},{"key":"windows","os":"windows-latest","args":"--win"},{"key":"mac","os":"macos-latest","args":"--mac"}]'
+          echo "matrix=$(jq -c --arg p "$PLATFORM" '{include: [.[] | select($p == "all" or .key == $p)]}' <<<"$all")" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ${{ matrix.os }}
+    # Lumni anahtarı pakete girmez: kişi uygulamada «Lumni'ye bağlan» ile kendi oturumunu verir.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+      - name: Linux paketleme araçları
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends rpm xvfb
+
+      - name: Paketler
+        run: npx electron-builder ${{ matrix.args }} --publish never
+
+      # Derleme makinelerinde GPU yok: yazılımla çizilir (TIPIS_GPU=software).
+      - name: Kare denemesi (Linux)
+        if: runner.os == 'Linux'
+        env:
+          TIPIS_GPU: software
+        run: |
+          xvfb-run -a paket/linux-unpacked/tipis --no-sandbox --kare="$PWD/kare.png" --bekle=5000 --sorgu="vitrin=kedi,panda,tilki&onizleme=1"
+          test "$(stat -c %s kare.png)" -gt 20000
+
+      - name: Kare denemesi (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          TIPIS_GPU: software
+        run: |
+          $p = Start-Process -FilePath "paket\win-unpacked\Tipis.exe" -ArgumentList "--kare=$PWD\kare.png","--bekle=5000","--sorgu=vitrin=kedi,panda,tilki&onizleme=1" -Wait -PassThru
+          if ((Get-Item kare.png).Length -lt 20000) { exit 1 }
+
+      - name: Kare denemesi (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          if [ "$(uname -m)" = arm64 ]; then APP="paket/mac-arm64/Tipis.app"; else APP="paket/mac/Tipis.app"; fi
+          "$APP/Contents/MacOS/Tipis" --kare="$PWD/kare.png" --bekle=5000 --sorgu="vitrin=kedi,panda,tilki&onizleme=1"
+          test "$(stat -f %z kare.png)" -gt 20000
+
+      # Uygulamanın kendisi (olay merkezi, OBS sunucusu): paket normal açılır, OBS kipinde sayfa ve canlı olay akışı denetlenir.
+      - name: Uygulama denemesi (Linux, OBS kipi)
+        if: runner.os == 'Linux'
+        run: |
+          D=$(mktemp -d); echo '{"demo":true,"gorunum":"obs","obsPort":43117}' > "$D/ayarlar.json"
+          TIPIS_AYAR_KLASORU="$D" TIPIS_YENIDEN=$(date +%s%3N) xvfb-run -a paket/linux-unpacked/tipis --no-sandbox &
+          sleep 12
+          curl -sf -o /dev/null http://127.0.0.1:43117/obs/index.html
+          test "$(timeout 5 curl -sN http://127.0.0.1:43117/olaylar | grep -c '^event: olay' || true)" -gt 0
+
+      - name: Uygulama denemesi (macOS, OBS kipi)
+        if: runner.os == 'macOS'
+        run: |
+          if [ "$(uname -m)" = arm64 ]; then APP="paket/mac-arm64/Tipis.app"; else APP="paket/mac/Tipis.app"; fi
+          D=$(mktemp -d); echo '{"demo":true,"gorunum":"obs","obsPort":43117}' > "$D/ayarlar.json"
+          TIPIS_AYAR_KLASORU="$D" "$APP/Contents/MacOS/Tipis" &
+          sleep 12
+          curl -sf -o /dev/null http://127.0.0.1:43117/obs/index.html
+          test "$( (curl -sN --max-time 5 http://127.0.0.1:43117/olaylar || true) | grep -c '^event: olay')" -gt 0
+
+      - name: Uygulama denemesi (Windows, OBS kipi)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $d = New-Item -ItemType Directory -Force -Path (Join-Path $env:RUNNER_TEMP "tipis-ayar")
+          '{"demo":true,"gorunum":"obs","obsPort":43117}' | Set-Content -Encoding utf8 (Join-Path $d "ayarlar.json")
+          $env:TIPIS_AYAR_KLASORU = $d.FullName
+          Start-Process -FilePath "paket\win-unpacked\Tipis.exe"
+          Start-Sleep -Seconds 12
+          if ((Invoke-WebRequest -UseBasicParsing http://127.0.0.1:43117/obs/index.html).StatusCode -ne 200) { exit 1 }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tipis-${{ matrix.key }}
+          path: |
+            kare.png
+            paket/*.AppImage
+            paket/*.deb
+            paket/*.rpm
+            paket/*.exe
+            paket/*.dmg
+          if-no-files-found: ignore
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: paketler
+      - name: Taslak sürüm
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --title "Tıpış ${GITHUB_REF_NAME#v}" --notes "Taslak: paketler GitHub Actions'ta derlendi ve açılıp bir kare çizdi." \
+            $(find paketler -type f \( -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' -o -name '*.exe' -o -name '*.dmg' \))

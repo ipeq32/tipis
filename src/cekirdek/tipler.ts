@@ -1,0 +1,135 @@
+// Tıpış — kaynaktan (Lumni, demo, gömülü köprü) bağımsız ortak tipler.
+// Çekirdek three.js'e ve DOM'a dokunmaz: saf veri + saf simülasyon, test edilebilir.
+
+/** Lumni'nin 28 hayvan türü (Lumni'nin kullandığı tür anahtarlarıyla aynı). */
+export const TURLER = [
+  "ayi", "kedi", "domuz", "tavsan", "sincap", "kopek", "kaplan", "panda", "aslan", "tilki",
+  "inek", "rakun", "maymun", "geyik", "fil", "suaygiri", "boga", "koala", "at", "gergedan",
+  "zebra", "tekboynuz", "koyun", "buldok", "ren", "terrier", "esek", "tembel",
+] as const;
+export type Tur = (typeof TURLER)[number];
+
+export type Evre = 1 | 2 | 3 | 4;
+
+export const turMu = (v: unknown): v is Tur => typeof v === "string" && (TURLER as readonly string[]).includes(v);
+export const evreMi = (v: unknown): v is Evre => v === 1 || v === 2 || v === 3 || v === 4;
+
+/** Bir kişinin bu kanaldaki hayvanı. */
+export interface HayvanBilgisi {
+  kisi: string;
+  tur: Tur;
+  evre: Evre;
+  /** Bakımı aksamış hayvan: soluk renk, ağır adım. Lumni'deki «solgun» ile aynı. */
+  solgun: boolean;
+}
+
+/** Kaynakların ürettiği olaylar. Kaynak ne olursa olsun çekirdek yalnız bunları görür. */
+export type KaynakOlayi =
+  | {
+      tip: "mesaj";
+      id: string;
+      kisi: string;
+      ad: string;
+      metin: string;
+      /** Mesajın yöneldiği kişi (cevap ya da anma). Yoksa null. */
+      hedefKisi: string | null;
+      /** Geçmişten okunan satır: balon çıkmaz, yalnız hayvan sahneye yerleşir. */
+      gecmis?: boolean;
+    }
+  | { tip: "duzenle"; id: string; metin: string }
+  | { tip: "sil"; id: string }
+  | { tip: "ikram"; kisi: string; ad: string; adet: number }
+  | { tip: "hayvan"; bilgi: HayvanBilgisi }
+  /** Kişinin hayvanı artık gösterilmiyor (sohbette gizledi, vedalaştı): hemen sahneden kalkar. */
+  | { tip: "hayvansiz"; kisi: string }
+  | { tip: "catladi"; kisi: string; ad: string }
+  | { tip: "buyudu"; kisi: string; ad: string };
+
+/** Sahnede bir şey olduğunda çiziciye giden görsel efekt. */
+export type Efekt =
+  | { tip: "inis"; x: number }
+  | { tip: "kalp"; x: number; y: number }
+  | { tip: "yildiz"; x: number; y: number }
+  | { tip: "konfeti"; x: number }
+  | { tip: "pat"; x: number; metin: string }
+  | { tip: "zzz"; x: number; y: number }
+  | { tip: "toz"; x: number }
+  | { tip: "nota"; x: number; y: number }
+  | { tip: "parilti"; x: number; y: number };
+
+export type Durum =
+  | "iniyor"      // gökten süzülüp iniyor (ilk söz)
+  | "duruyor"
+  | "yuruyor"
+  | "kosuyor"     // bir hedefe (selam, kapış) koşuyor
+  | "konusuyor"
+  | "uyuyor"
+  | "selam"       // iki hayvan burun buruna
+  | "kapisma"     // toz bulutunun içinde
+  | "kazandi"
+  | "sersem"      // kapışmayı kaybetti
+  | "kutluyor"    // ikram, çatlama, büyüme
+  | "dans"
+  | "gidiyor";    // sahneden çıkıyor
+
+export type Ifade = "acik" | "kapali" | "mutlu" | "sersem";
+
+export interface Balon {
+  id: string;
+  metin: string;
+  bitis: number;
+}
+
+export interface Hayvan {
+  kisi: string;
+  ad: string;
+  tur: Tur;
+  evre: Evre;
+  solgun: boolean;
+  /** Şeritteki yatay konum (dünya birimi; 1 birim ≈ olgun hayvanın boyu). */
+  x: number;
+  /** Yerden yükseklik (iniş, zıplama). */
+  y: number;
+  vy: number;
+  /** 1 sağa, -1 sola bakar. */
+  yon: 1 | -1;
+  durum: Durum;
+  durumBasi: number;
+  durumSonu: number;
+  hedefX: number | null;
+  /** Koşunun sonunda ne olacak. */
+  varinca: "selam" | "kapisma" | null;
+  esKisi: string | null;
+  /** Sahibin son gerçek eylemi (mesaj, ikram). Uyku ve gidiş buna bakar. */
+  sonEylem: number;
+  balon: Balon | null;
+  ifade: Ifade;
+  /** Kazanılmış taç (kapış): bu ana dek başında durur. */
+  tacSonu: number;
+  /** Yürüyüş adım evresi (çizim için, sürekli artar). */
+  adim: number;
+  /** Görünürlük 0..1 (gidişte söner). */
+  gorunur: number;
+  /** Ezilip esneme yayı: iniş ve zıplamada 1'den sapar. */
+  ezilme: number;
+  /** Yumurtadan yeni çıktı: inince kutlar. */
+  inisteKutla: boolean;
+}
+
+export interface Ayarlar {
+  /** Şeridin genişliği (dünya birimi). Çizici pencere boyundan hesaplar. */
+  genislik: number;
+  /** Aynı anda sahnedeki en çok hayvan. */
+  enCokHayvan: number;
+  /** Sahibi bu kadar sessiz kalınca hayvan uyur (sn). */
+  uykuSn: number;
+  /** Sahibi bu kadar sessiz kalınca hayvan sahneden çıkar (sn). */
+  gidisSn: number;
+}
+
+export const VARSAYILAN_AYARLAR: Ayarlar = {
+  genislik: 20,
+  enCokHayvan: 24,
+  uykuSn: 5 * 60,
+  gidisSn: 25 * 60,
+};

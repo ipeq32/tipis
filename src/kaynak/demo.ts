@@ -1,0 +1,137 @@
+// Demo kaynağı: Lumni'ye bağlanmadan bir akşam sohbeti oynatır (geliştirme, site, ölçüm, OBS önizlemesi).
+// Kişiler uydurmadır ve böyle görünür; gerçek bir kanal gibi sunulmaz.
+
+import { aralik, sec, tohumlu, type Rastgele } from "../cekirdek/rastgele";
+import type { Evre, KaynakOlayi, Tur } from "../cekirdek/tipler";
+import type { Kaynak, Yayinci } from "./tipler";
+
+interface Kisi {
+  kisi: string;
+  ad: string;
+  tur: Tur;
+  evre: Evre;
+  solgun: boolean;
+}
+
+const ADLAR = ["Ayşe", "Mert", "Elif", "Can", "Zeynep", "Deniz", "Burak", "Ece", "Kerem", "Selin", "Emre", "Nazlı", "Ozan", "İpek", "Tolga", "Defne", "Arda", "Melis", "Kaan", "Duru", "Efe", "Lal", "Umut", "Nehir"];
+const TURLER: Tur[] = ["kedi", "panda", "tilki", "tavsan", "aslan", "kopek", "koala", "tekboynuz", "fil", "rakun", "kaplan", "inek", "koyun", "sincap", "ayi", "zebra", "maymun", "domuz", "ren", "buldok", "geyik", "esek", "terrier", "suaygiri"];
+const SOZLER = [
+  "selam herkese 👋", "bu akşam çok güzel geçiyor", "çayımı aldım geldim ☕", "hahaha çok iyiydi", "ben de buradayım!",
+  "iyi akşamlar", "bugün çok yorgunum ama buradayım", "müzik harika 🎶", "kim ne yapıyor bu akşam?", "aaa çok tatlı",
+  "geldim geldim", "biraz sohbet edelim mi?", "bu şarkıyı kim açtı 😄", "yarın da gelirim", "afiyet olsun",
+  "gerçekten mi?", "😂😂", "bir çay daha alayım", "dışarıda yağmur var, iyi ki buradayım", "bugün ilk kez geldim",
+];
+const CEVAPLAR = ["hoş geldin!", "sen de mi buradasın 😄", "aynen öyle", "çok haklısın", "nasılsın?", "iyiyim, sen?", "özlemiştik seni"];
+
+export interface DemoAyar {
+  tohum: number;
+  /** Aynı anda en çok kaç kişi konuşsun. */
+  kisiSayisi: number;
+  /** Ortalama mesaj aralığı (sn). */
+  aralik: number;
+  /** Kapışma, dans gibi oyun anları açık mı. */
+  oyun: boolean;
+  /** Açılışta herkes ilk 3 saniyede selam versin (ölçüm, site). */
+  hepsiSelam: boolean;
+  /** İlk sohbet turundan önceki bekleme (sn). */
+  ilkGecikme: number;
+}
+
+export class DemoKaynak implements Kaynak {
+  private readonly ayar: DemoAyar;
+  private readonly rnd: Rastgele;
+  private kisiler: Kisi[] = [];
+  private zamanlayici: ReturnType<typeof setTimeout> | null = null;
+  private yay: Yayinci | null = null;
+  private n = 0;
+  private sonKonusan: Kisi | null = null;
+
+  constructor(ayar: Partial<DemoAyar> = {}) {
+    this.ayar = { tohum: 42, kisiSayisi: 8, aralik: 2.4, oyun: true, hepsiSelam: false, ilkGecikme: 0.4, ...ayar };
+    this.rnd = tohumlu(this.ayar.tohum);
+    for (let i = 0; i < this.ayar.kisiSayisi; i++) {
+      this.kisiler.push({
+        kisi: `demo-${i}`,
+        ad: ADLAR[i % ADLAR.length],
+        tur: TURLER[(i + this.ayar.tohum) % TURLER.length],
+        evre: (1 + ((i * 7 + this.ayar.tohum) % 4)) as Evre,
+        solgun: i % 9 === 5,
+      });
+    }
+  }
+
+  baslat(yay: Yayinci): void {
+    this.yay = yay;
+    for (const k of this.kisiler) yay({ tip: "hayvan", bilgi: { kisi: k.kisi, tur: k.tur, evre: k.evre, solgun: k.solgun } });
+    if (this.ayar.hepsiSelam) {
+      this.kisiler.forEach((k, i) => setTimeout(() => this.soyle(k, sec(this.rnd, SOZLER), null), (i / this.kisiler.length) * 3000));
+      this.sira(3 + this.ayar.aralik);
+    } else this.sira(this.ayar.ilkGecikme);
+  }
+
+  durdur(): void {
+    if (this.zamanlayici) clearTimeout(this.zamanlayici);
+    this.zamanlayici = null;
+    this.yay = null;
+  }
+
+  /** Ziyaretçinin kendi sözü (site demosu): «Sen» adıyla, kendi hayvanıyla. */
+  ziyaretci(metin: string, ad = "Sen", tur: Tur = "kedi", hedefKisi: string | null = null): void {
+    const yay = this.yay;
+    if (!yay || !metin.trim()) return;
+    yay({ tip: "hayvan", bilgi: { kisi: "ziyaretci", tur, evre: 3, solgun: false } });
+    this.soyle({ kisi: "ziyaretci", ad }, metin, hedefKisi);
+  }
+
+  /** Kadrodaki bir kişiyi yeniden adlandır/türünü değiştir (site: Pofi'yi panda yap). Başlatmadan önce çağır. */
+  kisiDegistir(i: number, ad: string, tur: Tur, evre: Evre = 4): void {
+    const k = this.kisiler[i];
+    if (k) Object.assign(k, { ad, tur, evre, solgun: false });
+  }
+
+  /** Bir kişi bir şey söylesin (site komut çipleri, testler). */
+  soyle(k: Pick<Kisi, "kisi" | "ad">, metin: string, hedefKisi: string | null): void {
+    this.yay?.({ tip: "mesaj", id: `d${++this.n}`, kisi: k.kisi, ad: k.ad, metin, hedefKisi });
+  }
+
+  private sira(sn: number): void {
+    this.zamanlayici = setTimeout(() => this.tur(), sn * 1000);
+  }
+
+  private tur(): void {
+    if (!this.yay) return;
+    const r = this.rnd();
+    const k = sec(this.rnd, this.kisiler);
+    const digeri = sec(this.rnd, this.kisiler.filter((x) => x !== k));
+    if (this.ayar.oyun && r < 0.06) {
+      // Rızalı kapışma: davet, kısa bir bekleyiş, kabul.
+      this.soyle(k, `!kapış @${digeri.ad}`, null);
+      setTimeout(() => this.soyle(digeri, this.rnd() < 0.8 ? "!kabul" : "!pas", null), aralik(this.rnd, 1.5, 3.5) * 1000);
+      this.sira(aralik(this.rnd, 7, 10));
+      return;
+    }
+    if (this.ayar.oyun && r < 0.14) {
+      this.soyle(k, sec(this.rnd, ["!zıpla", "!dans", "!zıpla"]), null);
+    } else if (this.ayar.oyun && r < 0.17) {
+      this.yay({ tip: "ikram", kisi: k.kisi, ad: k.ad, adet: 1 + Math.floor(this.rnd() * 3) });
+    } else if (r < 0.42 && this.sonKonusan && this.sonKonusan !== k) {
+      // Cevap: bir önceki konuşana. Arada karşılıklı olur → hayvanlar buluşur.
+      const o = this.sonKonusan;
+      this.soyle(k, `@${o.ad} ${sec(this.rnd, CEVAPLAR)}`, o.kisi);
+      if (this.rnd() < 0.55) {
+        setTimeout(() => this.soyle(o, `@${k.ad} ${sec(this.rnd, CEVAPLAR)}`, k.kisi), aralik(this.rnd, 1.2, 2.6) * 1000);
+      }
+    } else {
+      this.soyle(k, sec(this.rnd, SOZLER), null);
+    }
+    this.sonKonusan = k;
+    this.sira(aralik(this.rnd, this.ayar.aralik * 0.5, this.ayar.aralik * 1.5));
+  }
+
+  /** Sahnede görünen kişiler (site çipleri için). */
+  get kadro(): readonly Kisi[] {
+    return this.kisiler;
+  }
+}
+
+export type { KaynakOlayi };

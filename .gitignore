@@ -1,0 +1,11 @@
+node_modules/
+dist/
+paket/
+.env
+.env.*
+!.env.ornek
+*.log
+olcum/
+dist-merkez/
+src-tauri/target/
+src-tauri/gen/

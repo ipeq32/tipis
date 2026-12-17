@@ -1,0 +1,351 @@
+const SITE = 'https://tipis.kshup.com';
+const SURUM = '0.1.0';
+const DEPO = 'ipeq32/tipis';
+const github = `https://github.com/${DEPO}`;
+const lisans = `${github}/blob/main/LICENSE.md`;
+const csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+  + "font-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'none'";
+
+const hayvanlar = [
+  ['ayi', 'Ayı', 'Bear', 116, 186],
+  ['kedi', 'Kedi', 'Cat', 116, 197],
+  ['domuz', 'Domuz', 'Pig', 117, 190],
+  ['tavsan', 'Tavşan', 'Rabbit', 117, 228],
+  ['sincap', 'Sincap', 'Squirrel', 122, 201],
+  ['kopek', 'Köpek', 'Dog', 116, 176],
+  ['kaplan', 'Kaplan', 'Tiger', 117, 186],
+  ['panda', 'Panda', 'Panda', 116, 187],
+  ['aslan', 'Aslan', 'Lion', 121, 190],
+  ['tilki', 'Tilki', 'Fox', 116, 205],
+  ['inek', 'İnek', 'Cow', 130, 184],
+  ['rakun', 'Rakun', 'Raccoon', 117, 193],
+  ['maymun', 'Maymun', 'Monkey', 116, 175],
+  ['geyik', 'Geyik', 'Deer', 130, 230],
+  ['fil', 'Fil', 'Elephant', 138, 176],
+  ['suaygiri', 'Su aygırı', 'Hippopotamus', 121, 173],
+  ['boga', 'Boğa', 'Bull', 129, 198],
+  ['koala', 'Koala', 'Koala', 125, 189],
+  ['at', 'At', 'Horse', 116, 200],
+  ['gergedan', 'Gergedan', 'Rhinoceros', 119, 192],
+  ['zebra', 'Zebra', 'Zebra', 116, 201],
+  ['tekboynuz', 'Tek boynuz', 'Unicorn', 116, 207],
+  ['koyun', 'Koyun', 'Sheep', 116, 187],
+  ['buldok', 'Buldok', 'Bulldog', 121, 171],
+  ['ren', 'Ren geyiği', 'Reindeer', 118, 230],
+  ['terrier', 'Terrier', 'Terrier', 117, 189],
+  ['esek', 'Eşek', 'Donkey', 116, 230],
+  ['tembel', 'Tembel hayvan', 'Sloth', 117, 176],
+];
+
+const simge = (icerik, sinif = '') => `<svg class="simge ${sinif}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${icerik}</svg>`;
+const gunes = simge('<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/>', 'gunes');
+const ay = simge('<path d="M20.8 14.5A9.2 9.2 0 0 1 9.5 3.2a9.2 9.2 0 1 0 11.3 11.3Z"/>', 'ay');
+const indir = simge('<path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>');
+const ekran = simge('<rect x="2" y="4" width="20" height="14" rx="2"/><path d="M9 21h6m-3-3v3"/>');
+const sohbet = simge('<path d="M3 12c0-5 3.5-8 9-8s9 3 9 8-3.5 8-9 8a11 11 0 0 1-4-.8l-5 1.3L4.2 16A8 8 0 0 1 3 12Z"/><path d="M8 12h.1m3.9 0h.1m3.9 0h.1"/>');
+
+const ufuk = `<svg class="tepeler" viewBox="0 0 1440 380" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <path id="cam" d="M-2 0v-13h-13l9-17h-5l7-15h-4l8-21 8 21H4l7 15H6l9 17H2V0Z"/>
+    <path id="koru" d="M0 0q-6-6 3-23t9-22q10 20 10 28T31 0Z"/>
+  </defs>
+  <g fill="var(--bulut)">
+    <path d="M-10 95q38-4 55 0c15-29 65-28 73 3q34-6 53 6h-181Zm215 20q41-8 67 0Zm542 34q27-10 51-6c17-31 69-24 79 1q27-5 63 5Z"/>
+    <path d="M998 63q23-8 38-7c10-19 38-23 55-9 14-37 78-42 94 7q35-4 55 9Zm259 15q35-10 89 0ZM76 198q78-9 124 0Z"/>
+  </g>
+  <path fill="var(--uzak)" d="M0 214q80-31 177 13t181 13c100-23 129-60 226-23s127 27 225-27 130-24 242 20c172 67 237-103 389-63v233H0Z"/>
+  <path fill="var(--orta)" d="M0 175c121 1 205 136 384 100s246-2 357-37 201-43 291-2 226 63 408-58v202H0Z"/>
+  <g fill="var(--yakin)">
+    <path d="M0 222c151 11 247 94 387 85s201 5 362-41 215-7 335 22 254-9 356-61v153H0Z"/>
+    <use href="#cam" x="91" y="258"/><use href="#cam" x="115" y="268" transform="translate(21 34) scale(.87)"/>
+    <use href="#koru" x="159" y="276"/><use href="#cam" x="728" y="282"/><use href="#cam" x="753" y="270"/>
+    <use href="#cam" x="824" y="267"/><use href="#koru" x="908" y="269"/><use href="#cam" x="1352" y="275"/>
+  </g>
+  <g fill="var(--zemin)">
+    <path d="M0 252c150 42 197 91 409 89 232-2 309 15 503-54s263 98 528-31v124H0Z"/>
+    <use href="#cam" transform="translate(12 288) scale(2.35)"/><use href="#cam" transform="translate(65 304) scale(1.7)"/>
+    <use href="#cam" transform="translate(115 317) scale(1.25)"/><use href="#cam" x="144" y="325"/>
+    <use href="#cam" transform="translate(897 302) scale(1.4)"/><use href="#cam" x="850" y="320"/>
+    <use href="#cam" transform="translate(1418 283) scale(2.2)"/><use href="#cam" transform="translate(1379 305) scale(1.35)"/>
+  </g>
+</svg>`;
+
+const dostlar = `<svg viewBox="0 0 800 330" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="isik" x2="0" y2="1">
+      <stop stop-color="#fff1ae" stop-opacity="0"/><stop offset="1" stop-color="#fff1ae" stop-opacity=".64"/>
+    </linearGradient>
+    <radialGradient id="tarcin" cx=".33" cy=".18" r=".8">
+      <stop stop-color="#ffd28a"/><stop offset=".8" stop-color="#ff923e"/><stop offset="1" stop-color="#db5729"/>
+    </radialGradient>
+    <radialGradient id="pofi" cx=".27" cy=".22" r=".85">
+      <stop stop-color="#fff5ff"/><stop offset=".75" stop-color="#d6bdf9"/><stop offset="1" stop-color="#9870c3"/>
+    </radialGradient>
+    <g id="goz"><ellipse rx="5" ry="7" fill="#381e34"/><circle cx="-1.5" cy="-2.8" r="1.7" fill="white"/></g>
+    <path id="parilti" d="M0-13Q1 0 10 0 1 1 0 13-1 1-10 0-1 0 0-13"/>
+  </defs>
+  <path fill="url(#isik)" d="M236 0h118l43 312H193Z"/>
+  <g fill="#fff4c2">
+    <use href="#parilti" x="199" y="125"/><use href="#parilti" x="387" y="89"/>
+    <use href="#parilti" x="416" y="194"/><use href="#parilti" x="224" y="260"/>
+    <use href="#parilti" x="359" y="262"/><circle cx="373" cy="135" r="3"/><circle cx="178" cy="198" r="2"/>
+    <circle cx="399" cy="237" r="2.5"/><circle cx="257" cy="278" r="2"/><circle cx="601" cy="247" r="2.5"/>
+  </g>
+  <path stroke="#fff1ae" stroke-width="3" stroke-linecap="round" d="M231 95v23m124-40v28m37 51v19M198 164v13"/>
+  <ellipse cx="295" cy="312" rx="102" ry="9" fill="#ffd784" opacity=".66"/>
+  <ellipse cx="295" cy="312" rx="49" ry="5" fill="#a34824" opacity=".5"/>
+  <ellipse cx="504" cy="312" rx="80" ry="8" fill="#321938" opacity=".4"/>
+  <g transform="translate(294 168) rotate(9)" stroke="#793425" stroke-width="3.5" stroke-linejoin="round">
+    <path d="M-32 56c-59 17-61-24-57-36" stroke-width="26" stroke-linecap="round"/>
+    <path d="M-32 56c-59 17-61-24-57-36" stroke="#fb8b35" stroke-width="19" stroke-linecap="round"/>
+    <path d="M-90 32q-1-7 1-12" stroke="#ffebbd" stroke-width="19" stroke-linecap="round"/>
+    <path fill="url(#tarcin)" d="M-39 16c-39-21-48 18-5 25-1 34 18 38 44 38 37 0 46-17 45-38 40-4 36-46-5-25Z"/>
+    <ellipse cy="52" rx="27" ry="22" fill="#ffedc7" stroke="none"/>
+    <ellipse cx="-23" cy="71" rx="16" ry="14" fill="#fff0cc"/><ellipse cx="27" cy="71" rx="16" ry="14" fill="#fff0cc"/>
+    <path fill="url(#tarcin)" d="M-65-14c-2-14 0-49 7-56 6-5 23 4 37 14a98 98 0 0 1 45 0c15-12 30-19 35-14 6 5 10 32 7 55C79 20 51 39 1 39s-77-20-66-53Z"/>
+    <path fill="#ec7957" stroke="none" d="M-57-36q0-26 4-26l20 12Zm114 0q0-26-4-26L34-50Z"/>
+    <path stroke="#e66c24" stroke-width="7" stroke-linecap="round" d="M-11-50v8M3-52v14m14-12v8"/>
+    <ellipse cx="10" cy="16" rx="39" ry="20" fill="#ffeac4" stroke="none"/>
+    <g stroke="none"><use href="#goz" x="-15" y="-6"/><use href="#goz" x="38" y="-6"/></g>
+    <path stroke="#ff8660" stroke-width="7" stroke-linecap="round" d="M-34 5h9m71-2h8"/>
+    <path d="M0 8q10 2 19 0c-1 16-17 17-19 0Z" fill="#b34438"/><path d="M7 2h6l-3 3Z" fill="#763126"/>
+  </g>
+  <g transform="translate(510 250) rotate(-6)" stroke="#583462" stroke-width="3.5" stroke-linecap="round">
+    <circle cx="44" cy="46" r="15" fill="#ebdaff"/>
+    <ellipse cy="30" rx="41" ry="33" fill="url(#pofi)"/>
+    <ellipse cx="-24" cy="52" rx="16" ry="11" fill="#f8eaff"/><ellipse cx="23" cy="52" rx="16" ry="11" fill="#f8eaff"/>
+    <path fill="url(#pofi)" d="M-45-39c-30-86 21-106 28-12 9-2 18-2 27 0 28-95 78-52 29 9C87 3 47 33-1 33s-87-28-44-72Z"/>
+    <path d="M-36-59q-9-30-3-34m72 37q11-26 19-24" stroke="#efabc4" stroke-width="10"/>
+    <g stroke="none"><use href="#goz" x="-39" y="-13"/><use href="#goz" x="9" y="-13"/></g>
+    <path d="M-50-3h5m64 2h8" stroke="#f594ad" stroke-width="7"/>
+    <path d="M-23-3q6 7 9 0 4 7 9 0" stroke-width="3"/>
+    <ellipse cx="-31" cy="30" rx="12" ry="14" fill="#ecdfff"/><ellipse cx="14" cy="30" rx="12" ry="14" fill="#ecdfff"/>
+  </g>
+  <path fill="#e8407e" stroke="#ffcedb" stroke-width="2" d="M431 143c-21-18-31-31-17-36q8-2 12 6c6-19 32-7 5 30Z"/>
+</svg>`;
+
+export function sayfa(dil) {
+  const x = (tr, en) => dil === 'tr' ? tr : en;
+  const kok = x('', '../');
+  const diger = x('en/', '../');
+  const digerDil = x('en', 'tr');
+  const slogan = x('Sen yazınca hayvanın sohbete iner.', 'Type in chat, and your pet drops in.');
+  const giris = x('Lumni’de yumurtadan çıkardığın hayvan artık yayında sana eşlik ediyor. Sohbete bir “selam” yaz, gözün ekranın altında olsun.',
+    'The pet you hatched in Lumni keeps you company on stream. Say hi in chat and watch the bottom of the screen.');
+  const duraklar = [
+    ['20:14', x('İlk sözün', 'Your first hello'),
+      x('Hayvanın bir ışık huzmesiyle iner. Yere değer değmez başının üstünde ilk sözün belirir: “Selam!”',
+        'Your pet floats down in a beam of light. The moment it lands, your words appear in a bubble over its head.')],
+    ['20:31', x('Burun buruna', 'Nose to nose'),
+      x('Pofi’ye seslenince pandası başını çevirir. Pofi de sana cevap verince ikisi birbirine koşar. Aralarında kalpler uçuşur.',
+        'Mention Pofi and the panda turns to look. When Pofi replies, the two pets run to meet each other, hearts floating between them.')],
+    ['21:05', x('Taç kimin?', 'Who gets the crown?'),
+      x('<code>!kapış @Pofi</code> yazarsın. Pofi <code>!kabul</code> derse ortalığı bir toz bulutu kaplar. Toz dağılınca yazı turayı kazanan üç dakikalığına taç takar.',
+        'Type <code>!kapış @Pofi</code>. If Pofi replies with <code>!kabul</code>, the pets tumble into a cloud of dust. A coin toss decides who wears the crown for three minutes.')],
+    ['23:40', x('Uykusu geldi', 'Time for a nap'),
+      x('Sen okumaya dalınca hayvanın kıvrılıp uyur. Uzun süre sesin çıkmazsa usulca sahneden ayrılır.',
+        'While you catch up on chat, your pet curls up for a nap. Stay quiet a little longer and it slips offstage.')],
+    [x('Ertesi akşam', 'Next evening'), x('Yine buradasınız', 'Back together'),
+      x('Bir “selam” daha, yine aynı ışık. Lumni’deki hayvanın büyüdüyse bu kez biraz daha büyük iner.',
+        'Another hello, the same beam of light. If your pet has grown in Lumni, it lands a little bigger this time.')],
+  ];
+  const komutlar = [
+    ['!zıpla', x('Zıplar.', 'Jump.')],
+    ['!dans', x('Dans eder.', 'Dance.')],
+    ['!uyu', x('Kıvrılıp uyur.', 'Curl up for a nap.')],
+    ['!selam @ad', x('Selam vermeye koşar.', 'Run over to say hi.')],
+    ['!sarıl @ad', x('Sarılmaya koşar.', 'Run over for a hug.')],
+    ['!kapış @ad', x('Kapışmaya davet et.', 'Challenge someone to a duel.')],
+    ['!kapış', x('Kim isterse onunla kapış.', 'Challenge anyone who’s up for it.')],
+    ['!kabul', x('Daveti kabul et.', 'Accept the challenge.')],
+    ['!pas', x('Daveti geri çevir.', 'Turn it down.')],
+  ];
+  const cip = komut => `<button type="button" class="komut-cipi" data-komut="${komut.replace('@ad', '@Pofi')}">${komut}</button>`;
+  const sistemler = [
+    ['windows', 'Windows', 'x64 / ARM64'],
+    ['mac', 'macOS', 'Apple Silicon / Intel'],
+    ['linux', 'Linux', 'AppImage / DEB / RPM'],
+  ];
+  const selam = x('Selam Pofi!', 'Hi Pofi!');
+  const ornek = [
+    ['Pofi', 'mor', x('Kimler burada?', 'Who’s here?')],
+    ['Mavi', 'yesil', x('Ben geldim!', 'I’m here!')],
+    ['Pofi', 'mor', '!dans'],
+    ['Mavi', 'yesil', '!zıpla'],
+    ['Tarçın', 'turuncu', selam],
+    ['Pofi', 'mor', x('Hoş geldin @Tarçın!', 'Welcome @Tarçın!')],
+    ['Tarçın', 'turuncu', '!sarıl @Pofi'],
+  ];
+  const marka = `<a class="marka" href="#bas"><img src="${kok}favicon.svg" width="34" height="34" alt="">Tıpış</a>`;
+  const hazirlaniyor = x('İlk sürüm hazırlanıyor', 'First release in the works');
+
+  return `<!doctype html>
+<html lang="${dil}">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="${csp}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tıpış: ${slogan}</title>
+  <meta name="description" content="${giris}">
+  <meta property="og:title" content="Tıpış">
+  <meta property="og:description" content="${slogan}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="${SITE}/${x('', 'en/')}">
+  <link rel="alternate" hreflang="tr" href="${x('./', '../')}">
+  <link rel="alternate" hreflang="en" href="${x('en/', './')}">
+  <link rel="icon" href="${kok}favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="${kok}fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="${kok}js/theme.js"></script>
+  <link rel="stylesheet" href="${kok}css/fonts.css">
+  <link rel="stylesheet" href="${kok}css/site.css">
+</head>
+<body id="bas">
+  <a href="#icerik" class="atla">${x('İçeriğe geç', 'Skip to content')}</a>
+  <div id="dil-bandi">
+    <div class="genislik bant">
+      <a lang="${digerDil}" href="${diger}">${x('Read this page in English', 'Bu sayfayı Türkçe oku')}</a>
+      <button type="button" aria-label="${x('Kapat', 'Dismiss')}">×</button>
+    </div>
+  </div>
+  <header class="genislik menu">
+    ${marka}
+    <nav aria-label="${x('Ana menü', 'Main menu')}">
+      <a href="#nasil">${x('Nasıl', 'How it works')}</a>
+      <a href="#komutlar">${x('Komutlar', 'Commands')}</a>
+      <a href="#indir">${x('İndir', 'Download')}</a>
+    </nav>
+    <div class="ayarlar">
+      <button type="button" id="tema" aria-label="${x('Temayı değiştir', 'Switch theme')}" data-light="${x('Açık temaya geç', 'Switch to light theme')}" data-dark="${x('Koyu temaya geç', 'Switch to dark theme')}">${gunes}${ay}</button>
+      <a href="${diger}" lang="${digerDil}" aria-label="${x('English', 'Türkçe')}">${x('EN', 'TR')}</a>
+    </div>
+  </header>
+  <main id="icerik">
+    <section class="aksam" aria-labelledby="baslik">
+      <div class="genislik">
+        <h1 id="baslik" aria-label="Tıpış">${[...'Tıpış'].map((harf, sira) => `<span style="--sira:${sira}">${harf}</span>`).join('')}</h1>
+        <div class="karsilama">
+          <p>${slogan}</p>
+          <div class="eylemler">
+            <a class="dugme ana" href="#indir" id="ana-indir">${indir}<span>${x('İndir', 'Download')}</span></a>
+            <a class="dugme ikincil" href="#obs">${ekran}${x("OBS'e ekle", 'Add to OBS')}</a>
+          </div>
+        </div>
+        <div class="oyun" id="onizleme" tabindex="-1" role="group" aria-label="${x('Sahne ve sohbet', 'Stage and chat')}">
+          ${ufuk}
+          <div id="tipis-sahne" class="sahne">
+            <div class="sahne-yedek" aria-hidden="true">
+              <div class="dostlar">${dostlar}<span>${selam}</span></div>
+            </div>
+          </div>
+          <div class="panel">
+            <h2>${sohbet}${x('Lumni sohbeti', 'Lumni chat')}<small>${x('Örnek', 'Example')}</small></h2>
+            <ol id="tipis-sohbet" class="sohbet" aria-live="polite"></ol>
+            <ol class="ornek" aria-label="${x('Örnek sohbet', 'Example chat')}">
+              ${ornek.map(([ad, renk, metin]) => `<li class="satir"><b class="ad" style="--renk:var(--${renk})">${ad}</b> <span class="metin">${metin}</span></li>`).join('\n              ')}
+            </ol>
+            <form id="tipis-yaz" class="yaz">
+              <input name="metin" maxlength="90" autocomplete="off" placeholder="${x('Bir şey yaz, hayvanın insin…', 'Type and your pet drops in…')}" aria-label="${x('Sohbet mesajın', 'Chat message')}">
+              <button type="submit">${x('Gönder', 'Send')}</button>
+            </form>
+          </div>
+        </div>
+        <div class="cipler">
+          ${['!zıpla', '!dans', '!kapış @Pofi', '!uyu'].map(cip).join('\n          ')}
+          <span id="sahne-notu" role="status" hidden>${x('Sahne henüz hazır değil. Mesajın gönderilmedi.', 'The stage isn’t ready yet. Your message wasn’t sent.')}</span>
+        </div>
+      </div>
+    </section>
+    <div class="genislik bolumler">
+      <section id="nasil" class="akis">
+        <div>
+          <h2>${x('Bir akşam', 'One evening')}</h2>
+          <p>${giris}</p>
+        </div>
+        <ol class="zaman">
+          ${duraklar.map(([saat, baslik, metin]) => `<li>
+            <span>${saat.includes(':') ? `<time>${saat}</time>` : saat}</span>
+            <div><h3>${baslik}</h3><p>${metin}</p></div>
+          </li>`).join('\n          ')}
+        </ol>
+      </section>
+      <section id="hayvanlar" aria-labelledby="suru-baslik">
+        <h2 id="suru-baslik">${x('28 hayvan, dört evre', '28 animals, four stages')}</h2>
+        <p>${x('Lumni’deki yumurtadan hangisi çıktıysa o iner. Hepsi koddan üretilir: tek iskelet, türe göre kulak, burun, kuyruk, yele, boynuz.',
+          'Whichever animal hatched from your egg in Lumni is the one that drops in. Code gives them all the same skeleton, with different ears, noses, tails, manes and horns.')}</p>
+        <p>${x('Yavru, küçük, genç, olgun. Büyüdükçe sahnede de boyu uzar.', 'From baby to little one, youngster to adult, your pet grows taller on stage too.')}</p>
+        <a class="atla" href="#komutlar">${x('Galeriyi atla', 'Skip the gallery')}</a>
+        <ul class="suru">
+          ${hayvanlar.map(([tur, tr, en, genislik, yukseklik]) => `<li>
+            <img src="${kok}img/turler/${tur}.webp" width="${genislik}" height="${yukseklik}" loading="lazy" alt="${x(tr, en)}" tabindex="0">
+            <span aria-hidden="true">${x(tr, en)}</span>
+          </li>`).join('\n          ')}
+        </ul>
+      </section>
+      <section id="komutlar">
+        <h2>${x('Komutlar', 'Commands')}</h2>
+        <dl class="balonlar">
+          ${komutlar.map(([komut, anlam]) => `<div><dt>${cip(komut)}</dt><dd>${anlam}</dd></div>`).join('\n          ')}
+        </dl>
+        <p>${x('Türkçe harfsiz de olur:', 'You can also type without Turkish characters:')} <code>!zipla</code>, <code>!kapis</code>.</p>
+      </section>
+      <section id="nerede">
+        <h2>${x('Nerede çalışır?', 'Where does it run?')}</h2>
+        <div class="ortamlar">
+          <div>
+            <h3>${x('Masaüstü', 'Desktop')}</h3>
+            <p>${x('Windows, macOS ve Linux’ta ekranın altında saydam bir şerit. Tıklamaların arkadaki pencereye geçer. Lumni’ye uygulamanın içinden, Lumni’nin kendi sayfasında girersin; kanalını ayarlardan seçersin. Şimdilik yalnız Linux’ta denendi; Windows ve macOS paketleri henüz denenmedi.',
+              'On Windows, macOS and Linux, your pets walk along a transparent strip at the bottom of the screen. Clicks pass through to the window behind them. You sign in to Lumni on Lumni’s own page inside the app, then pick your channel in settings. So far it has only been tested on Linux; the Windows and macOS packages haven’t been tested yet.')}</p>
+            <h3>${x('Hafif', 'Light on your CPU')}</h3>
+            <p>${x('Kare hızı sahneye göre ayarlanır: hareket varken 30, durgunken 15, uykuda daha az, kimse yokken hiç. Geliştirme bilgisayarında 16 hayvanla, GPU’ya göre tek çekirdeğin %4–12’si ölçüldü; OBS kipinde uygulamanın kendisi neredeyse hiç işlemci kullanmaz.',
+              'The scene runs at 30 frames per second in motion, 15 at rest and fewer while the pets sleep. An empty stage draws no frames. On the development computer, 16 pets used 4–12% of one CPU core, depending on the GPU; in OBS mode the app itself uses almost no CPU.')}</p>
+          </div>
+          <div id="obs">
+            <h3>OBS</h3>
+            <p>${x('Tıpış’ın ayarlarında «OBS tarayıcı kaynağı»nı seç. Uygulama bu bilgisayarda bir adres açar; OBS’te «Kaynak ekle → Tarayıcı» ile o adresi yaz. Çizimi OBS yapar, uygulama arka planda yalnız kanalını dinler.',
+              'In Tıpış settings, choose “OBS browser source”. The app opens an address on this computer; in OBS, add a Browser source with that address. OBS does the drawing while the app quietly listens to your channel.')}</p>
+            <div class="adres">
+              <code id="obs-adresi">http://127.0.0.1:43117/obs/</code>
+              <div class="adres-eylemler">
+                <button id="kopyala" type="button" aria-live="polite" data-tamam="${x('Kopyalandı', 'Copied')}" data-hata="${x('Elle kopyala', 'Copy manually')}">${x('Kopyala', 'Copy')}</button>
+                <a href="${kok}oyna/?demo&amp;onizleme" target="_blank" rel="noopener" aria-label="${x("Demo'yu aç (yeni sekme)", 'Open demo (new tab)')}">${x("Demo'yu aç", 'Open demo')}</a>
+              </div>
+            </div>
+            <p>${x('Arka plan saydam. Genişlik için 1920, yükseklik için 320 piksel öneririz.',
+              'The background is transparent. We recommend a width of 1920 pixels and a height of 320.')}</p>
+          </div>
+        </div>
+      </section>
+      <section id="indir" data-depo="${DEPO}">
+        <h2>${x('İndir', 'Download')}</h2>
+        <p id="surum">${x('Geliştirme sürümü', 'Development version')}: ${SURUM}</p>
+        <div class="sistemler" data-eksik="${x('Bu sistem için henüz paket yok', 'No package for this system yet')}">
+          ${sistemler.map(([sistem, ad, turler]) => `<article id="${sistem}" data-indir="${x(`${ad} için indir`, `Download for ${ad}`)}">
+            <h3>${ad}</h3>
+            <strong hidden>${x('Senin sistemin', 'Your system')}</strong>
+            <p>${turler}</p>
+            <div class="paketler"><a href="${github}">${hazirlaniyor}</a></div>
+          </article>`).join('\n          ')}
+        </div>
+      </section>
+      <section id="lisans">
+        <h2>${x('Lisans ve durum', 'License and status')}</h2>
+        <p>${x('Kaynak kodu açık (Commons Clause + MIT): kullanabilir, değiştirebilir, paylaşabilirsin; satamaz, ücretli bir ürün ya da hizmetin parçası yapamazsın.',
+          'Tıpış is source-available (Commons Clause + MIT). You can use, change and share it, but you can’t sell it or make it part of a paid product or service.')}</p>
+        <p>${x('Tıpış, Lumni kanalları için yapılmış bağımsız bir yan oyundur; Lumni’nin resmî ürünü değildir.',
+          'Tıpış is an independent side game made for Lumni channels; it is not an official Lumni product.')}</p>
+        <p><span id="durum" aria-live="polite">${x('Geliştirme sürümü. İlk paket henüz yayımlanmadı.', 'Development build. The first package hasn’t been released yet.')}</span> <a href="${github}">${x('GitHub’da takip et', 'Follow development on GitHub')}</a></p>
+      </section>
+    </div>
+  </main>
+  <footer class="genislik">
+    ${marka}
+    <a href="https://lumni.live">Lumni</a>
+    <a href="${github}">GitHub</a>
+    <a href="${lisans}">${x('Lisans', 'License')}</a>
+  </footer>
+  <script type="module" src="${kok}js/site.js"></script>
+  <script type="module" src="${kok}js/sahne.js"></script>
+</body>
+</html>
+`;
+}

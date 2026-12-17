@@ -1,0 +1,49 @@
+/* Tıpış sahne katmanı: tuval, ad etiketi, balon, parçacıklar. Sayfadan bağımsız (site de bunu kullanır).
+   Hiçbir sürekli CSS animasyonu yok: parçacıklar kendi kare döngümüzle oynar. */
+.tipis-tuval { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tipis-ust { position: absolute; inset: 0; pointer-events: none; overflow: hidden; contain: strict; }
+
+.tipis-etiket { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.tipis-ad {
+  position: absolute; top: 4px; left: 0; transform: translateX(-50%);
+  white-space: nowrap; max-width: 140px; overflow: hidden; text-overflow: ellipsis;
+  font: 800 12px/1 "Nunito", system-ui, sans-serif; letter-spacing: .01em;
+  color: #fff; padding: 4px 8px 4px; border-radius: 999px;
+  background: color-mix(in oklab, var(--ad-renk, #F5651D) 78%, #1B1633);
+  box-shadow: 0 1px 0 rgba(0,0,0,.25);
+  text-shadow: 0 1px 0 rgba(0,0,0,.25);
+}
+.tipis-balon {
+  position: absolute; left: 0; bottom: var(--yuk, 100px);
+  transform: translateX(-50%) scale(.6); transform-origin: 50% 100%; opacity: 0;
+  width: max-content; max-width: 220px;
+  font: 650 14px/1.3 "Nunito", system-ui, sans-serif; color: #2A1A14;
+  background: #FFFBF6; padding: 7px 11px 8px; border-radius: 14px;
+  border: 2px solid #2A1E24; box-shadow: 0 3px 0 rgba(42, 30, 36, .25);
+  overflow-wrap: anywhere; text-align: center;
+  transition: transform .18s cubic-bezier(.2, 1.6, .4, 1), opacity .12s ease-out;
+}
+.tipis-balon::after {
+  content: ""; position: absolute; left: 50%; bottom: -8px; width: 12px; height: 12px;
+  background: #FFFBF6; border: 2px solid #2A1E24; border-top: 0; border-left: 0;
+  transform: translateX(-50%) rotate(45deg); border-radius: 0 0 3px 0;
+}
+.tipis-balon.acik { opacity: 1; transform: translateX(-50%) scale(1); }
+
+.tipis-p { position: absolute; left: 0; top: 0; will-change: transform, opacity; font-family: "Nunito", system-ui, sans-serif; line-height: 1; }
+.tipis-p.kalp { color: #E8407E; font-size: 22px; text-shadow: 0 2px 0 rgba(120, 20, 60, .35); }
+.tipis-p.yildiz { color: #FFD36B; font-size: 18px; text-shadow: 0 0 6px rgba(255, 200, 80, .8); }
+.tipis-p.parilti { color: #FFF3C4; font-size: 16px; text-shadow: 0 0 8px rgba(255, 190, 90, .95); }
+.tipis-p.zzz { color: #CBBFD6; font: 900 18px/1 "Nunito", system-ui, sans-serif; text-shadow: 0 2px 0 rgba(27, 22, 51, .5); }
+.tipis-p.nota { color: #8FD3FF; font-size: 20px; text-shadow: 0 2px 0 rgba(20, 50, 90, .4); }
+.tipis-p.konfeti { width: 7px; height: 11px; border-radius: 2px; }
+.tipis-p.toz { width: 18px; height: 18px; border-radius: 50%; background: rgba(240, 230, 220, .85); box-shadow: inset -3px -3px 0 rgba(150, 130, 120, .35); }
+.tipis-p.pat {
+  font: 1000 26px/1 "Nunito", system-ui, sans-serif; color: #FFD36B; letter-spacing: .02em;
+  -webkit-text-stroke: 3px #2A1E24; paint-order: stroke fill; text-shadow: 0 3px 0 #E8407E;
+}
+.tipis-p.inis {
+  width: 100px; height: 900px; transform-origin: 50% 100%;
+  background: linear-gradient(to top, rgba(255, 190, 110, .75), rgba(255, 159, 67, .25) 35%, rgba(255, 159, 67, 0));
+  clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); filter: blur(5px); margin-top: -450px;
+}

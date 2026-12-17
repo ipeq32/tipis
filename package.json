@@ -1,0 +1,119 @@
+{
+  "name": "tipis",
+  "productName": "Tipis",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tıpış — Lumni kanalındaki hayvanlar sohbete iner: konuşur, koşuşur, kapışır.",
+  "main": "electron/main.cjs",
+  "type": "module",
+  "homepage": "https://github.com/ipeq32/tipis",
+  "author": {
+    "name": "Tunahan İPEK",
+    "email": "noreply@tipis.invalid",
+    "url": "https://github.com/ipeq32"
+  },
+  "license": "SEE LICENSE IN LICENSE.md",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && npm run merkez",
+    "test": "vitest run",
+    "start": "npm run build && electron .",
+    "electron": "electron .",
+    "olc": "node scripts/olc.mjs",
+    "dist": "npm run build && electron-builder",
+    "dist:linux": "npm run build && electron-builder --linux",
+    "dist:win": "npm run build && electron-builder --win",
+    "dist:mac": "npm run build && electron-builder --mac",
+    "site:sahne": "vite build --config vite.site.config.ts",
+    "site:oyna": "vite build --outDir site/public/oyna --emptyOutDir",
+    "site": "npm run site:sahne && npm run site:oyna && node site/scripts/sayfalar.mjs",
+    "turler": "node scripts/turler.mjs",
+    "merkez": "esbuild src/merkez/merkez.ts --bundle --platform=node --format=cjs --target=node22 --minify --log-override:empty-import-meta=silent --outfile=dist-merkez/merkez.cjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/three": "^0.187.0",
+    "electron": "^45.6.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.0",
+    "vitest": "^3.2.4"
+  },
+  "build": {
+    "appId": "io.tipis.app",
+    "productName": "Tipis",
+    "artifactName": "Tipis-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "paket",
+      "buildResources": "build"
+    },
+    "files": [
+      "package.json",
+      "LICENSE.md",
+      "electron/**/*",
+      "dist/**/*",
+      "dist-merkez/**/*",
+      "!node_modules/**/*"
+    ],
+    "asar": true,
+    "linux": {
+      "executableName": "tipis",
+      "target": [
+        "AppImage",
+        "deb",
+        "rpm"
+      ],
+      "category": "Game",
+      "icon": "build/icon-512.png",
+      "synopsis": "Lumni kanalının hayvanları masaüstünde",
+      "maintainer": "Tipis <noreply@tipis.invalid>",
+      "executableArgs": [
+        "--ozone-platform=x11"
+      ]
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "build/icon-512.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Tıpış",
+      "installerLanguages": [
+        "tr_TR",
+        "en_US"
+      ],
+      "language": "1055"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.games",
+      "icon": "build/icon-512.png",
+      "identity": "-",
+      "hardenedRuntime": false
+    }
+  }
+}

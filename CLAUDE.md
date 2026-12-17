@@ -1,0 +1,50 @@
+# Tıpış — proje talimatları
+
+Lumni kanalları için bağımsız, resmî olmayan bir yan oyun: Lumni kanalında hayvanı olan kişilerin 3B oyuncak hayvanları, sahipleri sohbette yazınca ekranın
+altındaki saydam şeride iner; sözleri başlarının üstünde balon olur, gezinir, cevaplaşınca buluşur, rızayla kapışır,
+uyur. Masaüstü (Electron: Windows, macOS, Linux), OBS tarayıcı kaynağı ve Lumni web'e gömme aynı web derlemesini kullanır.
+
+## Hisler (Lumni'den, ZORUNLU)
+Her iş şu soruya cevap verir: hangi hissi, hangi anda güçlendiriyor? **Bağ** (karşılıklı cevaplaşma → hayvanlar buluşur),
+**Görülmek** (gerçek sözle iniş, adıyla), **Aidiyet** (kanalın sürüsü), **İz** (evre büyür). Kural: ilgi ve statü
+**kazanılır, satın alınmaz** (kapışma yazı-tura; ikram kutlatır ama üstünlük vermez); sahte fark edilme yok (hayvan
+yalnız gerçek mesajla hareketlenir); kapışma **rızayla** (davet edilen `!kabul` yazmadan kavga yok).
+
+## Bütçe (kullanıcı: «işlemcinin en çok %5'i, RAM'in çok az kısmı»)
+- Sürekli `requestAnimationFrame` YOK. Kare hızı sahneye göre: aktif 30, durgun 15, uyku 5, boş 0 (`sahne/cizici.ts`).
+- Hayvan başına 2 çizim çağrısı (gövde + dış çizgi); tür geometrisi paylaşılır; sürekli CSS animasyonu yok.
+- Her performans değişikliğinden sonra `npm run build && node scripts/olc.mjs` ve sonucu README'deki tabloya yaz.
+  Ölçülmemiş sayı yazma.
+
+## Kabuklar
+- **Electron** (`electron/`): asıl paket. Olay merkezi ana süreçte; şerit (IPC) ve OBS kipi (127.0.0.1 sunucusu, GPU kapalı).
+- **Tauri** (`src-tauri/`): Electron'suz deneme. Linux'ta aynı GPU yolunda WebKitGTK ~1.6–2× işlemci harcadı, bellek
+  kazancı görülmedi (README tablosu); pakete girmez. Ölçümde GPU yolunu eşitle (`olc.mjs --mesa=0` ya da varsayılan).
+  Windows/macOS'ta ölçülmeden «daha hafif» denmez.
+
+## Görseller
+- Hayvanlar **koddan** üretilir (`src/sahne/yaratik.ts`, `ekler.ts`, `turler.ts`): 28 tür tek iskeletin parametre farkı,
+  4 evre kemik ölçeği. Model dosyası yok.
+- Lumni'nin kendi hayvan modelleri ve onlardan çizilmiş kareler bu depoya GİRMEZ, yapay zekâ araçlarına örnek olarak
+  VERİLMEZ (lisansları buna izin vermez). Bütün görseller bu depodaki koddan üretilir.
+- Görsel denetim: `npx electron . --kare=/tmp/k.png --sorgu='vitrin=kedi,panda&onizleme=1&boy=200'`.
+
+## Lumni sözleşmesi (yalnız okuma)
+Lumni tarafında hiçbir şey değiştirilmez; bağlantı kişinin kendi girişinden gelir: `electron/lumni-giris.cjs` Lumni'nin kendi sayfasını açar, «Bu oturumu kullan»da oturum (sb-…-auth-token)
+ve herkese açık bağlantı bilgisi (isteklerdeki apikey) çalışma anında alınır; sitenin kopyası silinir. Depoya, pakete,
+.env'e Lumni anahtarı KONMAZ. Bot denetimi atlatılmaz (giriş gerçek kişiyle Lumni'nin sitesinde olur).
+`src/kaynak/lumni.ts` (ana süreçte, `src/merkez` üzerinden): `channels` → `channelflow:<id>` (+ `gizlendi`, `duzenlendi`,
+`hayvan`/`isaret` dürtüsü → yeniden sor, yoksa `hayvansiz`) → `read_channel_events` → `kanal_hayvanlari_sohbet`.
+Lumni'ye **hiçbir şey yazılmaz**; sohbet metni diske yazılmaz.
+
+## Lisans ve dil
+Commons Clause + MIT (`LICENSE.md`): kullanılır, değiştirilir, paylaşılır; satılamaz, ücretli hizmetin parçası olamaz.
+Metinlerde «açık kaynak» değil «kaynak kodu açık». Kod tanımlayıcıları ve metinler Türkçe.
+
+## Site
+`site/` — tanıtım sitesi (statik, `site/public` depoya girer). Asıl adres Cloudflare Workers (`site/wrangler.jsonc`),
+yedek GitHub Pages (`.github/workflows/site.yml`). Tasarım becerileri `~/.agents/skills` altında (frontend-design,
+animate, emil-design-eng…); site işinde bunlar kullanılır.
+
+## Kod düzeni
+~1000 satırı aşan dosya mantıklı sınırlardan bölünür. Testler: `npm test` (vitest; çekirdek ve kaynak çeviricileri).
