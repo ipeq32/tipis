@@ -83,6 +83,17 @@
     <p class="kucuk" id="not" role="status"></p>
   </form>
 
+  <section>
+    <h2>Güncelleme</h2>
+    <p id="guncellemeDurumu" role="status">Tıpış</p>
+    <div class="sira">
+      <button type="button" id="guncellemeDenetle">Güncellemeleri denetle</button>
+      <button type="button" id="guncellemeKur" class="ana" hidden>Şimdi güncelle</button>
+    </div>
+    <div class="sira" style="margin-top:8px"><label class="secenek"><input type="checkbox" id="guncellemeOtomatik" /> Kendiliğinden denetle (açılışta ve 6 saatte bir)</label></div>
+    <p class="kucuk">Yeni sürüm yalnız haber verilir; «Şimdi güncelle» deyince indirilir, doğrulanır, kurulur ve Tıpış yeniden açılır.</p>
+  </section>
+
   <script>
     const T = window.tipisAyar;
     const f = document.getElementById("f");
@@ -115,6 +126,20 @@
         kutu.append(k);
       }
       $("anahtarSil").disabled = !anahtar;
+      const gu = g.guncelleme || {};
+      const metin = {
+        bos: `Tıpış ${gu.surum}`,
+        denetleniyor: `Tıpış ${gu.surum}: denetleniyor…`,
+        guncel: `Tıpış ${gu.surum}: güncel.`,
+        var: `Yeni sürüm hazır: ${gu.yeni} (şu an ${gu.surum}).`,
+        iniyor: `Güncelleme iniyor… %${gu.yuzde ?? 0}`,
+        kuruluyor: "Güncelleme kuruluyor; Tıpış birazdan yeniden açılacak.",
+        hata: `Güncelleme olmadı: ${gu.hata || "bilinmeyen hata"}`,
+      }[gu.durum] || `Tıpış ${gu.surum}`;
+      $("guncellemeDurumu").textContent = metin;
+      $("guncellemeKur").hidden = !(gu.durum === "var" || (gu.durum === "hata" && gu.yeni));
+      $("guncellemeDenetle").disabled = ["denetleniyor", "iniyor", "kuruluyor"].includes(gu.durum);
+      $("guncellemeOtomatik").checked = gu.denetle !== false;
       $("obsKutu").hidden = !obsAdresi;
       $("obsAdresi").textContent = obsAdresi || "";
     }
@@ -135,6 +160,9 @@
       goster(await T.anahtarSil());
       $("not").textContent = "Anahtar silindi.";
     });
+    $("guncellemeDenetle").addEventListener("click", async () => goster(await T.guncellemeDenetle()));
+    $("guncellemeKur").addEventListener("click", async () => goster(await T.guncellemeKur()));
+    $("guncellemeOtomatik").addEventListener("change", async (e) => goster(await T.guncellemeOtomatik(e.target.checked)));
     $("obsKopyala").addEventListener("click", async () => {
       if (await T.obsKopyala()) {
         $("obsKopyala").textContent = "Kopyalandı";

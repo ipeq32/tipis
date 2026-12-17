@@ -1,7 +1,7 @@
 {
   "name": "tipis",
   "productName": "Tipis",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Tıpış — Lumni kanalındaki hayvanlar sohbete iner: konuşur, koşuşur, kapışır.",
   "main": "electron/main.cjs",
@@ -31,7 +31,7 @@
     "merkez": "esbuild src/merkez/merkez.ts --bundle --platform=node --format=cjs --target=node22 --minify --log-override:empty-import-meta=silent --outfile=dist-merkez/merkez.cjs"
   },
   "dependencies": {
-    "three": "^0.187.0"
+    "electron-updater": "^6.8.11"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.1",
@@ -41,7 +41,8 @@
     "esbuild": "^0.28.2",
     "typescript": "^5.9.3",
     "vite": "^7.1.0",
-    "vitest": "^3.2.4"
+    "vitest": "^3.2.4",
+    "three": "^0.187.0"
   },
   "build": {
     "appId": "io.tipis.app",
@@ -56,8 +57,7 @@
       "LICENSE.md",
       "electron/**/*",
       "dist/**/*",
-      "dist-merkez/**/*",
-      "!node_modules/**/*"
+      "dist-merkez/**/*"
     ],
     "asar": true,
     "linux": {
@@ -108,12 +108,25 @@
             "arm64",
             "x64"
           ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
         }
       ],
       "category": "public.app-category.games",
       "icon": "build/icon-512.png",
       "identity": "-",
       "hardenedRuntime": false
-    }
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://github.com/ipeq32/tipis/releases/latest/download"
+      }
+    ]
   }
 }

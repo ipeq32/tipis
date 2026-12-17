@@ -1,5 +1,5 @@
 const SITE = 'https://tipis.kshup.com';
-const SURUM = '0.2.0';
+const SURUM = '0.3.0';
 const DEPO = 'ipeq32/tipis';
 const github = `https://github.com/${DEPO}`;
 const lisans = `${github}/blob/main/LICENSE.md`;
@@ -336,6 +336,7 @@ export function sayfa(dil) {
         </div>
         <p>${x('Paketler henüz imzasız. Windows «Windows bilgisayarınızı korudu» derse «Ek bilgi», sonra «Yine de çalıştır». macOS’ta ilk açılışta uygulamaya sağ tıklayıp «Aç». Linux’ta AppImage’a çalıştırma izni ver (<code>chmod +x</code>).',
           'The packages aren’t signed yet. If Windows says “Windows protected your PC”, choose “More info”, then “Run anyway”. On macOS, right-click the app and choose “Open” the first time. On Linux, make the AppImage executable (<code>chmod +x</code>).')}
+          ${x('Bir kez kurman yeter: Tıpış yeni sürümü kendisi haber verir, tek tıkla güncellenir.', 'You only install it once: Tıpış lets you know about new versions and updates itself in one click.')}
           <a href="${github}/releases">${x('Bütün sürümler', 'All releases')}</a></p>
       </section>
       <section id="lisans">

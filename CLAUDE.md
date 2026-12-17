@@ -22,6 +22,11 @@ yalnız gerçek mesajla hareketlenir); kapışma **rızayla** (davet edilen `!ka
   kazancı görülmedi (README tablosu); pakete girmez. Ölçümde GPU yolunu eşitle (`olc.mjs --mesa=0` ya da varsayılan).
   Windows/macOS'ta ölçülmeden «daha hafif» denmez.
 
+## Güncelleme
+`electron/guncelleme.cjs` (Pofuduk'un güncelleyicisinden): sürümlerdeki latest*.yml + macOS .zip. Sürüm çıkarken CI bunları
+yükler; yüklemezse kurulu kopyalar güncellenemez. Yeni sürüm yalnız duyurulur, kişi «Şimdi güncelle» der. Deneme:
+`TIPIS_GUNCELLEME_KAYNAGI=http://127.0.0.1:port` ile yerel kaynak (bkz. README).
+
 ## Görseller
 - Hayvanlar **koddan** üretilir (`src/sahne/yaratik.ts`, `ekler.ts`, `turler.ts`): 28 tür tek iskeletin parametre farkı,
   4 evre kemik ölçeği. Model dosyası yok.

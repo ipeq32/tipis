@@ -7,7 +7,7 @@ sohbetinde yazan herkesin bir hayvanı olur: kişi konuştukça hayvanı gökten
 üstünde balon olur. Hayvanlar gezinir, karşılıklı konuşanlar buluşur, davet edip rıza alanlar toz bulutunda kapışır,
 sessizleşenler kıvrılıp uyur.
 
-> **Durum: 0.2.0** — [Sürümler](https://github.com/ipeq32/tipis/releases/latest): Windows (x64, ARM), macOS (Apple
+> **Durum: 0.3.0** — [Sürümler](https://github.com/ipeq32/tipis/releases/latest): Windows (x64, ARM), macOS (Apple
 > Silicon, Intel), Linux (AppImage, deb, rpm). Paketler GitHub Actions'ta derlenip her biri açılarak denendi; gerçek bir
 > Windows ya da Mac bilgisayarda henüz denenmedi. Paketler imzasız: Windows'ta «Ek bilgi → Yine de çalıştır», macOS'ta
 > ilk açılışta sağ tık → «Aç». Site: [tipis.kshup.com](https://tipis.kshup.com).
@@ -27,6 +27,13 @@ sessizleşenler kıvrılıp uyur.
 | **İkisi birden** | Aynı sahne hem masaüstünde hem yayında. |
 
 Kurulu uygulamada demo ya da uydurma veri yoktur: anahtar girilmeden sahne boş kalır.
+
+**Güncelleme uygulamanın içinden:** Tıpış açılıştan bir dakika sonra ve altı saatte bir yeni sürüme bakar (ayarlardan
+kapatılabilir; istekle kişiye ya da bilgisayara dair hiçbir veri gitmez). Yeni sürüm bildirimle duyurulur; tepsi
+menüsünden ya da ayarlardan «Şimdi güncelle» deyince indirilir, sha512 ile doğrulanır, kurulur ve Tıpış yeniden açılır.
+Windows kurulumu, Linux AppImage ve deb kendini günceller (macOS paketi kendini değiştirir); rpm ve kendini
+değiştiremeyen kopyalar sürümler sayfasını açar. Linux AppImage'ın 0.2.0 → 0.2.1 kendini güncellemesi yerelde denendi;
+Windows, macOS ve deb henüz denenmedi.
 
 ## Hayvanlar
 

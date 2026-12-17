@@ -7,6 +7,9 @@ contextBridge.exposeInMainWorld("tipisAyar", {
   anahtarYaz: (a) => ipcRenderer.invoke("anahtar:yaz", a),
   anahtarSil: () => ipcRenderer.invoke("anahtar:sil"),
   obsKopyala: () => ipcRenderer.invoke("obs:kopyala"),
+  guncellemeDenetle: () => ipcRenderer.invoke("guncelleme:denetle"),
+  guncellemeKur: () => ipcRenderer.invoke("guncelleme:kur"),
+  guncellemeOtomatik: (acik) => ipcRenderer.invoke("guncelleme:otomatik", acik),
   degisince: (fn) => {
     const f = (_e, v) => fn(v);
     ipcRenderer.on("ayar:degisti", f);

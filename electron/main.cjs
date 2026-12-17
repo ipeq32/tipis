@@ -10,7 +10,7 @@
 //   electron . --kare=/yol/kare.png      ekrana pencere açmadan bir kare çizip PNG yazar (--bekle=ms, --sorgu=a=1&b=2,
 //                                        --boyut=GxY, --adres=URL, --kaydir=px, --js=kod)
 
-const { app, BrowserWindow, Menu, Tray, clipboard, ipcMain, nativeImage, safeStorage, screen } = require("electron");
+const { app, BrowserWindow, Menu, Notification, Tray, clipboard, ipcMain, nativeImage, safeStorage, screen } = require("electron");
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -80,7 +80,10 @@ const SAYFA = path.join(KOK, "dist", "index.html");
 // ------------------------------------------------------------------------------------------------ ayarlar
 
 const GORUNUMLER = ["masaustu", "obs", "ikisi"];
-const VARSAYILAN = { boy: 96, yukseklik: 320, hayvan: 24, kalite: "yuksek", gorunur: true, gorunum: "masaustu", obsPort: 43117 };
+const VARSAYILAN = {
+  boy: 96, yukseklik: 320, hayvan: 24, kalite: "yuksek", gorunur: true, gorunum: "masaustu", obsPort: 43117,
+  guncelleme: { denetle: true, duyurulan: null },
+};
 const DEMO = process.argv.includes("--demo") || process.env.TIPIS_DEMO === "1"; // yalnız geliştirme ve ölçüm
 let klasor = null;
 let ayar = { ...VARSAYILAN };
@@ -89,6 +92,7 @@ function ayarOku() {
   try {
     const a = { ...VARSAYILAN, ...JSON.parse(fs.readFileSync(path.join(klasor, "ayarlar.json"), "utf8")) };
     if (!GORUNUMLER.includes(a.gorunum)) a.gorunum = "masaustu";
+    a.guncelleme = { ...VARSAYILAN.guncelleme, ...(a.guncelleme ?? {}) };
     return a;
   } catch {
     return { ...VARSAYILAN };
@@ -290,7 +294,7 @@ function ayarPenceresiAc() {
   if (ayarPenceresi) return ayarPenceresi.focus();
   ayarPenceresi = new BrowserWindow({
     width: 460,
-    height: 800,
+    height: 860,
     resizable: false,
     title: "Tıpış ayarları",
     backgroundColor: "#1B1633",
@@ -304,9 +308,12 @@ function ayarPenceresiAc() {
   ayarPenceresi.on("closed", () => (ayarPenceresi = null));
 }
 
+let guncelleyici = null;
+
 function ayarGorunumu() {
   return {
     ayar: { boy: ayar.boy, gorunum: ayar.gorunum, kalite: ayar.kalite },
+    guncelleme: { ...(guncelleyici?.durum ?? { durum: "bos", surum: app.getVersion() }), denetle: ayar.guncelleme.denetle !== false },
     anahtar: maskele(anahtar),
     durum: merkez.durum,
     obsAdresi: obs?.adres() ?? null,
@@ -341,6 +348,7 @@ function menuKur() {
   const menu = Menu.buildFromTemplate([
     { label: durumMetni(), enabled: false },
     { label: "Ayarlar ve Lumni bağlantısı…", click: ayarPenceresiAc },
+    ...guncellemeMenusu(),
     { type: "separator" },
     {
       label: "Nerede gösterilsin",
@@ -377,6 +385,15 @@ function menuKur() {
   ]);
   tepsi.setContextMenu(menu);
   tepsi.setToolTip(`Tıpış — ${durumMetni()}`);
+}
+
+function guncellemeMenusu() {
+  const g = guncelleyici?.durum;
+  if (!g) return [];
+  if (g.durum === "var" || g.durum === "hata" && g.yeni) return [{ label: `Güncelle: Tıpış ${g.yeni}`, click: () => guncelleyici.kur() }];
+  if (g.durum === "iniyor") return [{ label: `Güncelleme iniyor… %${g.yuzde ?? 0}`, enabled: false }];
+  if (g.durum === "kuruluyor") return [{ label: "Güncelleme kuruluyor…", enabled: false }];
+  return [{ label: g.durum === "denetleniyor" ? "Güncelleme denetleniyor…" : "Güncellemeleri denetle", enabled: g.durum !== "denetleniyor", click: () => guncelleyici.denetle(true) }];
 }
 
 // ------------------------------------------------------------------------------------------------ ekrana pencere açmadan tek kare
@@ -448,6 +465,35 @@ if (KARE) {
       menuKur();
       return ayarGorunumu();
     });
+    // --- uygulama içi güncelleme
+    const { Guncelleyici } = require("./guncelleme.cjs");
+    guncelleyici = new Guncelleyici({
+      ayar: () => ayar.guncelleme,
+      ayarla: (p) => {
+        Object.assign(ayar.guncelleme, p);
+        ayarYaz();
+      },
+      degisti: () => {
+        menuKur();
+        ayarDuyur();
+      },
+      duyur: (surum) => {
+        if (Notification.isSupported()) {
+          const n = new Notification({ title: "Tıpış güncellemesi hazır", body: `Yeni sürüm: ${surum}. Tepsi menüsünden «Güncelle», birkaç saniyede kurulur.` });
+          n.on("click", ayarPenceresiAc);
+          n.show();
+        }
+      },
+    });
+    guncelleyici.baslat();
+    ipcMain.handle("guncelleme:denetle", () => guncelleyici.denetle(true).then(() => ayarGorunumu()));
+    ipcMain.handle("guncelleme:kur", () => guncelleyici.kur().then(() => ayarGorunumu()));
+    ipcMain.handle("guncelleme:otomatik", (_e, acik) => {
+      ayar.guncelleme.denetle = !!acik;
+      ayarYaz();
+      guncelleyici.baslat();
+      return ayarGorunumu();
+    });
     ipcMain.handle("obs:kopyala", () => {
       if (obs) clipboard.writeText(obs.adres());
       return !!obs;
@@ -466,6 +512,7 @@ if (KARE) {
   });
   app.on("window-all-closed", () => {});
   app.on("before-quit", () => {
+    guncelleyici?.durdur();
     hafiza?.bitir();
     merkez?.durdur();
     obsKapat();

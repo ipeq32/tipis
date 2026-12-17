@@ -119,6 +119,8 @@ jobs:
             paket/*.rpm
             paket/*.exe
             paket/*.dmg
+            paket/*.zip
+            paket/latest*.yml
           if-no-files-found: ignore
 
   release:
@@ -134,4 +136,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --title "Tıpış ${GITHUB_REF_NAME#v}" --notes "Taslak: paketler GitHub Actions'ta derlendi ve açılıp bir kare çizdi." \
-            $(find paketler -type f \( -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' -o -name '*.exe' -o -name '*.dmg' \))
+            $(find paketler -type f \( -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' -o -name '*.exe' -o -name '*.dmg' -o -name '*.zip' -o -name 'latest*.yml' \))
