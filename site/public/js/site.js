@@ -73,8 +73,8 @@ for (const dugme of document.querySelectorAll('[data-komut]')) {
   });
 }
 
+// Windows kartı Microsoft Store'u gösterir; GitHub'daki exe'ler buraya geri eklenmez.
 const paketler = {
-  windows: [['win-x64.exe', 'x64 (.exe)'], ['win-arm64.exe', 'ARM64 (.exe)']],
   mac: [['mac-arm64.dmg', 'Apple Silicon (.dmg)'], ['mac-x64.dmg', 'Intel (.dmg)']],
   linux: [['linux-x86_64.AppImage', 'AppImage'], ['linux-amd64.deb', 'DEB'], ['linux-x86_64.rpm', 'RPM']],
 };
@@ -97,7 +97,6 @@ async function uygunPaket(sistem) {
     mimari = bilgi?.architecture;
   } catch {}
   const arm = mimari === 'arm' || /arm64|aarch64/i.test(navigator.userAgent);
-  if (sistem === 'windows') return arm ? 'win-arm64.exe' : 'win-x64.exe';
   if (sistem === 'mac' && (mimari || arm)) return arm ? 'mac-arm64.dmg' : 'mac-x64.dmg';
   if (sistem === 'linux' && !arm) return 'linux-x86_64.AppImage';
 }
@@ -109,6 +108,7 @@ async function indirmeler() {
     kart.classList.add('secili');
     kart.querySelector('strong').hidden = false;
     anaIndir.querySelector('span').textContent = kart.dataset.indir;
+    if (sistem === 'windows') anaIndir.href = kart.querySelector('.paketler a').href;
   }
 
   let yayin;

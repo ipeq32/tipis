@@ -2,6 +2,7 @@ const SITE = 'https://tipis.kshup.com';
 const SURUM = '0.6.0';
 const DEPO = 'ipeq32/tipis';
 const github = `https://github.com/${DEPO}`;
+const STORE = 'https://apps.microsoft.com/detail/9N36584GZ6FT';
 const lisans = `${github}/blob/main/LICENSE.md`;
 const csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
   + "font-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'none'";
@@ -188,13 +189,14 @@ export function sayfa(dil) {
   ];
   const marka = `<a class="marka" href="#bas"><img src="${kok}favicon.svg" width="34" height="34" alt="">Tıpış</a>`;
   // Sabit bağlantılar (JavaScript yoksa ya da GitHub sorgusu düşerse): bu sürümün dosyaları. site.js son sürümle değiştirir.
+  // Windows'ta kurulum Microsoft Store'dan: imzalı, Store günceller. Sürümlerdeki exe'ler kalır (kurulu kopyalar oradan güncellenir).
   const paketDosyalari = {
-    windows: [['win-x64.exe', 'x64 (.exe)'], ['win-arm64.exe', 'ARM64 (.exe)']],
     mac: [['mac-arm64.dmg', 'Apple Silicon (.dmg)'], ['mac-x64.dmg', 'Intel (.dmg)']],
     linux: [['linux-x86_64.AppImage', 'AppImage'], ['linux-amd64.deb', 'DEB'], ['linux-x86_64.rpm', 'RPM']],
   };
-  const paketBaglantilari = sistem => paketDosyalari[sistem]
-    .map(([sonEk, ad]) => `<a href="${github}/releases/download/v${SURUM}/Tipis-${SURUM}-${sonEk}" download>${ad}</a>`).join('');
+  const paketBaglantilari = sistem => sistem === 'windows'
+    ? `<a href="${STORE}">Microsoft Store</a>`
+    : paketDosyalari[sistem].map(([sonEk, ad]) => `<a href="${github}/releases/download/v${SURUM}/Tipis-${SURUM}-${sonEk}" download>${ad}</a>`).join('');
 
   return `<!doctype html>
 <html lang="${dil}">
@@ -346,9 +348,9 @@ export function sayfa(dil) {
             <div class="paketler">${paketBaglantilari(sistem)}</div>
           </article>`).join('\n          ')}
         </div>
-        <p>${x('macOS uygulaması Apple onaylı, doğrudan açılır. Windows paketi henüz imzasız: «Windows bilgisayarınızı korudu» derse «Ek bilgi», sonra «Yine de çalıştır». Linux’ta AppImage’a çalıştırma izni ver (<code>chmod +x</code>).',
-          'The macOS app is notarized by Apple and opens normally. The Windows package isn’t signed yet: if Windows says “Windows protected your PC”, choose “More info”, then “Run anyway”. On Linux, make the AppImage executable (<code>chmod +x</code>).')}
-          ${x('Bir kez kurman yeter: Tıpış yeni sürümü kendisi haber verir, tek tıkla güncellenir.', 'You only install it once: Tıpış lets you know about new versions and updates itself in one click.')}
+        <p>${x('Windows’ta Microsoft Store’dan kurulur ve Store günceller. macOS uygulaması Apple onaylı, doğrudan açılır. Linux’ta AppImage’a çalıştırma izni ver (<code>chmod +x</code>).',
+          'On Windows it installs from the Microsoft Store, which keeps it updated. The macOS app is notarized by Apple and opens normally. On Linux, make the AppImage executable (<code>chmod +x</code>).')}
+          ${x('Bir kez kurman yeter: yeni sürüm macOS ve Linux’ta kendisi haber verir, tek tıkla güncellenir.', 'You only install it once: on macOS and Linux, Tıpış lets you know about new versions and updates itself in one click.')}
           <a href="${github}/releases">${x('Bütün sürümler', 'All releases')}</a></p>
       </section>
       <section id="${x('gizlilik', 'privacy')}" class="gizlilik">

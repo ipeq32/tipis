@@ -7,16 +7,16 @@ YouTube ve Kick sohbetlerini de okur. Sohbette yazan herkesin bir hayvanı olur:
 üstünde balon olur. Hayvanlar gezinir, karşılıklı konuşanlar buluşur, davet edip rıza alanlar toz bulutunda kapışır,
 sessizleşenler kıvrılıp uyur.
 
-> **Durum: 0.6.0** — [Sürümler](https://github.com/ipeq32/tipis/releases/latest): Windows (x64, ARM), macOS (Apple
-> Silicon, Intel), Linux (AppImage, deb, rpm). Paketler GitHub Actions'ta derlenip her biri açılarak denendi; gerçek bir
+> **Durum: 0.6.0** — Windows: [Microsoft Store](https://apps.microsoft.com/detail/9N36584GZ6FT) (x64, ARM).
+> [Sürümler](https://github.com/ipeq32/tipis/releases/latest): macOS (Apple Silicon, Intel), Linux (AppImage, deb, rpm). Paketler GitHub Actions'ta derlenip her biri açılarak denendi; gerçek bir
 > Windows ya da Mac bilgisayarda henüz denenmedi. 0.5.0'dan beri Twitch, YouTube ve Kick (Social Stream Ninja
 > üzerinden) sohbetleri de okunuyor; Kick yolu gerçek bir yayınla henüz denenmedi. 0.6.0'da hayvanlar sohbete
 > karşılık veriyor, Twitch ifadeleri ve YouTube emojileri balonda görünüyor, yeni oyunlar ve fok balığı geldi. macOS uygulaması Apple'ın Developer
-> ID sertifikasıyla imzalı ve Apple onaylı (notarized). Windows paketi imzasız: «Ek bilgi → Yine de çalıştır». Site: [tipis.kshup.com](https://tipis.kshup.com).
+> ID sertifikasıyla imzalı ve Apple onaylı (notarized). Windows'ta Store'dan kurulan kopyayı Store günceller; sürümlerdeki imzasız exe'ler eski kurulumların güncellenmesi için durur. Site: [tipis.kshup.com](https://tipis.kshup.com).
 
 ## Kurulum ve bağlantı
 
-1. Sürümler sayfasından sistemine uyan paketi indir, kur, aç. İlk açılışta ayar penceresi gelir.
+1. Windows'ta [Microsoft Store](https://apps.microsoft.com/detail/9N36584GZ6FT)'dan kur; macOS ve Linux'ta sürümler sayfasından sistemine uyan paketi indir, kur, aç. İlk açılışta ayar penceresi gelir.
 2. **Sohbete bağlan** (biri ya da birkaçı; hepsinin hayvanları aynı şeride iner):
    - **Lumni:** Lumni'de **OBS ile yayın › Sohbet › Social Stream Ninja** bölümünü aç, **Bağlantı anahtarı**'nın
      yanındaki **Kopyala**'ya bas (anahtar `lumni_ssn_` ile başlar), Tıpış'a yapıştır.
