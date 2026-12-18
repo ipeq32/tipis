@@ -7,10 +7,11 @@ YouTube ve Kick sohbetlerini de okur. Sohbette yazan herkesin bir hayvanı olur:
 üstünde balon olur. Hayvanlar gezinir, karşılıklı konuşanlar buluşur, davet edip rıza alanlar toz bulutunda kapışır,
 sessizleşenler kıvrılıp uyur.
 
-> **Durum: 0.5.0** — [Sürümler](https://github.com/ipeq32/tipis/releases/latest): Windows (x64, ARM), macOS (Apple
+> **Durum: 0.6.0** — [Sürümler](https://github.com/ipeq32/tipis/releases/latest): Windows (x64, ARM), macOS (Apple
 > Silicon, Intel), Linux (AppImage, deb, rpm). Paketler GitHub Actions'ta derlenip her biri açılarak denendi; gerçek bir
 > Windows ya da Mac bilgisayarda henüz denenmedi. 0.5.0'dan beri Twitch, YouTube ve Kick (Social Stream Ninja
-> üzerinden) sohbetleri de okunuyor; Kick yolu gerçek bir yayınla henüz denenmedi. macOS uygulaması Apple'ın Developer
+> üzerinden) sohbetleri de okunuyor; Kick yolu gerçek bir yayınla henüz denenmedi. 0.6.0'da hayvanlar sohbete
+> karşılık veriyor, Twitch ifadeleri ve YouTube emojileri balonda görünüyor, yeni oyunlar ve fok balığı geldi. macOS uygulaması Apple'ın Developer
 > ID sertifikasıyla imzalı ve Apple onaylı (notarized). Windows paketi imzasız: «Ek bilgi → Yine de çalıştır». Site: [tipis.kshup.com](https://tipis.kshup.com).
 
 ## Kurulum ve bağlantı
