@@ -52,11 +52,14 @@ Windows, macOS ve deb henüz denenmedi.
 
 ## Hayvanlar
 
-28 tür (ayı, kedi, domuz, tavşan, sincap, köpek, kaplan, panda, aslan, tilki, inek, rakun, maymun, geyik, fil, su aygırı,
-boğa, koala, at, gergedan, zebra, tek boynuz, koyun, buldok, ren geyiği, terrier, eşek, tembel hayvan), dört evre (yavru,
-küçük, genç, olgun). Hepsi **koddan üretilir** (`src/sahne/`): tek iskelet, tür başına parametreler.
+29 tür (ayı, kedi, domuz, tavşan, sincap, köpek, kaplan, panda, aslan, tilki, inek, rakun, maymun, geyik, fil, su aygırı,
+boğa, koala, at, gergedan, zebra, tek boynuz, koyun, buldok, ren geyiği, terrier, eşek, tembel hayvan, fok balığı), dört
+evre (yavru, küçük, genç, olgun). Hepsi **koddan üretilir** (`src/sahne/`): tek iskelet, tür başına parametreler. İlk 28'i
+Lumni'nin türleri; fok balığı yalnız Tıpış'ta. Bütün liste resimleriyle: [tipis.kshup.com/hayvanlar](https://tipis.kshup.com/hayvanlar).
 
-- Kişinin ilk sözünde hayvanı kimliğinden sabit bir türle gelir; sohbete `!hayvan kedi` yazarak türünü kendisi seçer.
+- Kişinin ilk sözünde hayvanı kimliğinden sabit bir türle gelir (Lumni'nin 28 türünden; yeni tür eklenince kimsenin
+  hayvanı değişmez); sohbete `!hayvan kedi` yazarak türünü kendisi seçer. `!hayvan` tek başına ya da olmayan bir tür
+  yazılırsa hayvanın balonu listenin adresini söyler.
 - **Yazdıkça büyür:** 5 sözde küçük, 20 sözde genç, 60 sözde olgun. Satın alınmaz, sohbetle kazanılır.
 - Seçilen tür ve söz sayısı, kişinin platformdaki kimliğiyle bu bilgisayarda (`hayvanlar.json`) tutulur; sohbet metni
   hiçbir yere yazılmaz.
@@ -68,14 +71,33 @@ küçük, genç, olgun). Hepsi **koddan üretilir** (`src/sahne/`): tek iskelet,
 |---|---|
 | `!hayvan kedi` | Hayvanının türünü seçer (Türkçe adla: `!hayvan ren geyiği`, `!hayvan su aygırı`). |
 | `!zıpla` | Hayvanın zıplar. |
-| `!dans` | Dans eder, notalar uçuşur. |
+| `!dans` | Dans eder, notalar uçuşur. Üç kişi aynı anda dans edince parti. |
+| `!takla` | Havada takla atar. |
 | `!uyu` | Kıvrılıp uyur (bir sonraki sözünde uyanır). |
 | `!selam @ad`, `!sarıl @ad` | O kişinin hayvanına koşar. |
+| `!kalp @ad` | Ona kalpler uçurur; o da kalplerin geldiği yöne döner. |
+| `!beşlik @ad` | Koşup onunla çak yapar. |
+| `!top` | Sahneye top düşürür; top varsa koşup vurur. Top 45 sn dokunulmazsa kaybolur. |
+| `!dalga` | Dalga başlatır; 6 sn içinde `!dalga` yazan herkes katılır, soldan sağa sırayla zıplarlar. |
 | `!kapış @ad` | Kapışmaya davet eder; yalnız `!kapış` yazarsan kim isterse. |
 | `!kabul` / `!pas` | Daveti kabul et / geri çevir. Kabul edilmeden kavga olmaz. |
 
-Türkçe harfsiz de yazılır (`!zipla`, `!kapis`). Kapışmanın kazananı yazı-turayla belli olur ve üç dakika taç takar.
-İki kişi birbirini `@ad` ile andıkça hayvanları buluşur; ikram edenin hayvanı kutlar.
+Türkçe harfsiz de yazılır (`!zipla`, `!kapis`, `!beslik`). Kapışmanın kazananı yazı-turayla belli olur ve üç dakika taç
+takar. İki kişi birbirini `@ad` ile andıkça hayvanları buluşur; ikram edenin hayvanı kutlar.
+
+### Komutsuz tepkiler ve ifadeler
+
+- **Tepki:** hayvan, sahibinin sözündeki duyguya karşılık verir: güler (`hahaha`, `sjsjsj`, `KEKW`, 😂), sevinir (❤️,
+  `<3`), üzülür, şaşırır, alkışlar (`GG`), dans eder, el sallar, esner, kızar. Yalnız sahibinin gerçek sözüyle olur;
+  kişi başına 2 sn'de bir.
+- **Coşku:** 8 sn içinde dört kişi aynı duyguyu yazınca (hep birlikte gülmek, GG yağmuru) o hayvanlar birlikte zıplar,
+  sahnenin ortasında o anın yazısı çıkar (30 sn'de bir).
+- **İfadeler:** Twitch'in kendi ifadeleri ve YouTube kanal emojileri balonda resim olarak görünür. Resim adresi sohbetten
+  alınmaz: yalnız ifadenin kimliği gelir, adres platformun sabit kalıbından kurulur (`src/cekirdek/simge.ts`), sayfa da
+  başka adresten resim yüklemez (CSP). Bir mesajda en çok 8 resim, aynı anda en çok 3 balon hareketli oynar (öbürleri
+  durağan); balon kapanınca resim kalkar. 7TV, BTTV, FFZ ifadeleri (KEKW gibi) Twitch etiketinde olmadığı için yazı
+  olarak kalır ama tepkiyi tetikler. Kick'in ifadeleri SSN'den yazı olarak gelir. Lumni'nin GIF'leri Lumni'nin bağlantı
+  ucu adres göndermediği için gösterilemiyor.
 
 ## İşlemci ve bellek
 
@@ -96,6 +118,19 @@ NVIDIA RTX 5060 Ti, 1920 genişliğinde şerit, olgun boy 96 px:**
 | Yoğun: 16 hayvan, saniyede ~1 mesaj, kapışma ve dans | 30 | 4.1 | 0.13 | ~465 MB |
 | Olağan: 8 hayvan, 2.4 sn'de bir mesaj | 30 | 3.2 | 0.10 | ~415–467 MB |
 | Herkes uyuyor: 12 hayvan | 8 | 1.7 | 0.05 | ~468 MB |
+
+**2026-12-18, aynı makine, tepkiler ve ifadeler eklendikten sonra** (eski ve yeni derleme sırayla, 30'ar sn):
+
+| Senaryo | Kare/sn | Tek çekirdeğin %'si | Bütün işlemcinin %'si | Bellek (PSS) |
+|---|---|---|---|---|
+| Yoğun, eski derleme (iki ölçüm) | 31.5 | 5.29 · 4.23 | 0.17 · 0.13 | ~503 MB |
+| Yoğun, yeni derleme (iki ölçüm) | 30–31 | 5.41 · 4.20 | 0.17 · 0.13 | ~500 MB |
+| Kalabalık: 40 kişi, saniyede 8 söz | 30–31 | 7.24 · 5.72 | 0.23 · 0.18 | ~520–565 MB |
+| Kalabalık + sözlerin yarısında hareketli ifade | 26–30 | 6.04 · 6.26 · 5.38 | 0.17–0.20 | ~520–560 MB |
+
+Tepkiler ve ifadeler ölçülebilir bir yük eklemedi: farklar aynı derlemenin ölçümden ölçüme oynaması kadar (bu makinede
+yoğun sahne %4.2–5.4). Kalabalık sahnede tek çekirdek ölçüsüyle %5'in üstüne çıkılıyor; bütün işlemcinin %0.25'inin
+altında. İfade ölçümü sayfanın kendi hareketli resmiyle yapıldı (`?simge`), ağdan resim indirmeden.
 
 - **İşlemci:** uygulamanın kendi seçtiği GPU yolunda (Linux'ta tümleşik GPU sürücüsü, Mesa) tek çekirdeğin %4.1–4.5'i
   (birkaç ölçüm). Aynı makinede GPU yolunu zorla değiştirince (yalnız ayrık NVIDIA ya da yalnız Radeon) yoğun sahne tek
@@ -136,7 +171,9 @@ node scripts/olc.mjs --kabuk=tauri --senaryo=yogun
 
 ## Sohbet bağlantıları
 
-Tıpış hiçbir sohbete yazmaz, yalnız okur.
+Tıpış hiçbir sohbete yazmaz, yalnız okur. Balonlardaki Twitch ifadeleri ve YouTube emojileri o platformun kendi resim
+sunucusundan (`static-cdn.jtvnw.net`, `yt3.ggpht.com`) yüklenir; bu istekler ifadeyi gösteren bilgisayardan (şerit ya
+da OBS) gider, yönlendiren adresi göndermez. Sohbete yazılan bağlantılar resim olarak açılmaz.
 
 **Lumni.** Tıpış, Lumni'nin Social Stream Ninja için açtığı **resmî okuma ucunu** kullanır (`POST https://app.lumni.live/api/ssn/olaylar`,
 yetki yalnız bağlantı anahtarında). Lumni'ye **hiçbir şey yazmaz**, kanalda izleyici olarak sayılmaz, sohbet metnini

@@ -6,10 +6,15 @@
 // - Bağ: iki kişi KARŞILIKLI cevaplaşınca hayvanları birbirine koşar; tek yönlü anma yalnız bakış çevirir.
 // - Kapışma rızayla başlar: davet edilen «!kabul» yazmadıkça kavga yok (kontrol davet edilende).
 // - Hiçbir üstünlük satın alınmaz: kapışmanın kazananı yazı-turadır, evre ya da ikram etkilemez.
+// - Tepki (gülme, sevgi…) yalnız sahibin gerçek sözünden; coşku ve dalga yalnız gerçekten yazanları birleştirir.
 
 import { komutOku, adEsle, anmaBul, balonMetni, balonSuresi, type Komut } from "./metin";
 import { aralik, type Rastgele } from "./rastgele";
+import { ggMi, tepkiBul, type Tepki } from "./tepki";
+import { topAdimi, topaVur, topHareketli, topKur, type Top } from "./top";
+import { hayvanKomutu, turAdi } from "./turSecimi";
 import {
+  TURLER,
   VARSAYILAN_AYARLAR,
   type Ayarlar,
   type Durum,
@@ -17,6 +22,7 @@ import {
   type Hayvan,
   type HayvanBilgisi,
   type KaynakOlayi,
+  type Tur,
 } from "./tipler";
 
 const YER_UST = 7;           // iniş bu yükseklikten başlar
@@ -31,6 +37,17 @@ const KAPISMA_SN = 3.2;
 const TAC_SN = 180;
 const BEKLEYEN_SN = 8;       // hayvan bilgisi gelmeden önceki söz bu kadar bekler
 const PAT_SOZLERI = ["PAT!", "ÇAT!", "BAM!", "HOP!", "PıT!", "ZIRT!", "TAK!"];
+const TEPKI_ARASI_SN = 2;    // bir hayvan bu sıklıkta tepki verir
+const COSKU_SN = 8;          // bu pencerede…
+const COSKU_KISI = 4;        // …bu kadar farklı kişi aynı şeyi hissederse coşku
+const COSKU_ARASI_SN = 30;   // aynı coşku bu sıklıkta
+const DALGA_TOPLAMA_SN = 6;  // «!dalga» katılımı bu kadar açık
+const DALGA_ARASI_SN = 20;
+const PARTI_ARASI_SN = 15;
+/** Hayvan listesinin kısa adresi (balonda, yayında görünür; site ana sayfanın listesine götürür). */
+export const HAYVAN_LISTESI = "tipis.kshup.com/hayvanlar";
+/** Kısa tepki durumları: sahibinin sözüyle başlar, kendiliğinden biter, her an bölünebilir. */
+const TEPKI_DURUMLARI: ReadonlySet<Durum> = new Set(["guluyor", "mutlu", "uzgun", "alkis", "el", "esniyor", "kizgin"]);
 
 export interface Kapisma {
   a: string;
@@ -68,6 +85,18 @@ export class Dunya {
   private davetler: Davet[] = [];
   private sonDavet = new Map<string, number>();
   private patSirasi = 0;
+  /** Şeritteki top (yoksa null). */
+  top: Top | null = null;
+  /** Coşku: tepki → (kişi → son zaman). */
+  private coskular = new Map<Tepki, Map<string, number>>();
+  private sonCosku = new Map<Tepki, number>();
+  private dalga: { katilan: Set<string>; bitis: number } | null = null;
+  private sonDalga = -Infinity;
+  private sonParti = -Infinity;
+  /** Sıralı zıplamalar (dalga, coşku). */
+  private planli: { kisi: string; zaman: number; hiz: number }[] = [];
+  /** Topun çarptığı hayvanların yeri (her karede yeniden kurulmasın diye tek dizi). */
+  private readonly engeller: number[] = [];
 
   constructor(
     ayar: Partial<Ayarlar> = {},
@@ -192,12 +221,112 @@ export class Dunya {
 
     const komut = komutOku(o.metin);
     if (komut) return this.komut(h, komut, o.id);
+    const secim = hayvanKomutu(o.metin);
+    if (secim !== undefined) return this.hayvanSecildi(h, secim, o.id, o.metin);
 
-    h.balon = { id: o.id, metin: balonMetni(o.metin), bitis: this.simdi + balonSuresi(o.metin) };
+    h.balon = { id: o.id, metin: balonMetni(o.metin), bitis: this.simdi + balonSuresi(o.metin), ...(o.simgeler?.length ? { simgeler: o.simgeler } : {}) };
     if (h.durum === "duruyor" || h.durum === "yuruyor") this.durumYap(h, "konusuyor", Math.min(3, balonSuresi(o.metin)));
 
     const hedef = o.hedefKisi ?? anmaBul(o.metin, [...this.hayvanlar.values()].filter((x) => x.kisi !== o.kisi))?.kisi ?? null;
     if (hedef && hedef !== o.kisi) this.yoneldi(h, hedef);
+
+    const tepki = tepkiBul(o.metin);
+    if (tepki) this.tepkiVer(h, tepki, o.metin);
+  }
+
+  /**
+   * «!hayvan …» yazanın balonu: seçtiği tür olduysa söyler; yoksa ya da tür yazmadıysa hayvan listesinin adresini verir
+   * (izleyici hangi türlerin olduğunu bilmeyebilir). Seçimi kaynak yapar (hayvan bilgisi bu sözden önce gelir).
+   */
+  private hayvanSecildi(h: Hayvan, secim: Tur | null, id: string, metin: string): void {
+    let yazi: string;
+    if (secim === null) {
+      yazi = /^\s*!hayvan\s*$/iu.test(metin) ? `${TURLER.length} hayvan var, liste: ${HAYVAN_LISTESI}` : `Öyle bir hayvan yok 🙈 Liste: ${HAYVAN_LISTESI}`;
+    } else if (h.tur === secim) {
+      yazi = `${turAdi(secim)} oldum! ✨`;
+      if (this.serbest(h)) this.zipla(h, 4);
+      this.efekt({ tip: "parilti", x: h.x, y: 1.1 });
+    } else yazi = "Lumni'deki hayvanım burada 🙂"; // kişinin kendi Lumni hayvanı iner, seçim ona işlemez
+    h.balon = { id, metin: yazi, bitis: this.simdi + (secim === null ? 7 : 4) };
+    if (h.durum === "duruyor" || h.durum === "yuruyor") this.durumYap(h, "konusuyor", 2);
+  }
+
+  // ------------------------------------------------------------------------------------------------ tepkiler
+
+  /** Hayvan tepki verebilecek kadar boşta mı (koşu, kapışma, iniş, kutlama sürüyorsa beden değişmez). */
+  private rahat(h: Hayvan): boolean {
+    return (h.durum === "duruyor" || h.durum === "konusuyor" || h.durum === "yuruyor" || TEPKI_DURUMLARI.has(h.durum)) && h.y <= 0.01;
+  }
+
+  private tepkiVer(h: Hayvan, t: Tepki, metin: string): void {
+    this.coskuKaydet(h, t);
+    if (this.simdi - h.sonTepki < TEPKI_ARASI_SN) return;
+    h.sonTepki = this.simdi;
+    const rahat = this.rahat(h);
+    switch (t) {
+      case "gul":
+        if (rahat) this.durumYap(h, "guluyor", 1.8);
+        this.efekt({ tip: "ha", x: h.x });
+        return;
+      case "kalp":
+        if (rahat) this.durumYap(h, "mutlu", 1.8);
+        this.efekt({ tip: "kalp", x: h.x, y: 1.3 });
+        return;
+      case "uzgun":
+        if (rahat) this.durumYap(h, "uzgun", 2.6);
+        this.efekt({ tip: "damla", x: h.x });
+        return;
+      case "vay":
+        if (rahat) this.zipla(h, 4.6);
+        this.efekt({ tip: "yildiz", x: h.x, y: 1.3 });
+        return;
+      case "ates":
+        if (rahat) this.zipla(h, 3);
+        this.efekt({ tip: "alev", x: h.x });
+        return;
+      case "alkis":
+        if (rahat) this.durumYap(h, "alkis", 1.8);
+        this.efekt(ggMi(metin) ? { tip: "pat", x: h.x, metin: "GG!" } : { tip: "parilti", x: h.x, y: 1.2 });
+        return;
+      case "muzik":
+        if (rahat) this.durumYap(h, "dans", 2.6);
+        this.efekt({ tip: "nota", x: h.x, y: 1.4 });
+        return;
+      case "selam":
+        if (rahat) this.durumYap(h, "el", 1.8);
+        return;
+      case "uyku":
+        if (rahat) this.durumYap(h, "esniyor", 1.8);
+        this.efekt({ tip: "zzz", x: h.x, y: 0.9 });
+        return;
+      case "kizgin":
+        if (rahat) this.durumYap(h, "kizgin", 1.6);
+        this.efekt({ tip: "buhar", x: h.x });
+        return;
+    }
+  }
+
+  /**
+   * Coşku: birkaç saniye içinde birçok kişi aynı şeyi hissetti (hep birlikte gülmek, «GG» yağmuru). Yalnız yazanların
+   * hayvanları birlikte zıplar; sahnenin ortasında o anın büyük yazısı çıkar.
+   */
+  private coskuKaydet(h: Hayvan, t: Tepki): void {
+    let m = this.coskular.get(t);
+    if (!m) this.coskular.set(t, (m = new Map()));
+    m.set(h.kisi, this.simdi);
+    for (const [k, z] of m) if (this.simdi - z > COSKU_SN) m.delete(k);
+    if (m.size < COSKU_KISI || this.simdi - (this.sonCosku.get(t) ?? -Infinity) < COSKU_ARASI_SN) return;
+    this.sonCosku.set(t, this.simdi);
+    const katilan = [...m.keys()]
+      .map((k) => this.hayvanlar.get(k))
+      .filter((x): x is Hayvan => !!x && x.durum !== "gidiyor" && x.durum !== "kapisma");
+    m.clear();
+    katilan.forEach((x) => this.planla(x.kisi, this.simdi + aralik(this.rnd, 0, 0.25), 4.8));
+    this.efekt({ tip: "cosku", tepki: t, xler: katilan.map((x) => x.x) });
+  }
+
+  private planla(kisi: string, zaman: number, hiz: number): void {
+    if (this.planli.length < 64) this.planli.push({ kisi, zaman, hiz });
   }
 
   /** A, B'ye cevap verdi/andı. B de az önce A'ya yönelmişse karşılıklı: hayvanlar buluşur. */
@@ -226,8 +355,35 @@ export class Dunya {
         if (this.serbest(h)) {
           this.durumYap(h, "dans", 4);
           this.efekt({ tip: "nota", x: h.x, y: 1.4 });
+          this.partiBak();
         }
         return;
+      case "takla":
+        if (this.serbest(h) && h.y <= 0.01) {
+          this.zipla(h, 6.4);
+          this.durumYap(h, "takla", 1.2);
+        }
+        return;
+      case "beslik":
+        if (hedef && this.serbest(h) && this.serbest(hedef)) this.kos(h, hedef, "beslik");
+        else if (this.serbest(h)) {
+          this.zipla(h, 3.5);
+          this.efekt({ tip: "parilti", x: h.x, y: 1.2 });
+        }
+        return;
+      case "kalp":
+        if (hedef) {
+          // Kalpler ona uçar; o da kalplerin geldiği yöne bakar (gerçek bir kişinin ona yönelmesi).
+          if (this.rahat(h)) h.yon = hedef.x >= h.x ? 1 : -1;
+          if (this.rahat(hedef)) hedef.yon = h.x >= hedef.x ? 1 : -1;
+          this.efekt({ tip: "kalpOk", x1: h.x, x2: hedef.x });
+        } else this.efekt({ tip: "kalp", x: h.x, y: 1.3 });
+        if (this.rahat(h)) this.zipla(h, 2.6);
+        return;
+      case "top":
+        return this.topOyna(h);
+      case "dalga":
+        return this.dalgayaKatil(h, id);
       case "uyu":
         if (this.serbest(h)) this.durumYap(h, "uyuyor", 1e9);
         return;
@@ -294,6 +450,68 @@ export class Dunya {
     }
   }
 
+  /** Aynı anda üç ve daha çok hayvan dans ediyorsa parti: ortada konfeti ve «PARTİ!». */
+  private partiBak(): void {
+    if (this.simdi - this.sonParti < PARTI_ARASI_SN) return;
+    const dansedenler = [...this.hayvanlar.values()].filter((x) => x.durum === "dans");
+    if (dansedenler.length < 3) return;
+    this.sonParti = this.simdi;
+    const orta = dansedenler.reduce((t, x) => t + x.x, 0) / dansedenler.length;
+    this.efekt({ tip: "konfeti", x: orta });
+    this.efekt({ tip: "pat", x: orta, metin: "PARTİ!" });
+    for (const x of dansedenler) this.efekt({ tip: "nota", x: x.x, y: 1.4 });
+  }
+
+  /** İlk «!top» topu yazanın önüne düşürür; sonrakiler yazanın hayvanını topa koşturup vurdurur. */
+  private topOyna(h: Hayvan): void {
+    if (!this.serbest(h)) return;
+    if (!this.top) {
+      this.top = topKur(this.sinirla(h.x + h.yon * 0.8, 0.5), this.simdi);
+      this.efekt({ tip: "parilti", x: this.top.x, y: 2.2 });
+      return;
+    }
+    h.esKisi = null;
+    h.hedefX = this.topYani(h);
+    this.durumYap(h, "kosuyor", 6);
+    h.varinca = "top";
+  }
+
+  /** Topa vurmak için durulacak yer: topun hayvan tarafındaki yanı. */
+  private topYani(h: Hayvan): number {
+    const t = this.top!;
+    return this.sinirla(t.x + (h.x <= t.x ? -0.42 : 0.42), 0.4);
+  }
+
+  /** «!dalga»: ilk yazan dalgayı başlatır, birkaç saniye içinde yazan herkes katılır; sonra soldan sağa sırayla zıplarlar. */
+  private dalgayaKatil(h: Hayvan, id: string): void {
+    if (this.dalga) {
+      if (!this.dalga.katilan.has(h.kisi)) {
+        this.dalga.katilan.add(h.kisi);
+        if (this.rahat(h)) this.zipla(h, 2.4);
+      }
+      return;
+    }
+    if (this.simdi - this.sonDalga < DALGA_ARASI_SN) return;
+    this.dalga = { katilan: new Set([h.kisi]), bitis: this.simdi + DALGA_TOPLAMA_SN };
+    h.balon = { id, metin: "🌊 Dalga! Katılmak için: !dalga", bitis: this.simdi + DALGA_TOPLAMA_SN };
+    if (this.rahat(h)) this.zipla(h, 3);
+  }
+
+  private dalgaBaslat(): void {
+    const d = this.dalga!;
+    this.dalga = null;
+    this.sonDalga = this.simdi;
+    const katilan = [...d.katilan]
+      .map((k) => this.hayvanlar.get(k))
+      .filter((x): x is Hayvan => !!x && x.durum !== "gidiyor" && x.durum !== "kapisma")
+      .sort((a, b) => a.x - b.x);
+    katilan.forEach((x, i) => this.planla(x.kisi, this.simdi + i * 0.18, 5.2));
+    if (katilan.length >= 3) {
+      const orta = (katilan[0].x + katilan[katilan.length - 1].x) / 2;
+      this.efekt({ tip: "pat", x: orta, metin: "DALGA!" });
+    }
+  }
+
   // ------------------------------------------------------------------------------------------------ sahne
 
   private sahneyeAl(b: HayvanBilgisi, ad: string, inerek: boolean): Hayvan | null {
@@ -332,6 +550,7 @@ export class Dunya {
       gorunur: 1,
       ezilme: 1,
       inisteKutla: false,
+      sonTepki: -Infinity,
     };
     this.hayvanlar.set(b.kisi, h);
     if (inerek) this.efekt({ tip: "inis", x });
@@ -360,18 +579,25 @@ export class Dunya {
   }
 
   private serbest(h: Hayvan): boolean {
-    return h.durum !== "kapisma" && h.durum !== "kosuyor" && h.durum !== "iniyor" && h.durum !== "gidiyor" && h.durum !== "selam";
+    return (
+      h.durum !== "kapisma" && h.durum !== "kosuyor" && h.durum !== "iniyor" && h.durum !== "gidiyor" && h.durum !== "selam" &&
+      h.durum !== "beslik" && h.durum !== "takla"
+    );
   }
 
   private durumYap(h: Hayvan, d: Durum, sure: number): void {
     h.durum = d;
     h.durumBasi = this.simdi;
     h.durumSonu = this.simdi + sure;
-    h.ifade = d === "uyuyor" ? "kapali" : d === "sersem" ? "sersem" : d === "kazandi" || d === "kutluyor" || d === "dans" || d === "selam" ? "mutlu" : "acik";
+    h.ifade =
+      d === "uyuyor" || d === "esniyor" ? "kapali"
+      : d === "sersem" ? "sersem"
+      : d === "kazandi" || d === "kutluyor" || d === "dans" || d === "selam" || d === "guluyor" || d === "mutlu" || d === "alkis" || d === "el" || d === "beslik" ? "mutlu"
+      : "acik";
     if (d !== "kosuyor") h.varinca = null;
   }
 
-  private kos(h: Hayvan, o: Hayvan, varinca: "selam" | "kapisma"): void {
+  private kos(h: Hayvan, o: Hayvan, varinca: "selam" | "kapisma" | "beslik"): void {
     const yan = h.x <= o.x ? -1 : 1;
     h.hedefX = this.sinirla(o.x + yan * 0.75);
     h.varinca = varinca;
@@ -405,7 +631,10 @@ export class Dunya {
 
   /** Kare hızı seçimi için sahnenin ne kadar hareketli olduğu. */
   etkinlik(): Etkinlik {
-    if (this.hayvanlar.size === 0) return this.kapismalar.length ? "aktif" : "bos";
+    if (this.hayvanlar.size === 0) {
+      if (this.kapismalar.length || (this.top && topHareketli(this.top))) return "aktif";
+      return this.top ? "bosta" : "bos"; // duran top solarken tam hızda çizmeye gerek yok
+    }
     let uyuyan = 0;
     for (const h of this.hayvanlar.values()) {
       if (h.durum === "uyuyor") {
@@ -415,7 +644,7 @@ export class Dunya {
       if (h.durum !== "duruyor" || h.y > 0 || Math.abs(h.ezilme - 1) > 0.01) return "aktif";
       if (h.balon && this.simdi - (h.balon.bitis - balonSuresi(h.balon.metin)) < konusmaSuresi(h.balon.metin)) return "aktif";
     }
-    if (this.kapismalar.length) return "aktif";
+    if (this.kapismalar.length || (this.top && topHareketli(this.top))) return "aktif";
     return uyuyan === this.hayvanlar.size ? "uyku" : "bosta";
   }
 
@@ -428,10 +657,25 @@ export class Dunya {
 
     for (const [k, b] of this.bekleyen) if (this.bayat(b)) this.bekleyen.delete(k);
     this.davetler = this.davetler.filter((d) => d.bitis > t);
+    if (this.dalga && t >= this.dalga.bitis) this.dalgaBaslat();
+    if (this.planli.length) {
+      this.planli = this.planli.filter((p) => {
+        if (p.zaman > t) return true;
+        const h = this.hayvanlar.get(p.kisi);
+        if (h && this.serbest(h)) this.zipla(h, p.hiz);
+        return false;
+      });
+    }
 
     for (const h of [...this.hayvanlar.values()]) this.hayvanAdimi(h, dt, t);
     this.aral(dt);
     this.kapismaAdimi(t, dt);
+    if (this.top) {
+      const engeller = this.engeller;
+      engeller.length = 0;
+      for (const h of this.hayvanlar.values()) if (h.y < 0.5 && h.durum !== "gidiyor" && h.durum !== "kapisma") engeller.push(h.x);
+      if (!topAdimi(this.top, dt, this.ayar.genislik, engeller, t)) this.top = null;
+    }
   }
 
   private hayvanAdimi(h: Hayvan, dt: number, t: number): void {
@@ -507,6 +751,14 @@ export class Dunya {
         return;
       case "kapisma":
         return; // bulut yönetir
+      case "takla":
+        // Havada bir tur; yere değince biter.
+        if ((h.y <= 0 && h.vy <= 0 && t - h.durumBasi > 0.2) || t >= h.durumSonu) this.durumYap(h, "duruyor", aralik(this.rnd, 1, 2.5));
+        return;
+      default:
+        // Kısa tepkiler ve çak: süre dolunca durur.
+        if (t >= h.durumSonu) this.durumYap(h, "duruyor", aralik(this.rnd, 1, 3));
+        return;
     }
   }
 
@@ -537,6 +789,10 @@ export class Dunya {
   }
 
   private yuru(h: Hayvan, dt: number, t: number): void {
+    if (h.varinca === "top") {
+      if (!this.top) return this.durumYap(h, "duruyor", 2);
+      h.hedefX = this.topYani(h); // top kaçarsa peşinden
+    }
     if (h.hedefX === null) return this.durumYap(h, "duruyor", 2);
     const hiz = (h.durum === "kosuyor" ? KOSU : h.durum === "gidiyor" ? YURUME * 1.3 : YURUME) * (h.solgun ? 0.7 : 1);
     const fark = h.hedefX - h.x;
@@ -554,6 +810,31 @@ export class Dunya {
     // Vardı.
     const varinca = h.varinca;
     const es = h.esKisi ? this.hayvanlar.get(h.esKisi) : undefined;
+    if (varinca === "top") {
+      const top = this.top;
+      if (top && Math.abs(top.x - h.x) < 0.9 && top.y < 1.3) {
+        const yon: 1 | -1 = top.x >= h.x ? 1 : -1;
+        h.yon = yon;
+        topaVur(top, yon, aralik(this.rnd, 4.5, 7.5), aralik(this.rnd, 3.5, 6.5), t);
+        this.efekt({ tip: "toz", x: top.x });
+        this.zipla(h, 2.4);
+      }
+      this.durumYap(h, "duruyor", aralik(this.rnd, 1.5, 3));
+      return;
+    }
+    if (varinca === "beslik" && es) {
+      h.yon = es.x >= h.x ? 1 : -1;
+      es.yon = h.x >= es.x ? 1 : -1;
+      this.durumYap(h, "beslik", 1.1);
+      this.zipla(h, 3.4);
+      if (this.serbest(es)) {
+        this.durumYap(es, "beslik", 1.1);
+        this.zipla(es, 3.4);
+      }
+      this.efekt({ tip: "pat", x: (h.x + es.x) / 2, metin: "ŞAP!" });
+      this.efekt({ tip: "parilti", x: (h.x + es.x) / 2, y: 1.3 });
+      return;
+    }
     if (varinca === "selam" && es) {
       h.yon = es.x >= h.x ? 1 : -1;
       es.yon = h.x >= es.x ? 1 : -1;
@@ -632,6 +913,9 @@ export class Dunya {
     this.bekleyenKabul.delete(kisi);
     this.yonelme.delete(kisi);
     this.davetler = this.davetler.filter((d) => d.kimden !== kisi && d.kime !== kisi);
+    this.dalga?.katilan.delete(kisi);
+    for (const m of this.coskular.values()) m.delete(kisi);
+    this.planli = this.planli.filter((p) => p.kisi !== kisi);
     for (const k of [...this.kapismalar]) {
       if (k.a !== kisi && k.b !== kisi) continue;
       this.kapismalar.splice(this.kapismalar.indexOf(k), 1);

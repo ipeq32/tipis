@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 28 türün saydam görselleri (site galerisi): oyunun kendi çizicisiyle, ekrana pencere açmadan.
+// 29 türün saydam görselleri (site galerisi): oyunun kendi çizicisiyle, ekrana pencere açmadan.
 //   npm run build && npm run turler        → site/public/img/turler/<tur>.webp
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -8,7 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const kok = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const TURLER = ["ayi", "kedi", "domuz", "tavsan", "sincap", "kopek", "kaplan", "panda", "aslan", "tilki", "inek", "rakun", "maymun", "geyik", "fil", "suaygiri", "boga", "koala", "at", "gergedan", "zebra", "tekboynuz", "koyun", "buldok", "ren", "terrier", "esek", "tembel"];
+const TURLER = ["ayi", "kedi", "domuz", "tavsan", "sincap", "kopek", "kaplan", "panda", "aslan", "tilki", "inek", "rakun", "maymun", "geyik", "fil", "suaygiri", "boga", "koala", "at", "gergedan", "zebra", "tekboynuz", "koyun", "buldok", "ren", "terrier", "esek", "tembel", "fok"];
 const cikis = path.join(kok, "site", "public", "img", "turler");
 fs.mkdirSync(cikis, { recursive: true });
 const gecici = fs.mkdtempSync(path.join(os.tmpdir(), "tipis-tur-"));

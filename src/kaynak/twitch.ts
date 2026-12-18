@@ -3,6 +3,7 @@
 //   Söz → hayvan iner · bits, abonelik, hediye abonelik → ikram (kutlar) · moderatörün sildiği mesaj → balonu kalkar ·
 //   yasaklanan → hayvanı sahneden kalkar.
 
+import { twitchSimgeleri } from "../cekirdek/simge";
 import { Suru, kisiKimligi, type HayvanHafizasi, type Satir } from "./sohbet";
 import type { BaglantiDurumu, Kaynak, Yayinci } from "./tipler";
 
@@ -88,9 +89,12 @@ export function twitchOlayi(m: IrcSatiri): TwitchOlayi | null {
       const kisi = kisiKimligi("twitch", kimlik);
       const bits = Number(e.bits) || 0;
       if (bits > 0) return { tur: "satir", satir: { tur: "ikram", kisi, ad, metin: "", adet: Math.floor(bits / 100) || 1 } };
-      const metin = (/^\u0001ACTION (.*)\u0001$/.exec(m.metin)?.[1] ?? m.metin).trim();
+      const ham = /^\u0001ACTION (.*)\u0001$/.exec(m.metin)?.[1] ?? m.metin;
+      const metin = ham.trim();
       if (!metin) return null;
-      return { tur: "satir", satir: { tur: "soz", kisi, ad, metin, adet: 1, mesajKimligi: e.id || undefined } };
+      // İfadelerin konumları «/me» sarmalı soyulmuş metne göre; tutmazsa ham metin denenir.
+      const simgeler = twitchSimgeleri(e.emotes, ham === m.metin ? [ham] : [ham, m.metin]);
+      return { tur: "satir", satir: { tur: "soz", kisi, ad, metin, adet: 1, mesajKimligi: e.id || undefined, ...(simgeler.length ? { simgeler } : {}) } };
     }
     case "USERNOTICE": {
       if (!ABONELIK.has(e["msg-id"]) || !kimlik || !ad) return null;

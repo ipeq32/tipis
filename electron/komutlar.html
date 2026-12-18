@@ -17,8 +17,11 @@
     }
     h1 { margin: 0 0 10px; font-size: calc(20px * var(--olcek)); font-weight: 900; line-height: 1; letter-spacing: .01em; color: #FFD36B; white-space: nowrap; }
     h1 span { color: #F6EFE6; font-weight: 700; font-size: .8em; margin-left: 6px; }
-    ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
-    li { display: flex; gap: 10px; align-items: baseline; white-space: nowrap; }
+    ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    li { display: flex; gap: 7px; align-items: baseline; white-space: nowrap; }
+    li span { margin-left: 3px; }
+    .liste { margin: 11px 0 0; font-size: .86em; color: #EADFF2; white-space: nowrap; }
+    .liste b { color: #FFD36B; font-weight: 800; }
     code {
       font: 700 calc(15px * var(--olcek)) / 1 ui-monospace, "SFMono-Regular", Consolas, monospace; color: #2A1A14;
       background: #FFB86B; padding: 4px 8px 5px; border-radius: 9px; box-shadow: 0 2px 0 rgba(120, 50, 20, .45);
@@ -30,6 +33,9 @@
     body.yatay h1 span { display: none; }
     body.yatay ul { display: flex; flex-wrap: nowrap; gap: 16px; }
     body.yatay li span { font-size: .92em; }
+    body.yatay .liste { margin: 0; }
+    body.yatay .uzun, .kisa { display: none; } /* şerit 1920'ye sığsın */
+    body.yatay .kisa { display: inline; }
     /* ?tek: komutlar sırayla */
     body.tek ul li { display: none; }
     body.tek ul li.gorunur { display: flex; animation: gir .45s cubic-bezier(.2, 1.4, .4, 1); }
@@ -41,13 +47,13 @@
   <div class="kart">
     <h1>Tıpış <span>sohbete yaz, hayvanın insin</span></h1>
     <ul>
-      <li><code>!hayvan kedi</code><span>hayvanını seç (28 tür)</span></li>
-      <li><code>!zıpla</code><span>zıplar</span></li>
-      <li><code>!dans</code><span>dans eder</span></li>
-      <li><code>!selam @ad</code><span>ona koşar</span></li>
-      <li><code>!kapış @ad</code><span>kapışmaya davet · <b>!kabul</b> ya da <b>!pas</b></span></li>
-      <li><code>!uyu</code><span>kıvrılıp uyur</span></li>
+      <li><code>!hayvan kedi</code><span>hayvanını seç (29 tür)</span></li>
+      <li><code>!zıpla</code><code>!dans</code><code>!takla</code><code>!uyu</code></li>
+      <li><code>!selam @ad</code><code>!kalp @ad</code><code>!beşlik @ad</code></li>
+      <li><code>!kapış @ad</code><span>davet · <b>!kabul</b> ya da <b>!pas</b></span></li>
+      <li><code>!top</code><code>!dalga</code><span class="uzun">hep birlikte</span></li>
     </ul>
+    <p class="liste"><span class="uzun">Bütün hayvanlar:</span><span class="kisa">Hayvanlar:</span> <b>tipis.kshup.com/hayvanlar</b></p>
   </div>
   <script>
     const p = new URLSearchParams(location.search);

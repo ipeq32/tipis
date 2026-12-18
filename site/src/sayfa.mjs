@@ -35,6 +35,7 @@ const hayvanlar = [
   ['terrier', 'Terrier', 'Terrier', 117, 189],
   ['esek', 'Eşek', 'Donkey', 116, 230],
   ['tembel', 'Tembel hayvan', 'Sloth', 117, 176],
+  ['fok', 'Fok balığı', 'Seal', 120, 177],
 ];
 
 const simge = (icerik, sinif = '') => `<svg class="simge ${sinif}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${icerik}</svg>`;
@@ -142,6 +143,9 @@ export function sayfa(dil) {
     ['21:05', x('Taç kimin?', 'Who gets the crown?'),
       x('<code>!kapış @Pofi</code> yazarsın. Pofi <code>!kabul</code> derse ortalığı bir toz bulutu kaplar. Toz dağılınca yazı turayı kazanan üç dakikalığına taç takar.',
         'Type <code>!kapış @Pofi</code>. If Pofi replies with <code>!kabul</code>, the pets tumble into a cloud of dust. A coin toss decides who wears the crown for three minutes.')],
+    ['22:10', x('Hep birlikte', 'All together'),
+      x('Yayında komik bir an oluyor, sohbette birkaç kişi aynı anda “hahaha” yazıyor. Hayvanları birlikte zıplıyor, sahnenin ortasında koca bir “HAHAHA” beliriyor.',
+        'Something funny happens on stream and a few people type “hahaha” at once. Their pets jump together and a big “HAHAHA” pops up over the stage.')],
     ['23:40', x('Uykusu geldi', 'Time for a nap'),
       x('Sen okumaya dalınca hayvanın kıvrılıp uyur. Uzun süre sesin çıkmazsa usulca sahneden ayrılır.',
         'While you catch up on chat, your pet curls up for a nap. Stay quiet a little longer and it slips offstage.')],
@@ -153,7 +157,12 @@ export function sayfa(dil) {
     ['!zıpla', x('Zıplar.', 'Jump.')],
     ['!dans', x('Dans eder.', 'Dance.')],
     ['!uyu', x('Kıvrılıp uyur.', 'Curl up for a nap.')],
-    ['!hayvan kedi', x('Hayvanının türünü seçer (28 tür).', 'Pick your pet’s kind (28 kinds).')],
+    ['!hayvan kedi', x('Hayvanının türünü seçer (29 tür, yukarıdaki listeden).', 'Pick your pet’s kind (29 kinds, see the list above).')],
+    ['!takla', x('Havada takla atar.', 'Do a somersault.')],
+    ['!top', x('Topu getirir; top varsa koşup vurur.', 'Drop a ball in, or run over and kick it.')],
+    ['!dalga', x('Dalga başlatır; birkaç saniye içinde yazan herkes sırayla zıplar.', 'Start a wave; everyone who joins within a few seconds jumps in turn.')],
+    ['!kalp @ad', x('Ona kalpler uçurur.', 'Send hearts flying to someone.')],
+    ['!beşlik @ad', x('Koşup onunla çak yapar.', 'Run over for a high five.')],
     ['!selam @ad', x('Selam vermeye koşar.', 'Run over to say hi.')],
     ['!sarıl @ad', x('Sarılmaya koşar.', 'Run over for a hug.')],
     ['!kapış @ad', x('Kapışmaya davet et.', 'Challenge someone to a duel.')],
@@ -277,17 +286,18 @@ export function sayfa(dil) {
         </ol>
       </section>
       <section id="hayvanlar" aria-labelledby="suru-baslik">
-        <h2 id="suru-baslik">${x('28 hayvan, dört evre', '28 animals, four stages')}</h2>
+        <h2 id="suru-baslik">${x('29 hayvan, dört evre', '29 animals, four stages')}</h2>
         <p>${x('İlk sözünde sana bir hayvan düşer; istersen sohbete <code>!hayvan kedi</code> yazıp türünü kendin seçersin. Hepsi koddan üretilir: tek iskelet, türe göre kulak, burun, kuyruk, yele, boynuz.',
           'Your first message brings you a pet; type <code>!hayvan kedi</code> in chat to pick your own kind. Code gives them all the same skeleton, with different ears, noses, tails, manes and horns.')}</p>
         <p>${x('Yavru, küçük, genç, olgun. Yazdıkça büyür; satın alınmaz, sohbetle kazanılır.', 'From baby to little one, youngster to adult, it grows as you chat. You can’t buy it; you earn it by talking.')}</p>
         <p>${x('Yayıncı isterse uygulamada bir kez Lumni’de oturum açar. O zaman Lumni’de yumurtası çatlamış olanın kendi hayvanı iner, yayından çıkanın hayvanı da sahneden yürüyerek ayrılır. Ayarlardan «yalnız Lumni hayvanı olanlar» da seçilebilir.',
           'If the streamer signs in to Lumni once in the app, people whose Lumni egg has hatched bring their own pet, and a pet walks off the stage when its owner leaves the stream. The settings can also limit the stage to people who have a Lumni pet.')}</p>
+        <p class="tur-listesi">${x('Sohbete <code>!hayvan</code> ve hayvanın adını yaz:', 'Type <code>!hayvan</code> and the pet’s Turkish name in chat:')} ${hayvanlar.map(([, tr]) => tr.toLocaleLowerCase('tr')).join(', ')}.</p>
         <a class="atla" href="#komutlar">${x('Galeriyi atla', 'Skip the gallery')}</a>
         <ul class="suru">
           ${hayvanlar.map(([tur, tr, en, genislik, yukseklik]) => `<li>
             <img src="${kok}img/turler/${tur}.webp" width="${genislik}" height="${yukseklik}" loading="lazy" alt="${x(tr, en)}" tabindex="0">
-            <span aria-hidden="true">${x(tr, en)}</span>
+            <span aria-hidden="true">${x(tr, en)}<code>!hayvan ${tr.toLocaleLowerCase('tr')}</code></span>
           </li>`).join('\n          ')}
         </ul>
       </section>
@@ -354,6 +364,8 @@ export function sayfa(dil) {
             'Kick and others come through Social Stream Ninja: your own SSN reads the chat and relays it to Tıpış through SSN’s server (io.socialstream.ninja). SSN is an independent third party; Tıpış never sends it commands.')}</li>
           <li>${x('Bu bilgisayarda tuttukları: bağlantı anahtarı, Lumni oturumu ve Social Stream Ninja oturum kimliği (işletim sisteminin anahtar zinciriyle şifreli; anahtar zinciri yoksa oturum diske yazılmaz), ayarlar ve her izleyicinin seçtiği hayvanla, evresi için yazdığı mesaj sayısı. Mesajların kendisi ve Lumni’deki hayvanlar diske yazılmaz.',
             'What it keeps on this computer: your connection key, Lumni session and Social Stream Ninja session ID (encrypted with the operating system’s keychain; without a keychain the session is never written to disk), your settings, and for each viewer the pet they chose and how many messages they have sent, which sets the pet’s stage. The messages themselves and the pets from Lumni are never written to disk.')}</li>
+          <li>${x('Sohbetteki Twitch ifadeleri ve YouTube emojileri, balonda görünsün diye o platformun kendi resim sunucusundan (static-cdn.jtvnw.net, yt3.ggpht.com) yüklenir. Sohbete yazılan bağlantılar resim olarak açılmaz.',
+            'Twitch emotes and YouTube emojis in chat are loaded from that platform’s own image server (static-cdn.jtvnw.net, yt3.ggpht.com) so they can show in the speech bubbles. Links typed in chat are never opened as images.')}</li>
           <li>${x('OBS adresi yalnız bu bilgisayardan açılır (127.0.0.1).',
             'The OBS address only opens on this computer (127.0.0.1).')}</li>
           <li>${x('Güncelleme denetimi GitHub’dan sürüm dosyasını okur, seninle ilgili bir şey göndermez; ayarlardan kapatılabilir. Microsoft Store’dan kurulan kopyayı Store günceller.',

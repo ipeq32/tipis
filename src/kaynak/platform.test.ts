@@ -109,6 +109,17 @@ describe("Twitch", () => {
     });
     expect(oku("@user-id=7 :ayse!ayse@x PRIVMSG #k :\u0001ACTION dans eder\u0001")).toMatchObject({ satir: { ad: "ayse", metin: "dans eder" } });
     expect(oku("@bits=500;display-name=Mert;user-id=8 :mert!mert@x PRIVMSG #k :Cheer500")).toMatchObject({ satir: { tur: "ikram", kisi: "twitch:8", adet: 5 } });
+    // Yerel ifadeler: yalnız kimlik + ad (adres sahnede sabit kalıptan kurulur); /me satırında da.
+    expect(oku("@emotes=25:6-10;display-name=Ayşe;id=m2;user-id=7 :ayse!ayse@x PRIVMSG #k :selam Kappa")).toMatchObject({
+      satir: { metin: "selam Kappa", simgeler: [{ tur: "tw", kimlik: "25", ad: "Kappa" }] },
+    });
+    expect(oku("@emotes=25:0-4;user-id=7 :ayse!ayse@x PRIVMSG #k :\u0001ACTION Kappa dans\u0001")).toMatchObject({
+      satir: { metin: "Kappa dans", simgeler: [{ tur: "tw", kimlik: "25", ad: "Kappa" }] },
+    });
+    // 7TV/BTTV ifadeleri (KEKW) Twitch etiketinde yok: yazı olarak kalır.
+    const kekw = oku("@emotes=;user-id=7 :ayse!ayse@x PRIVMSG #k :KEKW");
+    expect(kekw).toMatchObject({ satir: { metin: "KEKW" } });
+    expect(kekw?.tur === "satir" ? kekw.satir : null).not.toHaveProperty("simgeler");
     expect(oku("@msg-id=submysterygift;msg-param-mass-gift-count=10;display-name=Can;user-id=9 :tmi.twitch.tv USERNOTICE #k")).toMatchObject({ satir: { tur: "ikram", adet: 10 } });
     expect(oku("@msg-id=raid;display-name=Can;user-id=9 :tmi.twitch.tv USERNOTICE #k")).toBeNull();
     expect(oku("@msg-id=sub;login=can;display-name=;user-id=9 :tmi.twitch.tv USERNOTICE #k")).toMatchObject({ satir: { ad: "can" } });
@@ -197,6 +208,11 @@ describe("YouTube", () => {
       authorExternalChannelId: "UCc",
       header: { liveChatSponsorshipsHeaderRenderer: { authorName: { simpleText: "Can" }, primaryText: { runs: [{ text: "Gifted " }, { text: "5" }, { text: " memberships" }] } } },
     } } } })).toMatchObject({ satir: { tur: "ikram", kisi: "yt:UCc", ad: "Can", adet: 5 } });
+    const tok = "AbCdEfGhIjKlMnOpQrStUv_-12";
+    expect(youtubeEylemi({ addChatItemAction: { item: { liveChatTextMessageRenderer: {
+      id: "Ch2", authorExternalChannelId: "UCaaaaaaaaaaaaaaaaaaaaaa", authorName: { simpleText: "Ayşe" },
+      message: { runs: [{ text: "hey " }, { emoji: { isCustomEmoji: true, shortcuts: [":kedi-dans:"], image: { thumbnails: [{ url: `https://yt3.ggpht.com/${tok}=w24-h24-c-k-nd` }] } } }] },
+    } } } })).toMatchObject({ satir: { metin: "hey :kedi-dans:", simgeler: [{ tur: "yt", kimlik: tok, ad: ":kedi-dans:" }] } });
     expect(youtubeEylemi({ markChatItemAsDeletedAction: { targetItemId: "Ch1" } })).toEqual({ tur: "sil", mesajKimligi: "Ch1" });
     expect(youtubeEylemi({ markChatItemsByAuthorAsDeletedAction: { externalChannelId: "UCb" } })).toEqual({ tur: "temizle", kisi: "yt:UCb", yasak: true });
     expect(youtubeEylemi({ addLiveChatTickerItemAction: {} })).toBeNull();

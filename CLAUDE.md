@@ -28,11 +28,16 @@ yükler; yüklemezse kurulu kopyalar güncellenemez. Yeni sürüm yalnız duyuru
 `TIPIS_GUNCELLEME_KAYNAGI=http://127.0.0.1:port` ile yerel kaynak (bkz. README).
 
 ## Görseller
-- Hayvanlar **koddan** üretilir (`src/sahne/yaratik.ts`, `ekler.ts`, `turler.ts`): 28 tür tek iskeletin parametre farkı,
-  4 evre kemik ölçeği. Model dosyası yok.
+- Hayvanlar **koddan** üretilir (`src/sahne/yaratik.ts`, `ekler.ts`, `turler.ts`): 29 tür tek iskeletin parametre farkı,
+  4 evre kemik ölçeği. Model dosyası yok. `LUMNI_TURLERI` (28) Lumni'nin türleri; Tıpış'a özgü tür (`fok`, kullanıcı
+  2026-12-18) `TURLER`'in SONUNA eklenir ve kimlikten atamaya girmez (`turSec` yalnız `LUMNI_TURLERI`): yoksa herkesin
+  hayvanı değişir. Yeni türde: `scripts/turler.mjs` listesi + `npm run turler <tur>` + `site/src/sayfa.mjs` `hayvanlar`.
+- Hayvan listesinin yayında görünen adresi `tipis.kshup.com/hayvanlar` (`site/public/hayvanlar/` → ana sayfanın
+  `#hayvanlar` bölümü); `!hayvan` cevabı ve komutlar kartı bunu verir.
 - Lumni'nin kendi hayvan modelleri ve onlardan çizilmiş kareler bu depoya GİRMEZ, yapay zekâ araçlarına örnek olarak
   VERİLMEZ (lisansları buna izin vermez). Bütün görseller bu depodaki koddan üretilir.
-- Görsel denetim: `npx electron . --kare=/tmp/k.png --sorgu='vitrin=kedi,panda&onizleme=1&boy=200'`.
+- Görsel denetim: `npx electron . --kare=/tmp/k.png --sorgu='vitrin=kedi,panda&onizleme=1&boy=200'` (`&poz=alkis` tepki
+  pozu, `&top` top).
 
 ## Lumni sözleşmesi (yalnız okuma)
 Lumni tarafında hiçbir şey değiştirilmez. Bağlantı = yayıncının Lumni'den kopyaladığı **bağlantı anahtarı** (`lumni_ssn_…`,
@@ -69,6 +74,22 @@ sayfa da hayvanı bilir. `hayvanlar.json` taşarsa önce platform önekli kayıt
   platformların satırı SSN'den alınmaz.
 - **Kick'e doğrudan bağlanılmaz:** Kick otomatik erişimi Cloudflare ile engelliyor; bunu aşan hiçbir yol (gizli pencere,
   başlık taklidi, tarayıcı oturumu ödünç alma) kullanılmaz. Kick yalnız SSN üzerinden.
+
+## Tepkiler, ifadeler, oyunlar (kullanıcı 2026-12-18)
+- **Tepki** (`src/cekirdek/tepki.ts`): hayvan YALNIZ sahibinin gerçek sözündeki duyguya karşılık verir (geçmiş satırı
+  değil), kişi başına 2 sn'de bir; hiçbir şey kazandırmaz. **Coşku:** 8 sn'de 4 kişi aynı duygu → o hayvanlar birlikte
+  zıplar (30 sn'de bir). Ödeme (ikram) fazladan tepki vermez.
+- **İfadeler** (`src/cekirdek/simge.ts`): kaynaktan yalnız kimlik + ad gelir, resim adresi sahnede SABİT kalıptan
+  kurulur (Twitch `static-cdn.jtvnw.net`, YouTube `yt3.ggpht.com`); köprü (`olayOku`) kalıba uymayanı atar, sayfa CSP'si
+  başka adresten resim yüklemez. Sohbete yazılan bağlantı ASLA resim olarak açılmaz. `<img>` DOM ile kurulur
+  (`innerHTML` yok), boyu sabit (balon ölçümü doğru kalsın), balon kapanınca kaldırılır; aynı anda en çok 3 hareketli.
+  7TV/BTTV/FFZ çekilmez (üçüncü taraf, ayrı istek): yazı kalır, tepkiyi tetikler. Kick ifadeleri SSN'den yazı gelir.
+  Lumni GIF'i gösterilemez (Lumni ucu adres göndermiyor; Lumni tarafı değişmeden yapılmaz). Super Sticker alınmaz.
+- **Oyunlar:** `!takla`, `!kalp @ad`, `!beşlik @ad`, `!top` (tek top, 45 sn dokunulmazsa kaybolur), `!dalga` (6 sn
+  toplanır, 20 sn'de bir), 3 kişi dans → parti. Başkasının hayvanını yalnız ona yönelik gerçek bir eylem etkiler (bakış,
+  kalp, beşlikte karşılık zıplama; `!selam` gibi), kendi başına hareket ettirmez; kapışma eskisi gibi `!kabul` ister.
+- Ölçüm: `?demo&simge` sözlerin yarısına sayfanın kendi hareketli resmini koyar (`public/olcum/`), ağdan indirmeden;
+  `node scripts/olc.mjs --senaryo=sel,ifade`.
 
 ## Lisans ve dil
 Commons Clause + MIT (`LICENSE.md`): kullanılır, değiştirilir, paylaşılır; satılamaz, ücretli hizmetin parçası olamaz.

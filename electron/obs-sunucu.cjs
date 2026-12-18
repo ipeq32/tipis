@@ -15,6 +15,7 @@ const TURLER = {
   ".css": "text/css; charset=utf-8",
   ".woff2": "font/woff2",
   ".png": "image/png",
+  ".gif": "image/gif",
   ".svg": "image/svg+xml",
   ".json": "application/json",
 };

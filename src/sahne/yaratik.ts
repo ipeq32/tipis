@@ -102,11 +102,15 @@ function kur(tur: Tur, t: TurTanimi): TurModeli {
   b.elipsoit(K.govde, new Vector3(0, govdeM.y + 0.02, 0), govdeR, karinBoyasi(o), "iri");
 
   // --- bacaklar ve ayaklar
+  const yuzgec = t.ekler?.includes("yuzgec") ?? false;
   for (const [kemik, yan] of [[K.bacakL, 1], [K.bacakR, -1]] as const) {
     const kalca = konumlar[kemik];
     const x = kalca.x;
     b.kapsul(kemik, new Vector3(x, kalca.y + 0.02, 0), new Vector3(x, 0.075, 0.005), 0.07, t.kol ? o.kol : o.desen, "orta");
-    if (t.toynak) {
+    if (yuzgec) {
+      // Fok: yassı, öne ve dışa açılan arka yüzgeç.
+      b.elipsoit(kemik, new Vector3(x + yan * 0.03, 0.028, 0.05), new Vector3(0.085, 0.03, 0.125), o.ayak, "orta", new Euler(0, yan * 0.4, 0));
+    } else if (t.toynak) {
       b.boru(kemik, new Vector3(x, 0.07, 0.015), new Vector3(x, 0.0, 0.02), 0.07, 0.062, o.ayak, "orta");
     } else {
       b.elipsoit(kemik, new Vector3(x + yan * 0.005, 0.045, 0.035), new Vector3(0.078, 0.05, 0.1), o.ayak);
@@ -118,7 +122,8 @@ function kur(tur: Tur, t: TurTanimi): TurModeli {
     const omuz = konumlar[kemik];
     const el = new Vector3(omuz.x + yan * 0.06, omuz.y - 0.15, omuz.z + 0.05);
     b.kapsul(kemik, omuz, el, 0.052, t.kol ? o.kol : o.desen, "orta");
-    if (t.toynak) b.elipsoit(kemik, el.clone().add(new Vector3(0, -0.015, 0)), new Vector3(0.055, 0.045, 0.055), o.ayak, "ince");
+    if (yuzgec) b.elipsoit(kemik, el.clone().add(new Vector3(yan * 0.012, -0.03, 0)), new Vector3(0.03, 0.085, 0.062), o.ayak, "ince", new Euler(0, 0, yan * 0.35));
+    else if (t.toynak) b.elipsoit(kemik, el.clone().add(new Vector3(0, -0.015, 0)), new Vector3(0.055, 0.045, 0.055), o.ayak, "ince");
     else b.elipsoit(kemik, el, new Vector3(0.062, 0.058, 0.062), t.kol ? o.kol : o.desen, "ince");
   }
 
@@ -371,6 +376,13 @@ function kuyrukKur(b: Insaatci, o: Olcu, taban: Vector3): void {
     }
     case "kisa":
       b.elipsoit(K.kuyruk, v(0, 0.02, -0.02), new Vector3(0.04, 0.04, 0.045), kr, "ince");
+      break;
+    case "yuzgec":
+      // Fok: gövdenin dibinde arkaya açılan iki yassı yüzgeç (kuyruk sallanınca çırpar).
+      b.elipsoit(K.kuyruk, v(0, -0.16, -0.05), new Vector3(0.06, 0.05, 0.06), o.desen, "orta");
+      for (const yan of [1, -1]) {
+        b.elipsoit(K.kuyruk, v(yan * 0.05, -0.2, -0.13), new Vector3(0.055, 0.022, 0.085), o.ayak, "orta", new Euler(0.25, yan * 0.55, 0));
+      }
       break;
     case "yok":
       break;

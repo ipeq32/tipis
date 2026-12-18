@@ -369,7 +369,7 @@ h1 span { transform-origin: 50% 85%; animation: inis 700ms linear calc(var(--sir
 @media (min-width: 62rem) {
   .suru { grid-template-columns: repeat(20, minmax(0, 1fr)); }
   .suru li { grid-column: span 2; }
-  .suru li:first-child, .suru li:nth-child(20) { grid-column: 2 / span 2; }
+  .suru li:nth-child(11) { grid-column: 2 / span 2; } /* 10 / 9 / 10: bal peteği */
 }
 .suru li {
   position: relative;
@@ -401,7 +401,9 @@ h1 span { transform-origin: 50% 85%; animation: inis 700ms linear calc(var(--sir
   opacity: 0;
   transition: opacity 125ms var(--ease-out);
 }
+.suru span code { display: block; margin-top: .2rem; font-size: .92em; font-weight: 700; }
 .suru img:focus + span { opacity: 1; }
+.tur-listesi { max-width: 62ch; margin-top: 1rem; font-size: var(--kucuk); }
 @media (hover: hover) and (pointer: fine) {
   .suru li:hover span { opacity: 1; }
 }

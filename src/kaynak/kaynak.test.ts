@@ -78,7 +78,15 @@ describe("SsnKaynak sorgusu", () => {
 describe("köprü olayı süzgeci", () => {
   it("biçimi tutan olay geçer", () => {
     expect(olayOku({ tip: "mesaj", id: "1", kisi: "a", ad: "A", metin: "hi" })).toMatchObject({ tip: "mesaj", hedefKisi: null });
+    // İfadeler doğrulanır: kalıba uymayan (ör. dışarıdan bir adres) ya da yerel olan düşer.
+    const ifadeli = olayOku({ tip: "mesaj", id: "2", kisi: "a", ad: "A", metin: "Kappa x", simgeler: [
+      { tur: "tw", kimlik: "25", ad: "Kappa" }, { tur: "tw", kimlik: "https://kotu.example/x.gif", ad: "x" }, { tur: "yerel", kimlik: "olcum", ad: "y" },
+    ] });
+    expect(ifadeli).toMatchObject({ simgeler: [{ tur: "tw", kimlik: "25", ad: "Kappa" }] });
+    expect(ifadeli && "simgeler" in ifadeli && ifadeli.simgeler).toHaveLength(1);
+    expect(olayOku({ tip: "mesaj", id: "3", kisi: "a", ad: "A", metin: "x", simgeler: "kotu" })).not.toHaveProperty("simgeler");
     expect(olayOku({ tip: "hayvan", bilgi: { kisi: "a", tur: "panda", evre: 2 } })).toMatchObject({ bilgi: { solgun: false } });
+    expect(olayOku({ tip: "hayvan", bilgi: { kisi: "a", tur: "fok", evre: 2 } })).toMatchObject({ bilgi: { tur: "fok" } });
     expect(olayOku({ tip: "hayvansiz", kisi: "a" })).toEqual({ tip: "hayvansiz", kisi: "a" });
   });
   it("bilinmeyen tür, bozuk evre, aşırı uzun metin düşer", () => {

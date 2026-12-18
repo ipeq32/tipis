@@ -3,10 +3,10 @@
 //   sabit (kişi «!hayvan kedi» ile değiştirir), evresi yazdıkça büyür. Kazanılır, satın alınmaz. Seçilen tür ve söz sayısı
 //   yerelde (HayvanHafizasi) tutulur; sohbet metni diske yazılmaz.
 
-import { sade } from "../cekirdek/metin";
 import { ozet } from "../cekirdek/rastgele";
-import { TURLER, type Evre, type Tur } from "../cekirdek/tipler";
-import { TUR_TANIMLARI } from "../sahne/turler";
+import { EN_COK_SIMGE, type Simge } from "../cekirdek/simge";
+import { LUMNI_TURLERI, type Evre, type Tur } from "../cekirdek/tipler";
+import { hayvanKomutu } from "../cekirdek/turSecimi";
 import type { Yayinci } from "./tipler";
 
 export interface HayvanKaydi {
@@ -35,24 +35,15 @@ export function evreHesapla(sayi: number): Evre {
   return 1;
 }
 
-/** Kişinin türü: seçtiği ya da kimliğinden sabit (her açılışta aynı). */
+/**
+ * Kişinin türü: seçtiği ya da kimliğinden sabit (her açılışta aynı). Atama Lumni'nin 28 türüyle yapılır: sonradan
+ * eklenen tür (fok) kimsenin hayvanını değiştirmez, yalnız «!hayvan» ile seçilir.
+ */
 export function turSec(kisi: string, secilen?: Tur): Tur {
-  return secilen ?? TURLER[ozet(kisi) % TURLER.length];
+  return secilen ?? LUMNI_TURLERI[ozet(kisi) % LUMNI_TURLERI.length];
 }
 
-const TUR_ADLARI: [string, Tur][] = TURLER.flatMap((t) => {
-  const ad = sade(TUR_TANIMLARI[t].ad);
-  return [[t, t], [ad, t], [ad.replace(/\s+/g, ""), t]] as [string, Tur][];
-});
-
-/** «!hayvan kedi», «!hayvan Ren geyiği» → tür; tanınmazsa null. Komut değilse undefined. */
-export function hayvanKomutu(metin: string): Tur | null | undefined {
-  const m = /^\s*!hayvan\b\s*(.*)$/iu.exec(metin);
-  if (!m) return undefined;
-  const ad = sade(m[1]).replace(/[^a-z\s]/g, "").trim();
-  if (!ad) return null;
-  return TUR_ADLARI.find(([a]) => a === ad || a === ad.replace(/\s+/g, ""))?.[1] ?? null;
-}
+export { hayvanKomutu };
 
 /** Olay biçimi kimliği en çok 64 karakter kabul eder: platform öneki + ham kimlik, uzunsa özeti. */
 export function kisiKimligi(platform: string, ham: string): string {
@@ -70,6 +61,8 @@ export interface Satir {
   adet: number;
   /** Platformun mesaj kimliği: silinince balon da kalkar. */
   mesajKimligi?: string;
+  /** Sözdeki platform ifadeleri (balonda resim olur). */
+  simgeler?: Simge[];
 }
 
 export type Hayvan = { tur: Tur; evre: Evre; solgun: boolean };
@@ -140,7 +133,8 @@ export class Suru {
         this.mesajlar.set(o.mesajKimligi, { id, kisi: o.kisi });
         if (this.mesajlar.size > 500) this.mesajlar.delete(this.mesajlar.keys().next().value as string);
       }
-      yay({ tip: "mesaj", id, kisi: o.kisi, ad, metin: o.metin.slice(0, 2000), hedefKisi: null });
+      const simgeler = o.simgeler?.length ? o.simgeler.slice(0, EN_COK_SIMGE) : undefined;
+      yay({ tip: "mesaj", id, kisi: o.kisi, ad, metin: o.metin.slice(0, 2000), hedefKisi: null, ...(simgeler ? { simgeler } : {}) });
     } else {
       // İkram ve takip: hayvan sahnedeyse kutlar (gerçek bir eylem; üstünlük vermez).
       yay({ tip: "ikram", kisi: o.kisi, ad, adet: Math.min(99, Math.max(1, o.adet)) });

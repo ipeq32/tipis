@@ -1,12 +1,20 @@
 // Tıpış — kaynaktan (Lumni, demo, gömülü köprü) bağımsız ortak tipler.
 // Çekirdek three.js'e ve DOM'a dokunmaz: saf veri + saf simülasyon, test edilebilir.
 
-/** Lumni'nin 28 hayvan türü (Lumni'nin kullandığı tür anahtarlarıyla aynı). */
-export const TURLER = [
+import type { Simge } from "./simge";
+import type { Tepki } from "./tepki";
+
+/**
+ * Lumni'nin 28 hayvan türü (Lumni'nin kullandığı tür anahtarlarıyla aynı). Kimlikten tür atama bunlarla yapılır: yeni
+ * tür eklenince kimsenin hayvanı değişmesin.
+ */
+export const LUMNI_TURLERI = [
   "ayi", "kedi", "domuz", "tavsan", "sincap", "kopek", "kaplan", "panda", "aslan", "tilki",
   "inek", "rakun", "maymun", "geyik", "fil", "suaygiri", "boga", "koala", "at", "gergedan",
   "zebra", "tekboynuz", "koyun", "buldok", "ren", "terrier", "esek", "tembel",
 ] as const;
+/** Bütün türler: Lumni'ninkiler + yalnız Tıpış'ta olanlar («!hayvan fok» ile seçilir; Lumni'de yok). */
+export const TURLER = [...LUMNI_TURLERI, "fok"] as const;
 export type Tur = (typeof TURLER)[number];
 
 export type Evre = 1 | 2 | 3 | 4;
@@ -35,6 +43,8 @@ export type KaynakOlayi =
       hedefKisi: string | null;
       /** Geçmişten okunan satır: balon çıkmaz, yalnız hayvan sahneye yerleşir. */
       gecmis?: boolean;
+      /** Sözdeki platform ifadeleri (Twitch, YouTube): balonda adlarının yerinde resim. */
+      simgeler?: Simge[];
     }
   | { tip: "duzenle"; id: string; metin: string }
   | { tip: "sil"; id: string }
@@ -57,7 +67,18 @@ export type Efekt =
   | { tip: "zzz"; x: number; y: number }
   | { tip: "toz"; x: number }
   | { tip: "nota"; x: number; y: number }
-  | { tip: "parilti"; x: number; y: number };
+  | { tip: "parilti"; x: number; y: number }
+  /** Gülme: «ha» yazıları. */
+  | { tip: "ha"; x: number }
+  /** Üzüntü: gözyaşı damlası. */
+  | { tip: "damla"; x: number }
+  | { tip: "alev"; x: number }
+  /** Kızgınlık: başın üstünde buhar. */
+  | { tip: "buhar"; x: number }
+  /** «!kalp @ad»: kalpler birinden ötekine uçar. */
+  | { tip: "kalpOk"; x1: number; x2: number }
+  /** Sohbetin çoğu aynı anda aynı şeyi hissetti (coşku): katılanların hepsinde, ortada büyük yazı. */
+  | { tip: "cosku"; tepki: Tepki; xler: number[] };
 
 export type Durum =
   | "iniyor"      // gökten süzülüp iniyor (ilk söz)
@@ -72,7 +93,18 @@ export type Durum =
   | "sersem"      // kapışmayı kaybetti
   | "kutluyor"    // ikram, çatlama, büyüme
   | "dans"
-  | "gidiyor";    // sahneden çıkıyor
+  | "gidiyor"     // sahneden çıkıyor
+  // Tepkiler (sahibin sözünün duygusu; kısa sürer)
+  | "guluyor"
+  | "mutlu"
+  | "uzgun"
+  | "alkis"
+  | "el"          // el sallıyor (selam sözü)
+  | "esniyor"
+  | "kizgin"
+  // Oyunlar
+  | "takla"       // havada bir tur döner
+  | "beslik";     // iki hayvan çak yapıyor
 
 export type Ifade = "acik" | "kapali" | "mutlu" | "sersem";
 
@@ -80,6 +112,7 @@ export interface Balon {
   id: string;
   metin: string;
   bitis: number;
+  simgeler?: Simge[];
 }
 
 export interface Hayvan {
@@ -100,7 +133,7 @@ export interface Hayvan {
   durumSonu: number;
   hedefX: number | null;
   /** Koşunun sonunda ne olacak. */
-  varinca: "selam" | "kapisma" | null;
+  varinca: "selam" | "kapisma" | "beslik" | "top" | null;
   esKisi: string | null;
   /** Sahibin son gerçek eylemi (mesaj, ikram). Uyku ve gidiş buna bakar. */
   sonEylem: number;
@@ -118,6 +151,8 @@ export interface Hayvan {
   ezilme: number;
   /** Yumurtadan yeni çıktı: inince kutlar. */
   inisteKutla: boolean;
+  /** Son tepkinin zamanı (art arda tepki sahneyi boğmasın). */
+  sonTepki: number;
 }
 
 export interface Ayarlar {

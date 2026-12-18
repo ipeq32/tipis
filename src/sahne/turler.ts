@@ -1,15 +1,17 @@
-// 28 tür, tek iskeletin parametre farkları. Renkler sRGB hex. Lumni'deki türlerin ADI ve SİMGESİ ortaktır; çizim
+// 29 tür (Lumni'nin 28'i + fok), tek iskeletin parametre farkları. Renkler sRGB hex. Lumni'deki türlerin ADI ve SİMGESİ ortaktır; çizim
 // tamamen bu dosyadan üretilir (Lumni'nin kendi modelleri burada yok, kullanılmaz).
 
 import type { Tur } from "../cekirdek/tipler";
 
 export type KulakTipi = "sivri" | "yuvarlak" | "uzun" | "sarkik" | "yan" | "yaprak" | "kucuk" | "kabarik" | "yok";
 export type AgizTipi = "kisa" | "uzun" | "sivri" | "domuz" | "genis" | "kucuk";
-export type KuyrukTipi = "ince" | "kabarik" | "pamuk" | "kivrik" | "puskul" | "sac" | "kisa" | "yok";
+export type KuyrukTipi = "ince" | "kabarik" | "pamuk" | "kivrik" | "puskul" | "sac" | "kisa" | "yuzgec" | "yok";
 export type Ek =
   | "yele" | "atYele" | "percem" | "boynuz" | "tekBoynuz" | "geyikBoynuz" | "hortum" | "fildisi" | "altDis"
   | "burunBoynuz" | "kirmiziBurun" | "sakal" | "kas" | "yun" | "pence" | "halka" | "tavsanDis" | "biyik"
-  | "gozYama" | "maske" | "yuzMaske" | "tembelMaske" | "buyukBurun" | "kulakPuskul";
+  | "gozYama" | "maske" | "yuzMaske" | "tembelMaske" | "buyukBurun" | "kulakPuskul"
+  /** Eller ve ayaklar yüzgeç (fok). */
+  | "yuzgec";
 
 export interface Desen {
   tip: "cizgi" | "benek" | "halkaKuyruk";
@@ -158,6 +160,11 @@ export const TUR_TANIMLARI: Record<Tur, TurTanimi> = {
   esek: {
     ad: "Eşek", kurk: "#9C9590", karin: "#E9E4DF", ag: "#F0ECE8", ic: "#E2C9C4", yele: "#5A524D", kuyrukUc: "#5A524D",
     kulak: "uzun", kulakBoy: 0.95, agiz: "uzun", kuyruk: "puskul", toynak: true, ekler: ["atYele"],
+  },
+  fok: {
+    ad: "Fok balığı", kurk: "#9DADBF", karin: "#EEF2F6", ag: "#E2E8EE", ic: "#5D6B7A", burun: "#2E2A2E", ayak: "#7F8FA2", kol: "#9DADBF",
+    govde: [1.1, 1.06], kulak: "yok", agiz: "kisa", agizBoy: 0.9, kuyruk: "yuzgec",
+    desen: [{ tip: "benek", renk: "#7C8DA1", siklik: 8 }], ekler: ["biyik", "yuzgec"],
   },
   tembel: {
     ad: "Tembel hayvan", kurk: "#B49A7B", karin: "#E6D6BF", ag: "#EDE0CC",

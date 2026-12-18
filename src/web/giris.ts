@@ -2,6 +2,7 @@
 // Adres parametreleri:
 //   ?kaynak=ipc|sse  olaylar masaüstü uygulamasından (şerit: IPC, OBS: yerel sunucu); Lumni bağlantısı orada
 //   ?demo            uydurma sohbet (yalnız site, geliştirme, ölçüm; kurulu uygulamada yok)
+//   ?simge           (demoyla) sözlerin yarısında hareketli bir ifade: ifadelerin işlemci yükünü ölçmek için
 //   (parametresiz: boş sahne)
 //   ?kopru=origin    üst pencereden postMessage ile olay al (Lumni web'e gömme)
 //   ?boy=96          olgun hayvanın boyu (px)
@@ -73,12 +74,15 @@ async function kaynakSec(): Promise<Kaynak | null> {
     kisiSayisi: sayi("kisi", 8, 1, 24),
     aralik: sayi("aralik", 2.4, 0.3, 100000),
     hepsiSelam: p.has("selam"),
+    simge: p.has("simge"),
   });
 }
 
-/** ?vitrin: bütün türler yan yana, kıpırdamadan (görsel denetim, site galerisi). ?evre=1..4 */
+/** ?vitrin: bütün türler yan yana, kıpırdamadan (görsel denetim, site galerisi). ?evre=1..4 · ?poz=alkis (tepki pozları) · ?top */
+const VITRIN_POZLARI = new Set<string>(["guluyor", "mutlu", "uzgun", "alkis", "el", "esniyor", "kizgin", "dans", "selam", "uyuyor"]);
 function vitrin(): void {
   const evre = Math.min(4, Math.max(1, Number(p.get("evre")) || 4)) as 1 | 2 | 3 | 4;
+  const poz = p.get("poz") ?? "";
   const secili = (p.get("vitrin") || "").split(",").filter(turMu);
   const liste = secili.length ? secili : [...TURLER];
   const W = dunya.ayar.genislik;
@@ -92,8 +96,11 @@ function vitrin(): void {
       h.yon = 1;
       h.durumSonu = Infinity;
       h.sonEylem = Infinity;
+      if (VITRIN_POZLARI.has(poz)) h.durum = poz as typeof h.durum;
     }
   });
+  // ?top: ilk hayvan topu getirir (topun görünüşünü denetlemek için).
+  if (p.has("top") && liste[0]) yay({ tip: "mesaj", id: "vitrin-top", kisi: `vitrin-${liste[0]}`, ad: TUR_TANIMLARI[liste[0]].ad, metin: "!top", hedefKisi: null });
 }
 
 if (p.has("vitrin")) vitrin();

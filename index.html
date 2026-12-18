@@ -3,6 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Resim yalnız sayfanın kendisinden ve sohbet ifadelerinin platform sunucularından (Twitch, YouTube) yüklenir:
+         sohbete yazılan bir bağlantı resim olarak açılamaz (src/cekirdek/simge.ts adresi sabit kalıptan kurar). -->
+    <meta http-equiv="Content-Security-Policy" content="img-src 'self' data: blob: https://static-cdn.jtvnw.net https://yt3.ggpht.com" />
     <title>Tıpış</title>
     <link rel="icon" href="data:," />
   </head>

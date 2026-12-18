@@ -3,6 +3,7 @@
 //
 // Üst pencere:  iframe.contentWindow.postMessage({ tipis: 1, olay: { tip: "mesaj", … } }, "https://tipis…")
 
+import { simgelerOku } from "../cekirdek/simge";
 import { evreMi, turMu, type KaynakOlayi } from "../cekirdek/tipler";
 import type { Kaynak, Yayinci } from "./tipler";
 
@@ -13,9 +14,14 @@ export function olayOku(v: unknown): KaynakOlayi | null {
   if (!v || typeof v !== "object") return null;
   const o = v as Record<string, unknown>;
   switch (o.tip) {
-    case "mesaj":
+    case "mesaj": {
       if (!metin(o.id, 64) || !metin(o.kisi, 64) || !metin(o.ad, 80) || !metin(o.metin, 2000)) return null;
-      return { tip: "mesaj", id: o.id, kisi: o.kisi, ad: o.ad, metin: o.metin, hedefKisi: metin(o.hedefKisi, 64) ? o.hedefKisi : null, gecmis: o.gecmis === true };
+      const simgeler = simgelerOku(o.simgeler);
+      return {
+        tip: "mesaj", id: o.id, kisi: o.kisi, ad: o.ad, metin: o.metin, hedefKisi: metin(o.hedefKisi, 64) ? o.hedefKisi : null, gecmis: o.gecmis === true,
+        ...(simgeler ? { simgeler } : {}),
+      };
+    }
     case "sil":
       return metin(o.id, 64) ? { tip: "sil", id: o.id } : null;
     case "duzenle":

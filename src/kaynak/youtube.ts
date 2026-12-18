@@ -6,6 +6,7 @@
 //   Söz → hayvan iner · Super Chat, Super Sticker, üyelik, hediye üyelik → ikram · silinen mesaj → balonu kalkar ·
 //   moderatörün kaldırdığı kişi → hayvanı sahneden kalkar.
 
+import { EN_COK_SIMGE, youtubeSimgesi, type Simge } from "../cekirdek/simge";
 import { Suru, kisiKimligi, type HayvanHafizasi, type Satir } from "./sohbet";
 import type { BaglantiDurumu, Kaynak, Yayinci } from "./tipler";
 
@@ -96,6 +97,17 @@ function yaziyaCevir(m: J | undefined): string {
 
 const adSade = (a: string) => a.replace(/^@/, "").trim();
 
+/** Mesajdaki YouTube özel emojileri (kısa adları metinde geçer; resmi YouTube'un resim sunucusundan). */
+function mesajSimgeleri(m: J | undefined): Simge[] {
+  const sonuc: Simge[] = [];
+  for (const r of (m?.runs ?? []) as J[]) {
+    const s = youtubeSimgesi(r?.emoji);
+    if (s && !sonuc.some((x) => x.ad === s.ad)) sonuc.push(s);
+    if (sonuc.length >= EN_COK_SIMGE) break;
+  }
+  return sonuc;
+}
+
 export type YoutubeOlayi =
   | { tur: "satir"; satir: Satir }
   | { tur: "sil"; mesajKimligi: string }
@@ -118,7 +130,11 @@ export function youtubeEylemi(a: J): YoutubeOlayi | null {
     case "liveChatTextMessageRenderer": {
       const metin = yaziyaCevir(k.message).trim();
       if (!kanal || !ad || !metin) return null;
-      return { tur: "satir", satir: { tur: "soz", kisi: kisiKimligi("yt", kanal), ad, metin, adet: 1, mesajKimligi: typeof k.id === "string" ? k.id : undefined } };
+      const simgeler = mesajSimgeleri(k.message);
+      return {
+        tur: "satir",
+        satir: { tur: "soz", kisi: kisiKimligi("yt", kanal), ad, metin, adet: 1, mesajKimligi: typeof k.id === "string" ? k.id : undefined, ...(simgeler.length ? { simgeler } : {}) },
+      };
     }
     case "liveChatPaidMessageRenderer":
     case "liveChatPaidStickerRenderer":

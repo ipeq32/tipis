@@ -5,7 +5,7 @@ paket/
 .env.*
 !.env.ornek
 *.log
-olcum/
+/olcum/
 dist-merkez/
 src-tauri/target/
 src-tauri/gen/

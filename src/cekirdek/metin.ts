@@ -12,7 +12,9 @@ export function sade(s: string): string {
     .replace(/[\u0300-\u036f]/g, "");
 }
 
-export type KomutAdi = "zipla" | "dans" | "uyu" | "selam" | "saril" | "kapis" | "kabul" | "pas";
+export type KomutAdi =
+  | "zipla" | "dans" | "uyu" | "selam" | "saril" | "kapis" | "kabul" | "pas"
+  | "takla" | "beslik" | "kalp" | "top" | "dalga";
 
 const KOMUTLAR: Record<string, KomutAdi> = {
   zipla: "zipla", hopla: "zipla",
@@ -23,6 +25,11 @@ const KOMUTLAR: Record<string, KomutAdi> = {
   kapis: "kapis", kapisma: "kapis", duello: "kapis", dovus: "kapis",
   kabul: "kabul", tamam: "kabul", varim: "kabul",
   pas: "pas", red: "pas", hayir: "pas",
+  takla: "takla", perende: "takla", salto: "takla", flip: "takla",
+  beslik: "beslik", cak: "beslik", highfive: "beslik",
+  kalp: "kalp", heart: "kalp",
+  top: "top", sut: "top", ball: "top",
+  dalga: "dalga", wave: "dalga",
 };
 
 export interface Komut {

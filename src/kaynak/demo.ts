@@ -2,6 +2,7 @@
 // Kişiler uydurmadır ve böyle görünür; gerçek bir kanal gibi sunulmaz.
 
 import { aralik, sec, tohumlu, type Rastgele } from "../cekirdek/rastgele";
+import type { Simge } from "../cekirdek/simge";
 import type { Evre, KaynakOlayi, Tur } from "../cekirdek/tipler";
 import type { Kaynak, Yayinci } from "./tipler";
 
@@ -20,7 +21,10 @@ const SOZLER = [
   "iyi akşamlar", "bugün çok yorgunum ama buradayım", "müzik harika 🎶", "kim ne yapıyor bu akşam?", "aaa çok tatlı",
   "geldim geldim", "biraz sohbet edelim mi?", "bu şarkıyı kim açtı 😄", "yarın da gelirim", "afiyet olsun",
   "gerçekten mi?", "😂😂", "bir çay daha alayım", "dışarıda yağmur var, iyi ki buradayım", "bugün ilk kez geldim",
+  "GG 👏", "çok tatlı ❤️", "vay be 😮", "of uykum geldi 🥱", "🔥🔥🔥", "sjsjsjsj",
 ];
+/** Ölçüm demosunun ifadesi (?simge): sayfanın kendi hareketli resmi; gerçek bir platform ifadesi değil. */
+const OLCUM_SIMGESI: Simge = { tur: "yerel", kimlik: "olcum", ad: "TipisDans" };
 const CEVAPLAR = ["hoş geldin!", "sen de mi buradasın 😄", "aynen öyle", "çok haklısın", "nasılsın?", "iyiyim, sen?", "özlemiştik seni"];
 
 export interface DemoAyar {
@@ -35,6 +39,8 @@ export interface DemoAyar {
   hepsiSelam: boolean;
   /** İlk sohbet turundan önceki bekleme (sn). */
   ilkGecikme: number;
+  /** Sözlerin yarısına hareketli bir ifade ekle (yalnız ölçüm: ifadelerin işlemci yükü). */
+  simge: boolean;
 }
 
 export class DemoKaynak implements Kaynak {
@@ -47,7 +53,7 @@ export class DemoKaynak implements Kaynak {
   private sonKonusan: Kisi | null = null;
 
   constructor(ayar: Partial<DemoAyar> = {}) {
-    this.ayar = { tohum: 42, kisiSayisi: 8, aralik: 2.4, oyun: true, hepsiSelam: false, ilkGecikme: 0.4, ...ayar };
+    this.ayar = { tohum: 42, kisiSayisi: 8, aralik: 2.4, oyun: true, hepsiSelam: false, ilkGecikme: 0.4, simge: false, ...ayar };
     this.rnd = tohumlu(this.ayar.tohum);
     for (let i = 0; i < this.ayar.kisiSayisi; i++) {
       this.kisiler.push({
@@ -91,6 +97,10 @@ export class DemoKaynak implements Kaynak {
 
   /** Bir kişi bir şey söylesin (site komut çipleri, testler). */
   soyle(k: Pick<Kisi, "kisi" | "ad">, metin: string, hedefKisi: string | null): void {
+    if (this.ayar.simge && !metin.startsWith("!") && this.rnd() < 0.5) {
+      this.yay?.({ tip: "mesaj", id: `d${++this.n}`, kisi: k.kisi, ad: k.ad, metin: `${metin} ${OLCUM_SIMGESI.ad}`, hedefKisi, simgeler: [OLCUM_SIMGESI] });
+      return;
+    }
     this.yay?.({ tip: "mesaj", id: `d${++this.n}`, kisi: k.kisi, ad: k.ad, metin, hedefKisi });
   }
 
@@ -111,7 +121,7 @@ export class DemoKaynak implements Kaynak {
       return;
     }
     if (this.ayar.oyun && r < 0.14) {
-      this.soyle(k, sec(this.rnd, ["!zıpla", "!dans", "!zıpla"]), null);
+      this.soyle(k, sec(this.rnd, ["!zıpla", "!dans", "!takla", "!top", `!kalp @${digeri.ad}`, `!beşlik @${digeri.ad}`]), null);
     } else if (this.ayar.oyun && r < 0.17) {
       this.yay({ tip: "ikram", kisi: k.kisi, ad: k.ad, adet: 1 + Math.floor(this.rnd() * 3) });
     } else if (r < 0.42 && this.sonKonusan && this.sonKonusan !== k) {

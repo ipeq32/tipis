@@ -33,6 +33,7 @@ import { canlandir, pozKur, type Poz } from "./canlandir";
 import { malzemeleriKur, type Malzemeler } from "./malzeme";
 import { Ust, type EkranNoktasi } from "./ust";
 import { evreOlcegi, iskeletKur, turModeli, type Iskelet, type TurModeli } from "./yaratik";
+import { TOP_YARICAP } from "../cekirdek/top";
 
 export interface CiziciAyar {
   /** Olgun bir hayvanın ekrandaki boyu (px). */
@@ -57,6 +58,7 @@ interface Gorsel {
 }
 
 const EGIM = 0.17; // kameranın aşağı bakışı (rad): hafif kuşbakışı, oyuncak dioraması
+const TOP_Z = 0.55; // top hayvanların önünden yuvarlanır
 const BIRIM = new Matrix4();
 
 export class Cizici {
@@ -70,6 +72,7 @@ export class Cizici {
   private readonly golgeler: InstancedMesh;
   private readonly bulutlar: Group[] = [];
   private bulutGeo: BufferGeometry | null = null;
+  private topNesnesi: Group | null = null;
   private en = 1;
   private boyPx = 1;
   private sonCizim = 0;
@@ -245,13 +248,21 @@ export class Cizici {
       const e = evreOlcegi(h.evre);
       if (!gizli && i < 64) {
         const sol = Math.max(0.35, 1 - h.y * 0.18) * e.boy * (h.durum === "gidiyor" ? h.gorunur : 1);
-        p.set(h.x, 0.004, g.kap.position.z);
+        p.set(h.x, 0.004, g.poz.z);
         s.set(sol, 1, sol);
         this.golgeler.setMatrixAt(i++, m.compose(p, q, s));
       }
       const tepe = h.y + e.boy * h.ezilme * (0.5 + (g.model.basTepe - 0.5) * e.bas) + 0.06;
-      this.ust.etiket(h, this.ekranNoktasi(h.x, tepe, g.kap.position.z), this.ekranNoktasi(h.x, 0, g.kap.position.z), gizli);
+      this.ust.etiket(h, this.ekranNoktasi(h.x, tepe, g.poz.z), this.ekranNoktasi(h.x, 0, g.poz.z), gizli);
     }
+    const top = d.top;
+    if (top && i < 64) {
+      const sol = Math.max(0.3, 1 - top.y * 0.3) * 0.55 * top.gorunur;
+      p.set(top.x, 0.004, TOP_Z);
+      s.set(sol, 1, sol);
+      this.golgeler.setMatrixAt(i++, m.compose(p, q, s));
+    }
+    this.topuGuncelle();
     this.golgeler.count = i;
     this.golgeler.instanceMatrix.needsUpdate = true;
 
@@ -296,8 +307,10 @@ export class Cizici {
       }
       const tohum = ozet(h.kisi);
       kap.position.z = ((tohum % 1000) / 1000 - 0.5) * 0.9;
+      kap.rotation.order = "YXZ"; // takla: önce yana dön, sonra kendi yan ekseninde
       this.sahne.add(kap);
       g = { tur: h.tur, model, isk, kap, govde, cizgi, poz: pozKur(model, tohum), solgun: h.solgun };
+      g.poz.z = kap.position.z;
       g.poz.donY = h.yon * 0.45;
       this.gorseller.set(h.kisi, g);
     }
@@ -306,6 +319,42 @@ export class Cizici {
       g.solgun = h.solgun;
     }
     return g;
+  }
+
+  // ------------------------------------------------------------------------------------------------ top
+
+  private topuGuncelle(): void {
+    const t = this.dunya.top;
+    if (!t) {
+      if (this.topNesnesi) this.topNesnesi.visible = false;
+      return;
+    }
+    if (!this.topNesnesi) {
+      const geo = new SphereGeometry(TOP_YARICAP, 20, 14);
+      geo.deleteAttribute("uv");
+      const pos = geo.getAttribute("position") as BufferAttribute;
+      const renk = new Float32Array(pos.count * 3);
+      const dilimler = [new Color("#F5651D"), new Color("#FFFBF6"), new Color("#4FD8A0"), new Color("#FFFBF6"), new Color("#FFD36B"), new Color("#FFFBF6")];
+      for (let j = 0; j < pos.count; j++) {
+        // Plaj topu: boylamına göre altı dilim.
+        const a = Math.atan2(pos.getZ(j), pos.getX(j)) + Math.PI;
+        const c = dilimler[Math.floor((a / (Math.PI * 2)) * 6) % 6];
+        renk.set([c.r, c.g, c.b], j * 3);
+      }
+      geo.setAttribute("color", new BufferAttribute(renk, 3));
+      const grup = new Group();
+      grup.add(new Mesh(geo, this.mlz.bulut));
+      const kenar = new Mesh(geo, new MeshBasicMaterial({ color: "#2A1E24", side: BackSide }));
+      kenar.scale.setScalar(1.09);
+      grup.add(kenar);
+      this.sahne.add(grup);
+      this.topNesnesi = grup;
+    }
+    const n = this.topNesnesi;
+    n.visible = true;
+    n.position.set(t.x, t.y, TOP_Z);
+    n.rotation.set(0.4, 0, -t.don);
+    n.scale.setScalar(Math.max(0.001, t.gorunur));
   }
 
   // ------------------------------------------------------------------------------------------------ kapışma bulutu
