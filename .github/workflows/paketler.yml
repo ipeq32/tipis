@@ -318,7 +318,9 @@ jobs:
         run: |
           set -euo pipefail
           APP="$MAS_APP"; PL="$APP/Contents/Info.plist"
+          # plutil anahtar yolunda noktayı ayırıcı sayar; izin adları noktalı olduğu için PlistBuddy (ayırıcı «:»)
           pb() { /usr/libexec/PlistBuddy -c "Print :$1" "$PL"; }
+          ib() { /usr/libexec/PlistBuddy -c "Print :$1" izinler.plist; }
           # Store kopyası: dağıtım imzası, profil, korumalı alan, iki mimari, şifreleme beyanı, sürüm
           codesign --verify --deep --strict --verbose=2 "$APP"
           IMZA=$(codesign -dv --verbose=2 "$APP" 2>&1); grep -E '^(Identifier|Authority|TeamIdentifier)' <<<"$IMZA"
@@ -326,8 +328,8 @@ jobs:
           test -f "$APP/Contents/embedded.provisionprofile"
           codesign -d --entitlements - --xml "$APP" > izinler.plist
           plutil -p izinler.plist
-          test "$(plutil -extract com.apple.security.app-sandbox raw izinler.plist)" = true
-          test "$(plutil -extract com.apple.security.network.server raw izinler.plist)" = true
+          test "$(ib com.apple.security.app-sandbox)" = true
+          test "$(ib com.apple.security.network.server)" = true
           test "$(pb ITSAppUsesNonExemptEncryption)" = false
           echo "ElectronTeamID=$(pb ElectronTeamID) surum=$(pb CFBundleShortVersionString) yapi=$(pb CFBundleVersion) kategori=$(pb LSApplicationCategoryType)"
           MIMARI=$(lipo -archs "$APP/Contents/MacOS/Tipis"); echo "mimariler: $MIMARI"
@@ -341,13 +343,14 @@ jobs:
           D="$RUNNER_TEMP/mas-deneme"; rm -rf "$D"; mkdir -p "$D"; S="$D/Tipis.app"
           ditto "$APP" "$S"; rm -f "$S/Contents/embedded.provisionprofile"
           cp build/entitlements.mas.plist "$D/ana.plist"
-          plutil -insert com.apple.security.application-groups -json "[\"$GRUP\"]" "$D/ana.plist"
+          /usr/libexec/PlistBuddy -c "Add :com.apple.security.application-groups array" \
+            -c "Add :com.apple.security.application-groups:0 string $GRUP" "$D/ana.plist"
           # içten dışa: yardımcı uygulamalar ve çalıştırılabilirler devralma izinleriyle, kitaplıklar izinsiz
           find "$S/Contents/Frameworks" -depth -print0 | while IFS= read -r -d '' f; do
             case "$f" in
               *.app) codesign --force --sign - --entitlements build/entitlements.mas.inherit.plist "$f" ;;
               *.framework|*.dylib) codesign --force --sign - "$f" ;;
-              *) if [ -f "$f" ] && [ ! -L "$f" ] && [ -x "$f" ] && file -b "$f" | grep -q Mach-O; then
+              *) if [ -f "$f" ] && [ ! -L "$f" ] && [ -x "$f" ] && [[ "$(file -b "$f")" == *Mach-O* ]]; then
                    codesign --force --sign - --entitlements build/entitlements.mas.inherit.plist "$f"; fi ;;
             esac
           done
