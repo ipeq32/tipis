@@ -334,6 +334,10 @@ jobs:
           echo "ElectronTeamID=$(pb ElectronTeamID) surum=$(pb CFBundleShortVersionString) yapi=$(pb CFBundleVersion) kategori=$(pb LSApplicationCategoryType)"
           MIMARI=$(lipo -archs "$APP/Contents/MacOS/Tipis"); echo "mimariler: $MIMARI"
           [[ "$MIMARI" == *x86_64* && "$MIMARI" == *arm64* ]]
+          # App Store simgede 512pt @2x (1024 px) ister
+          rm -rf "$RUNNER_TEMP/simge.iconset"
+          iconutil -c iconset -o "$RUNNER_TEMP/simge.iconset" "$APP/Contents/Resources/$(pb CFBundleIconFile)"
+          test -f "$RUNNER_TEMP/simge.iconset/icon_512x512@2x.png"
           pkgutil --check-signature "$MAS_PKG" | tee pkgimza.txt
           grep -Eq '3rd Party Mac Developer Installer|Mac Installer Distribution' pkgimza.txt
 

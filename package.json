@@ -138,7 +138,7 @@
         }
       ],
       "category": "public.app-category.entertainment",
-      "icon": "build/icon-512.png",
+      "icon": "build/icon-1024.png",
       "identity": "-",
       "hardenedRuntime": false,
       "extendInfo": {
