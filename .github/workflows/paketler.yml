@@ -307,8 +307,9 @@ jobs:
           CSC_INSTALLER_LINK="$MAS_INSTALLER_P12" CSC_INSTALLER_KEY_PASSWORD="$MAS_P12_PASSWORD" \
             npx electron-builder --mac mas --universal -c.buildVersion="$GITHUB_RUN_NUMBER" --publish never
           rm -f build/embedded.provisionprofile
-          ls -l paket/*.pkg
-          echo "MAS_PKG=$(ls paket/*.pkg | head -1)" >> "$GITHUB_ENV"
+          # electron-builder kurulum paketini uygulamanın yanına (paket/mas-universal/) yazar
+          PKG=$(find paket -maxdepth 2 -name '*.pkg' | head -1); test -n "$PKG"; ls -l "$PKG"
+          echo "MAS_PKG=$PKG" >> "$GITHUB_ENV"
           echo "MAS_APP=$(ls -d paket/mas-universal/*.app | head -1)" >> "$GITHUB_ENV"
 
       - name: Mac App Store paketini dene (macOS)
@@ -378,7 +379,7 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
           path: |
-            paket/*.pkg
+            ${{ env.MAS_PKG }}
             kare-mas.png
             izinler.plist
 
