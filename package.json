@@ -140,17 +140,17 @@
       "category": "public.app-category.entertainment",
       "icon": "build/icon-512.png",
       "identity": "-",
-      "hardenedRuntime": false
+      "hardenedRuntime": false,
+      "extendInfo": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "mas": {
       "hardenedRuntime": false,
       "type": "distribution",
       "entitlements": "build/entitlements.mas.plist",
       "entitlementsInherit": "build/entitlements.mas.inherit.plist",
-      "provisioningProfile": "build/embedded.provisionprofile",
-      "extendInfo": {
-        "ITSAppUsesNonExemptEncryption": false
-      }
+      "provisioningProfile": "build/embedded.provisionprofile"
     },
     "publish": [
       {
