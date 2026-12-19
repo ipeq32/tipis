@@ -346,7 +346,7 @@
         iniyor: `Güncelleme iniyor… %${gu.yuzde ?? 0}`,
         kuruluyor: "Güncelleme kuruluyor; Tıpış birazdan yeniden açılacak.",
         hata: `Güncelleme olmadı: ${gu.hata || "bilinmeyen hata"}`,
-        store: `Tıpış ${gu.surum}. Güncellemeleri Microsoft Store kurar.`,
+        store: `Tıpış ${gu.surum}. Güncellemeleri ${gu.magaza || "Microsoft Store"} kurar.`,
       }[gu.durum] || `Tıpış ${gu.surum}.`;
       $("guncellemeKur").hidden = !(gu.durum === "var" || (gu.durum === "hata" && gu.yeni));
       $("guncellemeDenetle").disabled = ["denetleniyor", "iniyor", "kuruluyor"].includes(gu.durum);

@@ -9,3 +9,5 @@ paket/
 dist-merkez/
 src-tauri/target/
 src-tauri/gen/
+# Mac App Store dağıtım profili: CI gizli anahtardan yazar, depoya girmez
+build/embedded.provisionprofile

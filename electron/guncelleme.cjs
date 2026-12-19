@@ -7,7 +7,8 @@
 //   Windows (NSIS kurulum), Linux AppImage ve .deb (yönetici parolası polkit ile): electron-updater.
 //   macOS: kurMac paketi kendisi değiştirir (indirilen .zip'teki uygulama da Developer ID imzalı ve Apple onaylı; imzasız
 //   eski bir kopya da aynı yolla güncellenir).
-//   Microsoft Store kopyası (process.windowsStore): Store günceller, burada hiçbir şey denetlenmez.
+//   Microsoft Store (process.windowsStore) ve Mac App Store (process.mas) kopyası: Store günceller, burada hiçbir şey
+//   denetlenmez, sürümler sayfası da açılmaz.
 //   Kendini değiştiremeyen kopya (kaynak koddan, .rpm, polkit'siz .deb, disk görüntüsünden açılan) sürümler sayfasını açar.
 
 const { app, shell, net } = require("electron");
@@ -44,7 +45,7 @@ function macPaketi() {
 /** Bu kopya kendini nasıl güncelleyebilir: nsis | appimage | deb | mac | store (Store günceller) | elle (sürümler sayfası). */
 function kurulumTuru() {
   if (!app.isPackaged) return "elle";
-  if (process.windowsStore) return "store";
+  if (process.windowsStore || process.mas) return "store";
   if (process.platform === "win32") {
     try {
       return fs.readdirSync(path.dirname(process.execPath)).some((n) => /^Uninstall .*\.exe$/i.test(n)) ? "nsis" : "elle";
@@ -86,7 +87,8 @@ class Guncelleyici {
     this.degisti = degisti;
     this.duyur = duyur;
     this.tur = kurulumTuru();
-    this.durum = { durum: this.tur === "store" ? "store" : "bos", surum: app.getVersion(), tur: this.tur, sayfa: SAYFA };
+    this.durum = { durum: this.tur === "store" ? "store" : "bos", surum: app.getVersion(), tur: this.tur, sayfa: SAYFA,
+                   magaza: process.mas ? "App Store" : "Microsoft Store" };
     this.gu = null;
     this.bilgi = null;
   }

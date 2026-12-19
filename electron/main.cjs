@@ -547,7 +547,7 @@ if (KARE) {
   app.whenReady().then(kareAl);
 } else if (BILGI) {
   const { kurulumTuru } = require("./guncelleme.cjs");
-  fs.writeFileSync(BILGI, JSON.stringify({ surum: app.getVersion(), windowsStore: !!process.windowsStore, guncelleme: kurulumTuru() }));
+  fs.writeFileSync(BILGI, JSON.stringify({ surum: app.getVersion(), windowsStore: !!process.windowsStore, mas: !!process.mas, guncelleme: kurulumTuru() }));
   app.exit(0);
 } else if (!app.requestSingleInstanceLock()) {
   app.exit(0);

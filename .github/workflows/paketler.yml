@@ -12,6 +12,10 @@ on:
         type: choice
         options: [all, linux, windows, mac]
         default: all
+      app_store:
+        description: macOS'ta Mac App Store paketini App Store Connect'e yükle
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -273,6 +277,124 @@ jobs:
           name: store-windows
           if-no-files-found: error
           path: paket/*.appx
+
+      # ---- macOS: Mac App Store paketi (.pkg) -------------------------------------------------------------------------
+      # Intel ve Apple Silicon için tek (universal) uygulama: korumalı alanda (build/entitlements.mas.plist), Mac App
+      # Distribution sertifikası ve dağıtım profiliyle imzalanır, kurulum paketi Mac Installer Distribution ile. Sürüme
+      # girmez. Uygulama içi güncelleme bu kopyada kapalıdır (process.mas: Store günceller). İmzalı Store kopyası Store
+      # dışında açılmadığından deneme, aynı korumalı alan izinleriyle ad-hoc imzalanmış bir kopyayla yapılır. Etikette ya da
+      # elle çalıştırmada «app_store» seçilince App Store Connect'e yüklenir. Etikette buradaki bir hata sürümü durdurmaz.
+      - name: Mac App Store paketi (macOS)
+        if: runner.os == 'macOS'
+        continue-on-error: ${{ startsWith(github.ref, 'refs/tags/') }}
+        env:
+          MAS_APP_P12: ${{ secrets.MAS_APP_P12 }}
+          MAS_INSTALLER_P12: ${{ secrets.MAS_INSTALLER_P12 }}
+          MAS_P12_PASSWORD: ${{ secrets.MAS_P12_PASSWORD }}
+          MAS_PROVISION_PROFILE: ${{ secrets.MAS_PROVISION_PROFILE }}
+        run: |
+          if [ -z "$MAS_APP_P12" ] || [ -z "$MAS_INSTALLER_P12" ] || [ -z "$MAS_PROVISION_PROFILE" ]; then
+            echo "::warning::Gizli anahtarlarda Mac App Store sertifikaları yok: Store paketi derlenmedi"; exit 0
+          fi
+          printf '%s' "$MAS_PROVISION_PROFILE" | base64 --decode > build/embedded.provisionprofile
+          # DMG adımının ad-hoc kimliği Store kopyasına geçmesin (izinler ve katı mod package.json'daki "mas"tan)
+          node -e '
+            const fs = require("fs"); const p = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            delete p.build.mac.identity;
+            fs.writeFileSync("package.json", JSON.stringify(p, null, 2) + "\n");'
+          # Her yükleme yeni bir yapı numarası ister: çalıştırma sayısı
+          CSC_LINK="$MAS_APP_P12" CSC_KEY_PASSWORD="$MAS_P12_PASSWORD" \
+          CSC_INSTALLER_LINK="$MAS_INSTALLER_P12" CSC_INSTALLER_KEY_PASSWORD="$MAS_P12_PASSWORD" \
+            npx electron-builder --mac mas --universal -c.buildVersion="$GITHUB_RUN_NUMBER" --publish never
+          rm -f build/embedded.provisionprofile
+          ls -l paket/*.pkg
+          echo "MAS_PKG=$(ls paket/*.pkg | head -1)" >> "$GITHUB_ENV"
+          echo "MAS_APP=$(ls -d paket/mas-universal/*.app | head -1)" >> "$GITHUB_ENV"
+
+      - name: Mac App Store paketini dene (macOS)
+        if: runner.os == 'macOS' && env.MAS_PKG != ''
+        continue-on-error: ${{ startsWith(github.ref, 'refs/tags/') }}
+        run: |
+          set -euo pipefail
+          APP="$MAS_APP"; PL="$APP/Contents/Info.plist"
+          pb() { /usr/libexec/PlistBuddy -c "Print :$1" "$PL"; }
+          # Store kopyası: dağıtım imzası, profil, korumalı alan, iki mimari, şifreleme beyanı, sürüm
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          IMZA=$(codesign -dv --verbose=2 "$APP" 2>&1); grep -E '^(Identifier|Authority|TeamIdentifier)' <<<"$IMZA"
+          grep -Eq '^Authority=(3rd Party Mac Developer Application|Apple Distribution)' <<<"$IMZA"
+          test -f "$APP/Contents/embedded.provisionprofile"
+          codesign -d --entitlements - --xml "$APP" > izinler.plist
+          plutil -p izinler.plist
+          test "$(plutil -extract com.apple.security.app-sandbox raw izinler.plist)" = true
+          test "$(plutil -extract com.apple.security.network.server raw izinler.plist)" = true
+          test "$(pb ITSAppUsesNonExemptEncryption)" = false
+          echo "ElectronTeamID=$(pb ElectronTeamID) surum=$(pb CFBundleShortVersionString) yapi=$(pb CFBundleVersion) kategori=$(pb LSApplicationCategoryType)"
+          MIMARI=$(lipo -archs "$APP/Contents/MacOS/Tipis"); echo "mimariler: $MIMARI"
+          [[ "$MIMARI" == *x86_64* && "$MIMARI" == *arm64* ]]
+          pkgutil --check-signature "$MAS_PKG" | tee pkgimza.txt
+          grep -Eq '3rd Party Mac Developer Installer|Mac Installer Distribution' pkgimza.txt
+
+          # Deneme kopyası: aynı korumalı alan izinleri, ad-hoc imza
+          pkill -f 'Tipis.app/Contents/MacOS/Tipis' || true; sleep 2
+          BID=$(pb CFBundleIdentifier); GRUP="$(pb ElectronTeamID).$BID"
+          D="$RUNNER_TEMP/mas-deneme"; rm -rf "$D"; mkdir -p "$D"; S="$D/Tipis.app"
+          ditto "$APP" "$S"; rm -f "$S/Contents/embedded.provisionprofile"
+          cp build/entitlements.mas.plist "$D/ana.plist"
+          plutil -insert com.apple.security.application-groups -json "[\"$GRUP\"]" "$D/ana.plist"
+          # içten dışa: yardımcı uygulamalar ve çalıştırılabilirler devralma izinleriyle, kitaplıklar izinsiz
+          find "$S/Contents/Frameworks" -depth -print0 | while IFS= read -r -d '' f; do
+            case "$f" in
+              *.app) codesign --force --sign - --entitlements build/entitlements.mas.inherit.plist "$f" ;;
+              *.framework|*.dylib) codesign --force --sign - "$f" ;;
+              *) if [ -f "$f" ] && [ ! -L "$f" ] && [ -x "$f" ] && file -b "$f" | grep -q Mach-O; then
+                   codesign --force --sign - --entitlements build/entitlements.mas.inherit.plist "$f"; fi ;;
+            esac
+          done
+          codesign --force --sign - --entitlements "$D/ana.plist" "$S"
+          codesign --verify --deep --strict "$S"
+          # Korumalı alandaki kopya yalnız kendi kabına yazabilir
+          C="$HOME/Library/Containers/$BID/Data"
+          "$S/Contents/MacOS/Tipis" --bilgi="$C/bilgi.json"
+          cat "$C/bilgi.json"; echo
+          node -e 'const b = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+                   if (!b.mas) throw "Mac App Store kopyası değil"; if (b.guncelleme !== "store") throw "güncelleme kapalı değil: " + b.guncelleme' "$C/bilgi.json"
+          "$S/Contents/MacOS/Tipis" --kare="$C/kare.png" --bekle=5000 --sorgu="vitrin=kedi,panda,tilki&onizleme=1"
+          test "$(stat -f %z "$C/kare.png")" -gt 20000
+          cp "$C/kare.png" kare-mas.png
+          # OBS kipi: korumalı alanda yerel sunucu açılıyor ve olay akıyor mu
+          mkdir -p "$C/ayar"; echo '{"demo":true,"gorunum":"obs","obsPort":43119}' > "$C/ayar/ayarlar.json"
+          TIPIS_AYAR_KLASORU="$C/ayar" "$S/Contents/MacOS/Tipis" --demo &
+          sleep 12
+          curl -sf -o /dev/null http://127.0.0.1:43119/obs/index.html
+          test "$( (curl -sN --max-time 5 http://127.0.0.1:43119/olaylar || true) | grep -c '^event: olay')" -gt 0
+          pkill -f "$S/Contents/MacOS/Tipis" || true
+          echo "korumalı alanda açıldı, kare çizdi, OBS adresi yanıt verdi"
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && runner.os == 'macOS' && env.MAS_PKG != '' }}
+        continue-on-error: true
+        with:
+          name: store-mac
+          retention-days: 14
+          if-no-files-found: ignore
+          path: |
+            paket/*.pkg
+            kare-mas.png
+            izinler.plist
+
+      # App Store Connect'e yükleme: notarize'deki ekip API anahtarıyla (Developer rolü yapı yükleyebilir)
+      - name: App Store Connect'e yükle (macOS)
+        if: runner.os == 'macOS' && env.MAS_PKG != '' && (startsWith(github.ref, 'refs/tags/') || inputs.app_store)
+        continue-on-error: ${{ startsWith(github.ref, 'refs/tags/') }}
+        env:
+          ASC_KEY: ${{ secrets.APPLE_API_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          ASC_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          set -euo pipefail
+          K="$HOME/.appstoreconnect/private_keys"; mkdir -p "$K"; trap 'rm -rf "$K"' EXIT
+          printf '%s\n' "$ASC_KEY" > "$K/AuthKey_$ASC_KEY_ID.p8"
+          xcrun altool --upload-app --type macos --file "$MAS_PKG" --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER"
 
   release:
     needs: build

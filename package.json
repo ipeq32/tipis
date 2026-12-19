@@ -137,10 +137,20 @@
           ]
         }
       ],
-      "category": "public.app-category.games",
+      "category": "public.app-category.entertainment",
       "icon": "build/icon-512.png",
       "identity": "-",
       "hardenedRuntime": false
+    },
+    "mas": {
+      "hardenedRuntime": false,
+      "type": "distribution",
+      "entitlements": "build/entitlements.mas.plist",
+      "entitlementsInherit": "build/entitlements.mas.inherit.plist",
+      "provisioningProfile": "build/embedded.provisionprofile",
+      "extendInfo": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "publish": [
       {
