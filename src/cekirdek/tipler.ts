@@ -1,6 +1,7 @@
 // Tıpış — kaynaktan (Lumni, demo, gömülü köprü) bağımsız ortak tipler.
 // Çekirdek three.js'e ve DOM'a dokunmaz: saf veri + saf simülasyon, test edilebilir.
 
+import type { AtkiSecimi } from "./atki";
 import type { Simge } from "./simge";
 import type { Tepki } from "./tepki";
 
@@ -13,8 +14,11 @@ export const LUMNI_TURLERI = [
   "inek", "rakun", "maymun", "geyik", "fil", "suaygiri", "boga", "koala", "at", "gergedan",
   "zebra", "tekboynuz", "koyun", "buldok", "ren", "terrier", "esek", "tembel",
 ] as const;
-/** Bütün türler: Lumni'ninkiler + yalnız Tıpış'ta olanlar («!hayvan fok» ile seçilir; Lumni'de yok). */
-export const TURLER = [...LUMNI_TURLERI, "fok"] as const;
+/**
+ * Bütün türler: Lumni'ninkiler + yalnız Tıpış'ta olanlar («!hayvan fok», «!hayvan kartal» ile seçilir; Lumni'de yok).
+ * Yeni tür hep SONA eklenir; kimlikten atamaya girmez.
+ */
+export const TURLER = [...LUMNI_TURLERI, "fok", "kartal", "serce", "kanarya", "baykus", "penguen", "papagan", "kurt"] as const;
 export type Tur = (typeof TURLER)[number];
 
 export type Evre = 1 | 2 | 3 | 4;
@@ -29,6 +33,11 @@ export interface HayvanBilgisi {
   evre: Evre;
   /** Bakımı aksamış hayvan: soluk renk, ağır adım. Lumni'deki «solgun» ile aynı. */
   solgun: boolean;
+  /**
+   * Boynundaki atkı («sari-kirmizi»). Kaynaktan merkeze kişinin seçimi gelir («yok» dahil; yoksa kanalınki takılır),
+   * merkezden sahneye takılacak olan. Sahne «yok»u atkısız sayar.
+   */
+  atki?: AtkiSecimi;
 }
 
 /** Kaynakların ürettiği olaylar. Kaynak ne olursa olsun çekirdek yalnız bunları görür. */
@@ -121,6 +130,8 @@ export interface Hayvan {
   tur: Tur;
   evre: Evre;
   solgun: boolean;
+  /** Takılı atkı (yoksa ya da «yok»sa atkısız). */
+  atki?: AtkiSecimi;
   /** Şeritteki yatay konum (dünya birimi; 1 birim ≈ olgun hayvanın boyu). */
   x: number;
   /** Yerden yükseklik (iniş, zıplama). */

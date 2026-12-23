@@ -8,6 +8,7 @@
 // - Hiçbir üstünlük satın alınmaz: kapışmanın kazananı yazı-turadır, evre ya da ikram etkilemez.
 // - Tepki (gülme, sevgi…) yalnız sahibin gerçek sözünden; coşku ve dalga yalnız gerçekten yazanları birleştirir.
 
+import { ATKI_RENK_LISTESI, atkiAdi, atkiKomutu, type AtkiKomutu } from "./atki";
 import { komutOku, adEsle, anmaBul, balonMetni, balonSuresi, type Komut } from "./metin";
 import { aralik, type Rastgele } from "./rastgele";
 import { ggMi, tepkiBul, type Tepki } from "./tepki";
@@ -180,6 +181,7 @@ export class Dunya {
       h.tur = b.tur;
       h.evre = b.evre;
       h.solgun = b.solgun;
+      h.atki = b.atki;
       if (buyudu && eski) this.kutla(h, 3);
       return;
     }
@@ -223,6 +225,8 @@ export class Dunya {
     if (komut) return this.komut(h, komut, o.id);
     const secim = hayvanKomutu(o.metin);
     if (secim !== undefined) return this.hayvanSecildi(h, secim, o.id, o.metin);
+    const atki = atkiKomutu(o.metin);
+    if (atki && this.atkiSecildi(h, atki, o.id)) return;
 
     h.balon = { id: o.id, metin: balonMetni(o.metin), bitis: this.simdi + balonSuresi(o.metin), ...(o.simgeler?.length ? { simgeler: o.simgeler } : {}) };
     if (h.durum === "duruyor" || h.durum === "yuruyor") this.durumYap(h, "konusuyor", Math.min(3, balonSuresi(o.metin)));
@@ -249,6 +253,27 @@ export class Dunya {
     } else yazi = "Lumni'deki hayvanım burada 🙂"; // kişinin kendi Lumni hayvanı iner, seçim ona işlemez
     h.balon = { id, metin: yazi, bitis: this.simdi + (secim === null ? 7 : 4) };
     if (h.durum === "duruyor" || h.durum === "yuruyor") this.durumYap(h, "konusuyor", 2);
+  }
+
+  /**
+   * «!atkı …» yazanın balonu. Atkıyı kaynak takar (hayvan bilgisi bu sözden önce gelir); balon yalnız gerçekten takılanı
+   * söyler. Kaynak atkıyı işlemediyse (ör. atkısız gömme) false: söz sıradan balon olur.
+   */
+  private atkiSecildi(h: Hayvan, k: AtkiKomutu, id: string): boolean {
+    let yazi: string;
+    if (k.tip === "liste") yazi = `Atkı renkleri: ${ATKI_RENK_LISTESI}. Örnek: !atkı sarı kırmızı`;
+    else if (k.tip === "yok") {
+      if (h.atki && h.atki !== "yok") return false;
+      yazi = "Atkımı çıkardım.";
+    } else {
+      if (h.atki !== k.atki) return false;
+      yazi = `${atkiAdi(k.atki)} atkımı taktım! 🧣`;
+      if (this.serbest(h)) this.zipla(h, 4);
+      this.efekt({ tip: "parilti", x: h.x, y: 0.7 });
+    }
+    h.balon = { id, metin: yazi, bitis: this.simdi + (k.tip === "liste" ? 8 : 4) };
+    if (h.durum === "duruyor" || h.durum === "yuruyor") this.durumYap(h, "konusuyor", 2);
+    return true;
   }
 
   // ------------------------------------------------------------------------------------------------ tepkiler
@@ -532,6 +557,7 @@ export class Dunya {
       tur: b.tur,
       evre: b.evre,
       solgun: b.solgun,
+      atki: b.atki,
       x,
       y: inerek ? YER_UST : 0,
       vy: 0,

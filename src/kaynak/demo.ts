@@ -1,6 +1,7 @@
 // Demo kaynağı: Lumni'ye bağlanmadan bir akşam sohbeti oynatır (geliştirme, site, ölçüm, OBS önizlemesi).
 // Kişiler uydurmadır ve böyle görünür; gerçek bir kanal gibi sunulmaz.
 
+import type { Atki } from "../cekirdek/atki";
 import { aralik, sec, tohumlu, type Rastgele } from "../cekirdek/rastgele";
 import type { Simge } from "../cekirdek/simge";
 import type { Evre, KaynakOlayi, Tur } from "../cekirdek/tipler";
@@ -12,10 +13,13 @@ interface Kisi {
   tur: Tur;
   evre: Evre;
   solgun: boolean;
+  atki?: Atki;
 }
 
 const ADLAR = ["Ayşe", "Mert", "Elif", "Can", "Zeynep", "Deniz", "Burak", "Ece", "Kerem", "Selin", "Emre", "Nazlı", "Ozan", "İpek", "Tolga", "Defne", "Arda", "Melis", "Kaan", "Duru", "Efe", "Lal", "Umut", "Nehir"];
 const TURLER: Tur[] = ["kedi", "panda", "tilki", "tavsan", "aslan", "kopek", "koala", "tekboynuz", "fil", "rakun", "kaplan", "inek", "koyun", "sincap", "ayi", "zebra", "maymun", "domuz", "ren", "buldok", "geyik", "esek", "terrier", "suaygiri"];
+/** Demoda her üç kişiden biri atkılı (sırayla bu renkler; rastgele sayı tüketmez, demo akışı aynı kalır). */
+const ATKILAR: Atki[] = ["sari-kirmizi", "siyah-beyaz", "sari-lacivert", "bordo-mavi", "yesil-beyaz", "mor-turuncu"];
 const SOZLER = [
   "selam herkese 👋", "bu akşam çok güzel geçiyor", "çayımı aldım geldim ☕", "hahaha çok iyiydi", "ben de buradayım!",
   "iyi akşamlar", "bugün çok yorgunum ama buradayım", "müzik harika 🎶", "kim ne yapıyor bu akşam?", "aaa çok tatlı",
@@ -62,13 +66,16 @@ export class DemoKaynak implements Kaynak {
         tur: TURLER[(i + this.ayar.tohum) % TURLER.length],
         evre: (1 + ((i * 7 + this.ayar.tohum) % 4)) as Evre,
         solgun: i % 9 === 5,
+        ...(i % 3 === 1 ? { atki: ATKILAR[Math.floor(i / 3) % ATKILAR.length] } : {}),
       });
     }
   }
 
   baslat(yay: Yayinci): void {
     this.yay = yay;
-    for (const k of this.kisiler) yay({ tip: "hayvan", bilgi: { kisi: k.kisi, tur: k.tur, evre: k.evre, solgun: k.solgun } });
+    for (const k of this.kisiler) {
+      yay({ tip: "hayvan", bilgi: { kisi: k.kisi, tur: k.tur, evre: k.evre, solgun: k.solgun, ...(k.atki ? { atki: k.atki } : {}) } });
+    }
     if (this.ayar.hepsiSelam) {
       this.kisiler.forEach((k, i) => setTimeout(() => this.soyle(k, sec(this.rnd, SOZLER), null), (i / this.kisiler.length) * 3000));
       this.sira(3 + this.ayar.aralik);
@@ -82,17 +89,17 @@ export class DemoKaynak implements Kaynak {
   }
 
   /** Ziyaretçinin kendi sözü (site demosu): «Sen» adıyla, kendi hayvanıyla. */
-  ziyaretci(metin: string, ad = "Sen", tur: Tur = "kedi", hedefKisi: string | null = null): void {
+  ziyaretci(metin: string, ad = "Sen", tur: Tur = "kedi", hedefKisi: string | null = null, atki?: Atki): void {
     const yay = this.yay;
     if (!yay || !metin.trim()) return;
-    yay({ tip: "hayvan", bilgi: { kisi: "ziyaretci", tur, evre: 3, solgun: false } });
+    yay({ tip: "hayvan", bilgi: { kisi: "ziyaretci", tur, evre: 3, solgun: false, ...(atki ? { atki } : {}) } });
     this.soyle({ kisi: "ziyaretci", ad }, metin, hedefKisi);
   }
 
   /** Kadrodaki bir kişiyi yeniden adlandır/türünü değiştir (site: Pofi'yi panda yap). Başlatmadan önce çağır. */
-  kisiDegistir(i: number, ad: string, tur: Tur, evre: Evre = 4): void {
+  kisiDegistir(i: number, ad: string, tur: Tur, evre: Evre = 4, atki?: Atki): void {
     const k = this.kisiler[i];
-    if (k) Object.assign(k, { ad, tur, evre, solgun: false });
+    if (k) Object.assign(k, { ad, tur, evre, solgun: false, atki });
   }
 
   /** Bir kişi bir şey söylesin (site komut çipleri, testler). */

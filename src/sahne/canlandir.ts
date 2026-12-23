@@ -234,6 +234,7 @@ export function canlandir(h: Hayvan, isk: Iskelet, kap: Group, p: Poz, t: number
   for (const g of [K.gozAcik, K.gozKapali, K.gozMutlu, K.gozSersem]) gizle(k[g], g !== goz);
   k[K.agiz].scale.set(1, agiz, 1);
   gizle(k[K.tac], h.tacSonu <= simdi);
+  gizle(k[K.atki], !h.atki || h.atki === "yok");
 }
 
 function gizle(b: Bone, gizli: boolean): void {

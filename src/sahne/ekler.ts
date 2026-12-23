@@ -7,12 +7,13 @@ import { K, type Olcu } from "./yaratik";
 
 const DIS = "#FFF8E7";
 
-/** Başın boyası: tür deseni + yüz maskesi + tembel hayvan göz çizgileri. */
+/** Başın boyası: tür deseni (ya da ayrı baş rengi) + yüz maskesi + tembel hayvan göz çizgileri. */
 export function basBoyasi(o: Olcu): Boya {
   const ek = o.t.ekler ?? [];
   const yuz = ek.includes("yuzMaske");
   const tembel = ek.includes("tembelMaske");
-  if (!yuz && !tembel) return o.desen;
+  const taban: Boya = o.t.basKurk ? renk(o.t.basKurk) : o.desen;
+  if (!yuz && !tembel) return taban;
   const { basM: M, basR: R } = o;
   const koyu = renk("#5A4636");
   const gx = R.x * 0.34;
@@ -34,7 +35,7 @@ export function basBoyasi(o: Olcu): Boya {
       const ust = Math.abs(lx) > 0.02 || ly < R.y * 0.35; // ortada alından inen küçük çentik: kalp yüz
       if (kalp && ust) return o.ag;
     }
-    return typeof o.desen === "function" ? o.desen(y, m) : o.desen;
+    return typeof taban === "function" ? taban(y, m) : taban;
   };
 }
 
@@ -48,6 +49,11 @@ export function ekleriKur(b: Insaatci, o: Olcu, konumlar: Vector3[]): void {
   const v = (p: Vector3, x: number, y: number, z: number) => p.clone().add(new Vector3(x, y, z));
 
   for (const yan of [1, -1]) {
+    if (ek.has("gozHalka")) {
+      // Baykuş: açık gözün arkasında renkli halka (göz kırpınca o da kapanır).
+      const { p, n } = yuzeyNoktasi(M, R, yan * gx, gy, -0.009);
+      b.elipsoit(K.gozAcik, p, new Vector3(0.07, 0.076, 0.012), renk(t.gozHalka ?? "#FFC23A"), "orta", normaleDon(n));
+    }
     if (ek.has("gozYama")) {
       const { p, n } = yuzeyNoktasi(M, R, yan * gx * 1.08, gy - 0.012, 0);
       const d = normaleDon(n, yan * 0.55);
@@ -126,6 +132,12 @@ export function ekleriKur(b: Insaatci, o: Olcu, konumlar: Vector3[]): void {
     }
     for (let i = 0; i < 2; i++) {
       b.elipsoit(K.govde, new Vector3(0, 0.52 - i * 0.09, -0.12 - i * 0.04), new Vector3(0.034, 0.07, 0.05), yeleRenk(6 + i), "ince", new Euler(-1.1, 0, 0));
+    }
+  }
+  if (ek.has("tepeTuy")) {
+    // Başın tepesinde öne kıvrık üç tüy.
+    for (const [dx, a, boy] of [[-0.03, 0.35, 0.8], [0, 0.6, 1], [0.03, 0.85, 0.75]] as const) {
+      b.elipsoit(K.bas, v(M, dx, R.y * 0.95, R.z * 0.05 + a * 0.04), new Vector3(0.026, 0.07 * boy, 0.03), o.kurk, "ince", new Euler(a, 0, -dx * 6));
     }
   }
   if (ek.has("percem")) {

@@ -297,7 +297,7 @@ export class SsnKaynak implements Kaynak {
   /** Sahnedeki kişinin Lumni hayvanı değişti (büyüdü, soldu, gizlendi, yeni çıktı). */
   private degisti(kisi: string, once: LumniHayvani | null, simdi: LumniHayvani | null): void {
     if (!this.suru.gonderilen.has(kisi)) return; // sahnede değil: bir dahaki sözünde doğrusu iner
-    if (simdi) return this.suru.hayvanYolla(kisi, simdi);
+    if (simdi) return this.suru.hayvanYolla(kisi, this.suru.gercekle(kisi, simdi));
     if (!once) return;
     // Lumni hayvanı artık görünmüyor (gizlendi ya da kişi kanaldan yasaklandı): o hayvan sahneden kalkar.
     if (this.lumni?.kimler === "sahipler") {

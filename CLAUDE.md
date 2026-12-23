@@ -28,10 +28,18 @@ yükler; yüklemezse kurulu kopyalar güncellenemez. Yeni sürüm yalnız duyuru
 `TIPIS_GUNCELLEME_KAYNAGI=http://127.0.0.1:port` ile yerel kaynak (bkz. README).
 
 ## Görseller
-- Hayvanlar **koddan** üretilir (`src/sahne/yaratik.ts`, `ekler.ts`, `turler.ts`): 29 tür tek iskeletin parametre farkı,
-  4 evre kemik ölçeği. Model dosyası yok. `LUMNI_TURLERI` (28) Lumni'nin türleri; Tıpış'a özgü tür (`fok`, kullanıcı
-  2026-12-18) `TURLER`'in SONUNA eklenir ve kimlikten atamaya girmez (`turSec` yalnız `LUMNI_TURLERI`): yoksa herkesin
-  hayvanı değişir. Yeni türde: `scripts/turler.mjs` listesi + `npm run turler <tur>` + `site/src/sayfa.mjs` `hayvanlar`.
+- Hayvanlar **koddan** üretilir (`src/sahne/yaratik.ts`, `ekler.ts`, `turler.ts`): 36 tür tek iskeletin parametre farkı,
+  4 evre kemik ölçeği. Model dosyası yok; Blender/üretilmiş model kullanılmaz (kullanıcı 2026-12-24: «kodla daha optimize
+  ise kodda kalsın»). `LUMNI_TURLERI` (28) Lumni'nin türleri; Tıpış'a özgü türler (`fok` 2026-12-18; `kartal`, `serce`,
+  `kanarya`, `baykus`, `penguen`, `papagan`, `kurt` 2026-12-24) `TURLER`'in SONUNA eklenir ve kimlikten atamaya girmez
+  (`turSec` yalnız `LUMNI_TURLERI`): yoksa herkesin hayvanı değişir. Kuşlar: `kanat` (kol kemiğinde), `kusAyagi`,
+  agiz `gaga`, kuyruk `tuy`. Yeni türde: `scripts/turler.mjs` listesi + `npm run turler <tur>` + `site/src/sayfa.mjs`
+  `hayvanlar` (+ `site.css` bal peteği satırları).
+- **Atkı** (kullanıcı 2026-12-24): `src/cekirdek/atki.ts`. Yalnız renk adları (takım adı, arma, logo YOK; mağaza
+  incelemesi). İzleyici `!atkı sarı kırmızı` / `!atkı yok` (seçim `hayvanlar.json`'da), yayıncı «Kanal atkısı» (ayar
+  `atki`): merkez seçmeyen herkese kanalınkini giydirir (`Merkez.atkiAyarla`), sahneye yalnız geçerli kimlik gider
+  (`olayOku`). Çizim: K.atki kemiği (gövdeye bağlı), köşe rengi şerit işareti, renk `malzeme.ts` gölgelendiricisinden;
+  hayvan başına geometri ya da çizim çağrısı eklenmez. Ücretsiz, üstünlük vermez.
 - Hayvan listesinin yayında görünen adresi `tipis.kshup.com/hayvanlar` (`site/public/hayvanlar/` → ana sayfanın
   `#hayvanlar` bölümü); `!hayvan` cevabı ve komutlar kartı bunu verir.
 - Lumni'nin kendi hayvan modelleri ve onlardan çizilmiş kareler bu depoya GİRMEZ, yapay zekâ araçlarına örnek olarak

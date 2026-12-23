@@ -369,7 +369,8 @@ h1 span { transform-origin: 50% 85%; animation: inis 700ms linear calc(var(--sir
 @media (min-width: 62rem) {
   .suru { grid-template-columns: repeat(20, minmax(0, 1fr)); }
   .suru li { grid-column: span 2; }
-  .suru li:nth-child(11) { grid-column: 2 / span 2; } /* 10 / 9 / 10: bal peteği */
+  .suru li:nth-child(11) { grid-column: 2 / span 2; } /* 10 / 9 / 10 / 7: bal peteği */
+  .suru li:nth-child(30) { grid-column: 4 / span 2; }
 }
 .suru li {
   position: relative;
@@ -404,6 +405,9 @@ h1 span { transform-origin: 50% 85%; animation: inis 700ms linear calc(var(--sir
 .suru span code { display: block; margin-top: .2rem; font-size: .92em; font-weight: 700; }
 .suru img:focus + span { opacity: 1; }
 .tur-listesi { max-width: 62ch; margin-top: 1rem; font-size: var(--kucuk); }
+.atkilar { margin: 1rem 0 0; }
+.atkilar img { display: block; width: min(100%, 720px); height: auto; }
+.atkilar figcaption { max-width: 62ch; margin-top: .9rem; font-size: var(--kucuk); }
 @media (hover: hover) and (pointer: fine) {
   .suru li:hover span { opacity: 1; }
 }

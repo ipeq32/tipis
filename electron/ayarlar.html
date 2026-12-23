@@ -63,6 +63,11 @@
     table.komutlar td:first-child { width: 42%; }
     table.komutlar code { font: 700 12.5px ui-monospace, monospace; color: #2A1A14; background: #FFB86B; padding: 2px 6px; border-radius: 6px; white-space: nowrap; }
     p code { font: 12px ui-monospace, monospace; color: #FFD36B; background: #241D3B; padding: 1px 5px; border-radius: 5px; white-space: nowrap; }
+    .atki-satir { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 8px; }
+    .atki-satir label { display: flex; align-items: center; gap: 6px; color: var(--yazi); font-weight: 600; }
+    .atki-satir select { padding: 6px 8px; border-radius: 9px; border: 2px solid #5A4A72; background: #241D3B; color: var(--yazi); font: inherit; }
+    .atki-satir select:focus-visible { outline: none; border-color: var(--vurgu); }
+    .atki-ornek { width: 72px; height: 20px; border-radius: 6px; border: 1px solid var(--cizgi); background: #241D3B; }
     .etiketcik { font-size: 11px; font-weight: 700; color: var(--ikincil); border: 1px solid var(--cizgi); border-radius: 999px; padding: 1px 8px; }
     .secimler.iki { grid-template-columns: 1fr 1fr; }
     .secim:has(input:disabled) { opacity: .45; cursor: default; }
@@ -220,12 +225,24 @@
     </div>
   </section>
 
+  <!-- Kanal atkısı -->
+  <section aria-labelledby="b9">
+    <h2 id="b9">Kanal atkısı <span class="etiketcik">isteğe bağlı</span></h2>
+    <p>Hayvanların boynuna kanalının renklerinde atkı tak. İzleyici <code>!atkı sarı kırmızı</code> ile kendi atkısını seçerse onunki kalır, <code>!atkı yok</code> ile çıkarır.</p>
+    <div class="atki-satir">
+      <span class="atki-ornek" id="atkiOrnek" aria-hidden="true"></span>
+      <label>1. renk <select id="atki1"></select></label>
+      <label>2. renk <select id="atki2"></select></label>
+    </div>
+  </section>
+
   <!-- Komutlar -->
   <section aria-labelledby="b5">
     <h2 id="b5">İzleyiciler ne yazabilir?</h2>
     <p>Sohbette yazan herkesin bir hayvanı olur ve yazdıkça büyür: yavru, küçük, genç, olgun. Lumni hayvanı olanın kendi hayvanı iner.</p>
     <table class="komutlar">
-      <tr><td><code>!hayvan kedi</code></td><td>hayvanını seç (29 tür; Lumni hayvanı olana işlemez). Liste: tipis.kshup.com/hayvanlar</td></tr>
+      <tr><td><code>!hayvan kedi</code></td><td>hayvanını seç (36 tür; Lumni hayvanı olana işlemez). Liste: tipis.kshup.com/hayvanlar</td></tr>
+      <tr><td><code>!atkı sarı kırmızı</code></td><td>boynuna iki renkli (ya da tek renk) atkı takar; <code>!atkı yok</code> çıkarır</td></tr>
       <tr><td><code>!zıpla</code> <code>!dans</code> <code>!takla</code></td><td>zıplar, dans eder, takla atar (üç kişi dans edince parti)</td></tr>
       <tr><td><code>!selam @ad</code></td><td>ona koşar</td></tr>
       <tr><td><code>!kalp @ad</code> <code>!beşlik @ad</code></td><td>ona kalp uçurur, koşup çak yapar</td></tr>
@@ -337,6 +354,9 @@
       for (const r of document.querySelectorAll("input[name=boy]")) r.checked = Number(r.value) === ayar.boy;
       $("azIslemci").checked = ayar.kalite === "dusuk";
 
+      // Kanal atkısı
+      atkiGoster(g.atkiRenkleri || {}, ayar.atki || null);
+
       // Güncelleme
       $("guncellemeDurumu").textContent = {
         bos: `Tıpış ${gu.surum}.`,
@@ -389,8 +409,36 @@
 
     // Ayarlar seçildiği an uygulanır.
     async function uygula(degisim) {
-      goster(await T.yaz({ gorunum: son.ayar.gorunum, boy: son.ayar.boy, kalite: son.ayar.kalite, kimler: son.kimler, ...degisim }));
+      goster(await T.yaz({ gorunum: son.ayar.gorunum, boy: son.ayar.boy, kalite: son.ayar.kalite, kimler: son.kimler, atki: son.ayar.atki ?? null, ...degisim }));
     }
+
+    // Kanal atkısı: renk listesi uygulamadan gelir (oyundaki palet), seçenekler bir kez kurulur.
+    let atkiRenkleri = null;
+    function atkiGoster(renkler, atki) {
+      if (!atkiRenkleri && Object.keys(renkler).length) {
+        atkiRenkleri = renkler;
+        const sec = (el, bos) => {
+          el.replaceChildren(new Option(bos, ""), ...Object.entries(renkler).map(([k, r]) => new Option(r.ad.charAt(0).toLocaleUpperCase("tr-TR") + r.ad.slice(1), k)));
+        };
+        sec($("atki1"), "Atkı yok");
+        sec($("atki2"), "Tek renk");
+      }
+      const [a, b] = (atki || "").split("-");
+      $("atki1").value = a || "";
+      $("atki2").value = b || "";
+      $("atki2").disabled = !a;
+      const r = (k) => atkiRenkleri?.[k]?.hex;
+      $("atkiOrnek").style.background = a
+        ? `repeating-linear-gradient(90deg, ${r(a)} 0 12px, ${r(b || a)} 12px 24px)`
+        : "";
+    }
+    function atkiSecildi() {
+      const a = $("atki1").value;
+      const b = $("atki2").value;
+      uygula({ atki: a ? (b && b !== a ? `${a}-${b}` : a) : null });
+    }
+    $("atki1").addEventListener("change", atkiSecildi);
+    $("atki2").addEventListener("change", atkiSecildi);
     for (const r of document.querySelectorAll("input[name=gorunum]")) {
       r.addEventListener("change", () => {
         const obsSiniri = (r.value === "obs") !== (son.ayar.gorunum === "obs");

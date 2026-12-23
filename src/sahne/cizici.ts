@@ -13,6 +13,7 @@ import {
   Group,
   InstancedMesh,
   Matrix4,
+  MeshToonMaterial,
   Mesh,
   MeshBasicMaterial,
   BackSide,
@@ -26,6 +27,7 @@ import {
   BufferAttribute,
 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { atkiMi, atkiRenkleri, type Atki } from "../cekirdek/atki";
 import type { Dunya } from "../cekirdek/dunya";
 import type { Hayvan, Tur } from "../cekirdek/tipler";
 import { ozet } from "../cekirdek/rastgele";
@@ -55,7 +57,12 @@ interface Gorsel {
   cizgi: SkinnedMesh | null;
   poz: Poz;
   solgun: boolean;
+  /** Takılı atkı (yoksa null). */
+  atki: Atki | null;
 }
+
+/** Hayvanın takılı atkısı: geçerli değilse ya da «yok»sa null. */
+const takiliAtki = (h: Hayvan): Atki | null => (h.atki && h.atki !== "yok" && atkiMi(h.atki) ? h.atki : null);
 
 const EGIM = 0.17; // kameranın aşağı bakışı (rad): hafif kuşbakışı, oyuncak dioraması
 const TOP_Z = 0.55; // top hayvanların önünden yuvarlanır
@@ -73,6 +80,8 @@ export class Cizici {
   private readonly bulutlar: Group[] = [];
   private bulutGeo: BufferGeometry | null = null;
   private topNesnesi: Group | null = null;
+  /** Atkılı gövde malzemeleri (atkı + solgunluk başına bir tane; sahnede görülen renkler kadar). */
+  private readonly atkiMalzemeleri = new Map<string, MeshToonMaterial>();
   private en = 1;
   private boyPx = 1;
   private sonCizim = 0;
@@ -294,7 +303,8 @@ export class Cizici {
       const isk = iskeletKur(model);
       const kap = new Group();
       kap.add(isk.kok);
-      const govde = new SkinnedMesh(model.geometri, h.solgun ? this.mlz.solgun : this.mlz.govde);
+      const atki = takiliAtki(h);
+      const govde = new SkinnedMesh(model.geometri, this.govdeMalzemesi(h.solgun, atki));
       govde.bind(isk.iskelet, BIRIM);
       govde.frustumCulled = false;
       kap.add(govde);
@@ -309,16 +319,29 @@ export class Cizici {
       kap.position.z = ((tohum % 1000) / 1000 - 0.5) * 0.9;
       kap.rotation.order = "YXZ"; // takla: önce yana dön, sonra kendi yan ekseninde
       this.sahne.add(kap);
-      g = { tur: h.tur, model, isk, kap, govde, cizgi, poz: pozKur(model, tohum), solgun: h.solgun };
+      g = { tur: h.tur, model, isk, kap, govde, cizgi, poz: pozKur(model, tohum), solgun: h.solgun, atki };
       g.poz.z = kap.position.z;
       g.poz.donY = h.yon * 0.45;
       this.gorseller.set(h.kisi, g);
     }
-    if (g.solgun !== h.solgun) {
-      g.govde.material = h.solgun ? this.mlz.solgun : this.mlz.govde;
+    const atki = takiliAtki(h);
+    if (g.solgun !== h.solgun || g.atki !== atki) {
+      g.govde.material = this.govdeMalzemesi(h.solgun, atki);
       g.solgun = h.solgun;
+      g.atki = atki;
     }
     return g;
+  }
+
+  private govdeMalzemesi(solgun: boolean, atki: Atki | null): MeshToonMaterial {
+    if (!atki) return solgun ? this.mlz.solgun : this.mlz.govde;
+    const anahtar = `${atki}|${solgun ? 1 : 0}`;
+    let m = this.atkiMalzemeleri.get(anahtar);
+    if (!m) {
+      m = this.mlz.atkili(solgun, atkiRenkleri(atki));
+      this.atkiMalzemeleri.set(anahtar, m);
+    }
+    return m;
   }
 
   // ------------------------------------------------------------------------------------------------ top

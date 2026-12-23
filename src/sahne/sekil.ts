@@ -2,6 +2,7 @@
 // her parça kendi kemiğine %100 bağlanır (katı deri). Böylece bir hayvan = bir çizim çağrısı (+ dış çizgi).
 
 import {
+  BoxGeometry,
   BufferAttribute,
   BufferGeometry,
   CapsuleGeometry,
@@ -94,6 +95,12 @@ export class Insaatci {
     const [w] = KATMAN[ayr];
     this.ekle(new CylinderGeometry(rb, ra, uz, w, 1, true), kemik, yonluMatris(a, b), boya);
     this.elipsoit(kemik, b, new Vector3(rb, rb, rb), boya, "ince");
+  }
+
+  /** a'dan b'ye yassı kutu (atkı ucu): en genişlik (X), kalin kalınlık (Z). a→b yukarı doğru olmalı (yüz öne baksın). */
+  kutu(kemik: number, a: Vector3, b: Vector3, en: number, kalin: number, boya: Boya): void {
+    const m = yonluMatris(a, b).multiply(new Matrix4().makeScale(en, a.distanceTo(b), kalin));
+    this.ekle(new BoxGeometry(1, 1, 1), kemik, m, boya);
   }
 
   /** Yay (göz kapağı ‿, mutlu göz ^, halka). merkez, yarıçap, kalınlık, yay açısı, dönüş. */

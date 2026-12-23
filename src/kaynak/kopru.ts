@@ -3,6 +3,7 @@
 //
 // Üst pencere:  iframe.contentWindow.postMessage({ tipis: 1, olay: { tip: "mesaj", … } }, "https://tipis…")
 
+import { atkiSecimiMi } from "../cekirdek/atki";
 import { simgelerOku } from "../cekirdek/simge";
 import { evreMi, turMu, type KaynakOlayi } from "../cekirdek/tipler";
 import type { Kaynak, Yayinci } from "./tipler";
@@ -38,7 +39,7 @@ export function olayOku(v: unknown): KaynakOlayi | null {
     case "hayvan": {
       const b = o.bilgi as Record<string, unknown> | undefined;
       if (!b || !metin(b.kisi, 64) || !turMu(b.tur) || !evreMi(b.evre)) return null;
-      return { tip: "hayvan", bilgi: { kisi: b.kisi, tur: b.tur, evre: b.evre, solgun: b.solgun === true } };
+      return { tip: "hayvan", bilgi: { kisi: b.kisi, tur: b.tur, evre: b.evre, solgun: b.solgun === true, ...(atkiSecimiMi(b.atki) ? { atki: b.atki } : {}) } };
     }
   }
   return null;

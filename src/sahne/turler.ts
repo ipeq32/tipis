@@ -1,17 +1,28 @@
-// 29 tür (Lumni'nin 28'i + fok), tek iskeletin parametre farkları. Renkler sRGB hex. Lumni'deki türlerin ADI ve SİMGESİ ortaktır; çizim
+// 36 tür (Lumni'nin 28'i + Tıpış'a özgü fok, kuşlar ve kurt), tek iskeletin parametre farkları. Kuşlarda kollar kanat, ağız gaga,
+// ayaklar ince kuş ayağıdır (yine aynı iskelet: kanatlar kol kemiğiyle çırpar). Renkler sRGB hex. Lumni'deki türlerin ADI ve SİMGESİ ortaktır; çizim
 // tamamen bu dosyadan üretilir (Lumni'nin kendi modelleri burada yok, kullanılmaz).
 
 import type { Tur } from "../cekirdek/tipler";
 
 export type KulakTipi = "sivri" | "yuvarlak" | "uzun" | "sarkik" | "yan" | "yaprak" | "kucuk" | "kabarik" | "yok";
-export type AgizTipi = "kisa" | "uzun" | "sivri" | "domuz" | "genis" | "kucuk";
-export type KuyrukTipi = "ince" | "kabarik" | "pamuk" | "kivrik" | "puskul" | "sac" | "kisa" | "yuzgec" | "yok";
+export type AgizTipi = "kisa" | "uzun" | "sivri" | "domuz" | "genis" | "kucuk" | "gaga";
+export type KuyrukTipi = "ince" | "kabarik" | "pamuk" | "kivrik" | "puskul" | "sac" | "kisa" | "yuzgec" | "tuy" | "yok";
 export type Ek =
   | "yele" | "atYele" | "percem" | "boynuz" | "tekBoynuz" | "geyikBoynuz" | "hortum" | "fildisi" | "altDis"
   | "burunBoynuz" | "kirmiziBurun" | "sakal" | "kas" | "yun" | "pence" | "halka" | "tavsanDis" | "biyik"
   | "gozYama" | "maske" | "yuzMaske" | "tembelMaske" | "buyukBurun" | "kulakPuskul"
   /** Eller ve ayaklar yüzgeç (fok). */
-  | "yuzgec";
+  | "yuzgec"
+  /** Kollar kanat (kuşlar). */
+  | "kanat"
+  /** İnce bacak + üç parmak (kuşlar). */
+  | "kusAyagi"
+  /** Gaganın ucu aşağı kıvrık (yırtıcılar, papağan). */
+  | "kancaGaga"
+  /** Gözün arkasında renkli halka (baykuş). */
+  | "gozHalka"
+  /** Başın tepesinde tüy perçemi. */
+  | "tepeTuy";
 
 export interface Desen {
   tip: "cizgi" | "benek" | "halkaKuyruk";
@@ -45,6 +56,16 @@ export interface TurTanimi {
   boynuz?: string;
   boynuzBoy?: number;
   toynak?: boolean;
+  /** Başın rengi gövdeden farklıysa (kartalın beyaz başı). */
+  basKurk?: string;
+  /** Gaga rengi (agiz «gaga»). */
+  gaga?: string;
+  gagaBoy?: number;
+  /** Kanat ve kanat ucu tüyleri. */
+  kanat?: string;
+  kanatUc?: string;
+  /** Göz halkası rengi (gozHalka). */
+  gozHalka?: string;
 }
 
 const KOYU = "#2B2026";
@@ -169,5 +190,43 @@ export const TUR_TANIMLARI: Record<Tur, TurTanimi> = {
   tembel: {
     ad: "Tembel hayvan", kurk: "#B49A7B", karin: "#E6D6BF", ag: "#EDE0CC",
     kulak: "yok", agiz: "kucuk", kuyruk: "yok", ekler: ["yuzMaske", "tembelMaske", "pence"],
+  },
+  // --- Tıpış'a özgü (Lumni'de yok): yalnız «!hayvan» ile seçilir.
+  kartal: {
+    ad: "Kartal", kurk: "#5C3B27", karin: "#6E4831", ag: "#F7F4EE", basKurk: "#F7F4EE", ic: "#F7F4EE",
+    gaga: "#FFC42E", gagaBoy: 1.1, ayak: "#FFC42E", kanat: "#4E321F", kanatUc: "#36231A",
+    kulak: "yok", agiz: "gaga", kuyruk: "tuy", kuyrukRenk: "#F7F4EE", ekler: ["kanat", "kusAyagi", "kancaGaga", "kas"],
+  },
+  serce: {
+    ad: "Serçe", kurk: "#A26A42", karin: "#EBDCC3", ag: "#EFE4D2", basKurk: "#8C8A86", ic: "#EBDCC3",
+    gaga: "#4A3F3B", gagaBoy: 0.75, ayak: "#C8957A", kanat: "#8A5733", kanatUc: "#5C3A22",
+    kulak: "yok", agiz: "gaga", kuyruk: "tuy", kuyrukBoy: 0.8, kuyrukRenk: "#6E4428",
+    desen: [{ tip: "benek", renk: "#6E4428", siklik: 7 }], ekler: ["kanat", "kusAyagi"],
+  },
+  kanarya: {
+    ad: "Kanarya", kurk: "#FFD43B", karin: "#FFEB8C", ag: "#FFE36A", ic: "#FFEB8C",
+    gaga: "#F4A259", gagaBoy: 0.8, ayak: "#F2B3A0", kanat: "#F7C52B", kanatUc: "#E3A91A",
+    kulak: "yok", agiz: "gaga", kuyruk: "tuy", kuyrukBoy: 0.9, kuyrukRenk: "#F4C01E", ekler: ["kanat", "kusAyagi", "tepeTuy"],
+  },
+  baykus: {
+    ad: "Baykuş", kurk: "#8B6446", karin: "#E9D3AE", ag: "#EFDDBE", ic: "#E9D3AE", kulakRenk: "#6E4C33",
+    gaga: "#5E524A", gagaBoy: 0.7, ayak: "#D9BC8E", kanat: "#76533A", kanatUc: "#59402C", gozHalka: "#FFC23A",
+    kulak: "sivri", kulakBoy: 0.6, agiz: "gaga", kuyruk: "tuy", kuyrukBoy: 0.7,
+    desen: [{ tip: "benek", renk: "#EAD6B5", siklik: 9 }], ekler: ["kanat", "kusAyagi", "kancaGaga", "gozHalka", "yuzMaske"],
+  },
+  penguen: {
+    ad: "Penguen", kurk: "#2B2B36", karin: "#FFFFFF", ag: "#FFFFFF", ic: "#FFFFFF",
+    gaga: "#FF9A2E", gagaBoy: 0.9, ayak: "#FF9A2E", kanat: "#2B2B36", kanatUc: "#22222B",
+    govde: [1.12, 1.05], kulak: "yok", agiz: "gaga", kuyruk: "kisa", ekler: ["kanat", "kusAyagi", "yuzMaske"],
+  },
+  papagan: {
+    ad: "Papağan", kurk: "#E23B2E", karin: "#F0563F", ag: "#FFF6EE", ic: "#FFF6EE",
+    gaga: "#F2EADB", gagaBoy: 1.05, ayak: "#8E8A8C", kanat: "#2E7FD9", kanatUc: "#FFC928",
+    kulak: "yok", agiz: "gaga", kuyruk: "tuy", kuyrukBoy: 1.5, kuyrukRenk: "#E23B2E", kuyrukUc: "#2E7FD9",
+    ekler: ["kanat", "kusAyagi", "kancaGaga", "yuzMaske"],
+  },
+  kurt: {
+    ad: "Kurt", kurk: "#8D939B", karin: "#EEEBE6", ag: "#EEEBE6", ic: "#D9C9C4", burun: "#2B2026",
+    kulak: "sivri", kulakBoy: 1.05, agiz: "sivri", agizBoy: 1.05, kuyruk: "kabarik", kuyrukBoy: 1.05, kuyrukUc: "#5E636A",
   },
 };

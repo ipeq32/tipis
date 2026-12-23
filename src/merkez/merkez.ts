@@ -11,13 +11,14 @@ import { SsnKaynak, SSN_ANAHTAR_BICIMI, bellekHafizasi, ssnKanali, type HayvanHa
 import { SsnOturumKaynak, ssnOturumu } from "../kaynak/ssnOturum";
 import { TwitchKaynak, twitchKanali } from "../kaynak/twitch";
 import { YoutubeKaynak, youtubeHedefi } from "../kaynak/youtube";
+import { ATKI_RENKLERI, atkiMi, type Atki } from "../cekirdek/atki";
 import type { HayvanBilgisi, KaynakOlayi } from "../cekirdek/tipler";
 import type { BaglantiDurumu, Kaynak } from "../kaynak/tipler";
 
 export type { BaglantiDurumu } from "../kaynak/tipler";
 export type { HayvanHafizasi, HayvanKaydi } from "../kaynak/ssn";
 export type { LumniOturumu } from "../kaynak/lumniOturum";
-export { SSN_ANAHTAR_BICIMI, oturumGecerliMi, ssnKanali, ssnOturumu, twitchKanali, youtubeHedefi };
+export { ATKI_RENKLERI, SSN_ANAHTAR_BICIMI, atkiMi, oturumGecerliMi, ssnKanali, ssnOturumu, twitchKanali, youtubeHedefi };
 
 /** Giriş penceresinden gelen oturumu hemen tazele (Tıpış tek sahibi olur); düşükse hata fırlatır. */
 export async function lumniOturumuDogrula(o: LumniOturumu, getir?: typeof fetch): Promise<LumniOturumu> {
@@ -144,6 +145,30 @@ export class Merkez {
   /** Lumni oturumunun tek okuyucusu: merkez yeniden başlasa da korunur (tazelenen jeton kaybolmasın). */
   private okuyucu: { surum: number; o: LumniOkuyucu } | null = null;
   private lumniKaydet: ((o: LumniOturumu | null) => void) | null = null;
+  /** Yayıncının seçtiği kanal atkısı: kendi atkısını seçmemiş herkes bunu takar. */
+  private kanalAtkisi: Atki | null = null;
+
+  /**
+   * Kanal atkısını değiştir (ayarlar). Kaynaklar yeniden başlamaz: sahnedeki herkesin hayvan bilgisi yeni atkıyla
+   * yeniden yollanır.
+   */
+  atkiAyarla(atki: string | null): void {
+    const yeni = atkiMi(atki) ? atki : null;
+    if (yeni === this.kanalAtkisi) return;
+    this.kanalAtkisi = yeni;
+    const simdi = Date.now();
+    for (const { bilgi, zaman } of this.hayvanlar.values()) {
+      if (simdi - zaman >= HATIRA_MS || bilgi.atki !== undefined) continue; // kendi seçimi olanınki değişmez
+      for (const d of this.dinleyiciler) d.olay({ tip: "hayvan", bilgi: this.giyindir(bilgi) });
+    }
+  }
+
+  /** Sahneye giden bilgi: kişinin atkısı; seçmediyse kanalınki; «yok» dediyse atkısız. */
+  private giyindir(b: HayvanBilgisi): HayvanBilgisi {
+    const { atki, ...yalin } = b;
+    const takili = atki === "yok" ? null : atki ?? this.kanalAtkisi;
+    return takili ? { ...yalin, atki: takili } : yalin;
+  }
 
   baslat(a: MerkezAyari): void {
     const oncekiVardi = this.kaynaklar.length > 0;
@@ -244,7 +269,7 @@ export class Merkez {
   dinle(d: Dinleyici): () => void {
     this.dinleyiciler.add(d);
     const simdi = Date.now();
-    for (const { bilgi, zaman } of this.hayvanlar.values()) if (simdi - zaman < HATIRA_MS) d.olay({ tip: "hayvan", bilgi });
+    for (const { bilgi, zaman } of this.hayvanlar.values()) if (simdi - zaman < HATIRA_MS) d.olay({ tip: "hayvan", bilgi: this.giyindir(bilgi) });
     // Son sözler (en yenileri; sahneyi boğmasın)
     const sozler = [...this.sonSoz.values()].filter((s) => simdi - s.zaman < HATIRA_MS).slice(-HATIRA_SAYISI);
     for (const { olay } of sozler) d.olay({ ...olay, gecmis: true });
@@ -276,6 +301,7 @@ export class Merkez {
         break;
     }
     if (Date.now() - this.sonTemizlik > 30_000) this.temizle();
+    if (o.tip === "hayvan") o = { tip: "hayvan", bilgi: this.giyindir(o.bilgi) };
     for (const d of this.dinleyiciler) d.olay(o);
   }
 

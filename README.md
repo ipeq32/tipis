@@ -53,17 +53,23 @@ Windows, macOS ve deb henüz denenmedi.
 
 ## Hayvanlar
 
-29 tür (ayı, kedi, domuz, tavşan, sincap, köpek, kaplan, panda, aslan, tilki, inek, rakun, maymun, geyik, fil, su aygırı,
-boğa, koala, at, gergedan, zebra, tek boynuz, koyun, buldok, ren geyiği, terrier, eşek, tembel hayvan, fok balığı), dört
-evre (yavru, küçük, genç, olgun). Hepsi **koddan üretilir** (`src/sahne/`): tek iskelet, tür başına parametreler. İlk 28'i
-Lumni'nin türleri; fok balığı yalnız Tıpış'ta. Bütün liste resimleriyle: [tipis.kshup.com/hayvanlar](https://tipis.kshup.com/hayvanlar).
+36 tür (ayı, kedi, domuz, tavşan, sincap, köpek, kaplan, panda, aslan, tilki, inek, rakun, maymun, geyik, fil, su aygırı,
+boğa, koala, at, gergedan, zebra, tek boynuz, koyun, buldok, ren geyiği, terrier, eşek, tembel hayvan, fok balığı, kartal,
+serçe, kanarya, baykuş, penguen, papağan, kurt), dört evre (yavru, küçük, genç, olgun). Hepsi **koddan üretilir**
+(`src/sahne/`): tek iskelet, tür başına parametreler; model dosyası yok. Kuşlarda kollar kanat (el sallayınca çırpar),
+ağız gaga, ayaklar ince kuş ayağı. İlk 28'i Lumni'nin türleri; fok balığı, kuşlar ve kurt yalnız Tıpış'ta. Bütün liste
+resimleriyle: [tipis.kshup.com/hayvanlar](https://tipis.kshup.com/hayvanlar).
 
 - Kişinin ilk sözünde hayvanı kimliğinden sabit bir türle gelir (Lumni'nin 28 türünden; yeni tür eklenince kimsenin
   hayvanı değişmez); sohbete `!hayvan kedi` yazarak türünü kendisi seçer. `!hayvan` tek başına ya da olmayan bir tür
   yazılırsa hayvanın balonu listenin adresini söyler.
 - **Yazdıkça büyür:** 5 sözde küçük, 20 sözde genç, 60 sözde olgun. Satın alınmaz, sohbetle kazanılır.
-- Seçilen tür ve söz sayısı, kişinin platformdaki kimliğiyle bu bilgisayarda (`hayvanlar.json`) tutulur; sohbet metni
-  hiçbir yere yazılmaz.
+- **Forma renkli atkı:** `!atkı sarı kırmızı` hayvanın boynuna iki renkli çizgili (tek renk de olur) atkı takar,
+  `!atkı yok` çıkarır. Yayıncı ayarlardaki «Kanal atkısı»ndan kanalın renklerini seçerse kendi atkısını seçmemiş herkes
+  onu takar. Yalnız renk adları (sarı, kırmızı, siyah, beyaz, lacivert, mavi, bordo, yeşil, turuncu, mor, pembe, gri);
+  takım adı, arma ya da logo yok. Ücretsizdir, hiçbir üstünlük vermez.
+- Seçilen tür, atkı ve söz sayısı, kişinin platformdaki kimliğiyle bu bilgisayarda (`hayvanlar.json`) tutulur; sohbet
+  metni hiçbir yere yazılmaz.
 - Lumni'nin bağlantı ucu kişinin Lumni'deki yumurta hayvanını göndermediği için o hayvanlar gösterilemiyor.
 
 ## Sohbet komutları
@@ -71,6 +77,7 @@ Lumni'nin türleri; fok balığı yalnız Tıpış'ta. Bütün liste resimleriyl
 | Komut | Ne olur |
 |---|---|
 | `!hayvan kedi` | Hayvanının türünü seçer (Türkçe adla: `!hayvan ren geyiği`, `!hayvan su aygırı`). |
+| `!atkı sarı kırmızı` | Boynuna iki renkli atkı takar (`!atkı yeşil` tek renk, `!atkı yok` çıkarır, `!atkı` renkleri söyler). |
 | `!zıpla` | Hayvanın zıplar. |
 | `!dans` | Dans eder, notalar uçuşur. Üç kişi aynı anda dans edince parti. |
 | `!takla` | Havada takla atar. |
@@ -105,7 +112,9 @@ takar. İki kişi birbirini `@ad` ile andıkça hayvanları buluşur; ikram eden
 Hedef: işlemcinin en çok %5'i, belleğin çok küçük bir kısmı. Bunun için:
 
 - Kare hızı sahneye göre değişir: hareket varken 30, durgunken 15, herkes uyurken 5, sahne boşken hiç çizilmez.
-- Bir hayvan 2 çizim çağrısıdır (gövde + dış çizgi); aynı türün geometrisi paylaşılır.
+- Bir hayvan 2 çizim çağrısıdır (gövde + dış çizgi); aynı türün geometrisi paylaşılır. Atkı bu iki çağrının içindedir:
+  türün geometrisinde ~690 köşe, rengini gövde malzemesi verir (sahnede görülen her atkı rengi için bir malzeme,
+  gölgelendirici programı ortak); atkısız hayvanda atkı kemiği sıfıra ölçeklenir.
 - Parçacıklar ve balonlar sürekli CSS animasyonu kullanmaz.
 
 Ölçüm `node scripts/olc.mjs` ile yapılır: şerit gerçek ekranda açılır, Electron'un bütün süreçleri (ana, çizim, GPU,

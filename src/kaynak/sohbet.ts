@@ -3,6 +3,7 @@
 //   sabit (kişi «!hayvan kedi» ile değiştirir), evresi yazdıkça büyür. Kazanılır, satın alınmaz. Seçilen tür ve söz sayısı
 //   yerelde (HayvanHafizasi) tutulur; sohbet metni diske yazılmaz.
 
+import { atkiKomutu, atkiSecimiMi, type AtkiSecimi } from "../cekirdek/atki";
 import { ozet } from "../cekirdek/rastgele";
 import { EN_COK_SIMGE, type Simge } from "../cekirdek/simge";
 import { LUMNI_TURLERI, type Evre, type Tur } from "../cekirdek/tipler";
@@ -14,6 +15,8 @@ export interface HayvanKaydi {
   tur?: Tur;
   /** Gördüğümüz söz sayısı (evre buna göre). */
   sayi: number;
+  /** «!atkı» ile seçtiği atkı ya da «yok» (yoksa kanalın atkısı takılır). */
+  atki?: AtkiSecimi;
 }
 
 export interface HayvanHafizasi {
@@ -65,7 +68,10 @@ export interface Satir {
   simgeler?: Simge[];
 }
 
-export type Hayvan = { tur: Tur; evre: Evre; solgun: boolean };
+export type Hayvan = { tur: Tur; evre: Evre; solgun: boolean; atki?: AtkiSecimi };
+
+/** Hafızadan okunan atkı seçimi (dosya elle bozulmuş olabilir: geçersizi yok sayar). */
+const atkiSecimi = (k: HayvanKaydi): { atki?: AtkiSecimi } => (atkiSecimiMi(k.atki) ? { atki: k.atki } : {});
 
 const EN_COK_KISI = 3000;
 /**
@@ -97,7 +103,8 @@ export class Suru {
     const once = this.gonderilen.get(kisi);
     // En son yazan sona; kalabalık yayında tablo sınırlı kalır (çıkarılan çoktan sahneden ayrılmıştır, yazarsa yeniden iner).
     const simdi = Date.now();
-    const ayni = once && once.tur === h.tur && once.evre === h.evre && once.solgun === h.solgun && simdi - once.zaman < TAZELE_MS;
+    const ayni =
+      once && once.tur === h.tur && once.evre === h.evre && once.solgun === h.solgun && once.atki === h.atki && simdi - once.zaman < TAZELE_MS;
     this.gonderilen.delete(kisi);
     this.gonderilen.set(kisi, { ...h, zaman: ayni ? once.zaman : simdi });
     if (this.gonderilen.size > EN_COK_KISI) this.gonderilen.delete(this.gonderilen.keys().next().value as string);
@@ -105,13 +112,20 @@ export class Suru {
     this.yay()?.({ tip: "hayvan", bilgi: { kisi, ...h } });
   }
 
+  /** Kişinin gerçek (Lumni) hayvanı + kendi seçtiği atkı. */
+  gercekle(kisi: string, h: Hayvan, k: HayvanKaydi = this.hafiza.oku(kisi) ?? { sayi: 0 }): Hayvan {
+    const { atki: _, ...yalin } = h;
+    return { ...yalin, ...atkiSecimi(k) };
+  }
+
   atanmis(kisi: string, k: HayvanKaydi = this.hafiza.oku(kisi) ?? { sayi: 0 }): Hayvan {
-    return { tur: turSec(kisi, k.tur), evre: evreHesapla(k.sayi), solgun: false };
+    return { tur: turSec(kisi, k.tur), evre: evreHesapla(k.sayi), solgun: false, ...atkiSecimi(k) };
   }
 
   /**
    * Satırı sahneye yolla.
-   * @param gercek kişinin kendi (Lumni) hayvanı; varsa atanmışın yerine iner, «!hayvan» ona işlemez.
+   * @param gercek kişinin kendi (Lumni) hayvanı; varsa atanmışın yerine iner, «!hayvan» ona işlemez («!atkı» işler: atkı
+   *   kişinin kendi süsüdür, hayvanını değiştirmez).
    * @param yalnizSahipler gerçek hayvanı olmayanın hiçbir şeyi inmez (söz sayısı yine tutulur).
    */
   isle(o: Satir, gercek: Hayvan | null = null, yalnizSahipler = false): void {
@@ -122,10 +136,13 @@ export class Suru {
       kayit.sayi += 1;
       const secim = hayvanKomutu(o.metin);
       if (secim && !gercek) kayit.tur = secim;
+      const atki = atkiKomutu(o.metin);
+      if (atki?.tip === "atki") kayit.atki = atki.atki;
+      else if (atki?.tip === "yok") kayit.atki = "yok";
       this.hafiza.yaz(o.kisi, kayit);
     }
     if (!gercek && yalnizSahipler) return;
-    this.hayvanYolla(o.kisi, gercek ?? this.atanmis(o.kisi, kayit));
+    this.hayvanYolla(o.kisi, gercek ? this.gercekle(o.kisi, gercek, kayit) : this.atanmis(o.kisi, kayit));
     const ad = o.ad.slice(0, 80);
     if (o.tur === "soz") {
       const id = `${this.onEk}-${++this.n}`;

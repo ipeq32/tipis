@@ -4,6 +4,7 @@
 
 import css from "../web/sahne.css?inline";
 import { Dunya } from "../cekirdek/dunya";
+import { atkiKomutu, type Atki } from "../cekirdek/atki";
 import { adEsle, komutOku } from "../cekirdek/metin";
 import { ozet } from "../cekirdek/rastgele";
 import type { KaynakOlayi, Tur } from "../cekirdek/tipler";
@@ -39,8 +40,12 @@ if (kap && webglVar()) {
   const demo = new DemoKaynak({ tohum: 7, kisiSayisi: 7, aralik: az ? 7 : 3.2, oyun: !az, hepsiSelam: false, ilkGecikme: az ? 2 : 4.2 });
   demo.kisiDegistir(0, "Pofi", "panda", 4);
   const kadro = demo.kadro;
+  // Yeni kuşlar ve atkı ilk bakışta görünsün.
+  demo.kisiDegistir(2, kadro[2].ad, "kartal", 4, "siyah-beyaz");
+  demo.kisiDegistir(4, kadro[4].ad, "kanarya", 3, "sari-lacivert");
   const ZIYARETCI_TURLERI: Tur[] = ["kedi", "tilki", "tavsan", "koala", "tekboynuz", "kopek", "aslan", "rakun"];
   let ziyaretciTuru = ZIYARETCI_TURLERI[Math.floor(Math.random() * ZIYARETCI_TURLERI.length)];
+  let ziyaretciAtkisi: Atki | undefined;
 
   const satirlar: HTMLLIElement[] = [];
   function satir(ad: string, metin: string, ben: boolean, kisi: string): void {
@@ -75,10 +80,13 @@ if (kap && webglVar()) {
     if (!metin) return;
     const secim = hayvanKomutu(metin); // «!hayvan kedi»: ziyaretçinin hayvanı o türe döner
     if (secim) ziyaretciTuru = secim;
+    const atki = atkiKomutu(metin); // «!atkı sarı kırmızı»
+    if (atki?.tip === "atki") ziyaretciAtkisi = atki.atki;
+    else if (atki?.tip === "yok") ziyaretciAtkisi = undefined;
     const komut = komutOku(metin);
     const anilan = /@(\S.*)$/u.exec(metin)?.[1];
     const hedef = anilan ? adEsle(anilan, kadro) : null;
-    demo.ziyaretci(metin, SEN, ziyaretciTuru, komut ? null : hedef?.kisi ?? null);
+    demo.ziyaretci(metin, SEN, ziyaretciTuru, komut ? null : hedef?.kisi ?? null, ziyaretciAtkisi);
     if (komut?.ad === "kapis") {
       const rakip = hedef ?? kadro[Math.floor(Math.random() * kadro.length)];
       setTimeout(() => demo.soyle(rakip, "!kabul", null), 1600);

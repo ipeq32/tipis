@@ -1,6 +1,8 @@
 // Malzemeler: oyuncak görünümü için 3 tonlu toon gölgeleme + ters kabuk dış çizgi. Hepsi paylaşılır (hayvan başına
-// malzeme yok): normal, solgun (bakımı aksamış: rengi soluk) ve çizgi.
+// malzeme yok): normal, solgun (bakımı aksamış: rengi soluk) ve çizgi. Atkılı gövde malzemesi atkı RENGİ başına bir
+// tane kurulur (çizici önbellekte tutar); hepsi aynı gölgelendirici programını kullanır, yalnız iki renk değişir.
 
+import { K } from "./yaratik";
 import {
   BackSide,
   CanvasTexture,
@@ -28,19 +30,42 @@ export interface Malzemeler {
   cizgi: MeshBasicMaterial;
   bulut: MeshToonMaterial;
   golge: MeshBasicMaterial;
+  /** Atkılı gövde malzemesi kur (renkler sRGB hex; çizici önbelleğe alır). */
+  atkili(solgun: boolean, renkler: [string, string]): MeshToonMaterial;
+}
+
+/**
+ * Gövde malzemesi. Atkı kemiğine bağlı köşelerde köşe rengi yalnız şerit işaretidir (beyaz: 1. renk, siyah: 2.),
+ * rengi uAtkiA/uAtkiB verir: atkı için hayvan başına geometri ya da çizim çağrısı eklenmez.
+ */
+function govdeMalzemesi(ton: DataTexture, solgun: boolean, renkler?: [string, string]): MeshToonMaterial {
+  const m = new MeshToonMaterial({ vertexColors: true, gradientMap: ton });
+  const a = { value: new Color(renkler?.[0] ?? "#FFFFFF") };
+  const b = { value: new Color(renkler?.[1] ?? "#FFFFFF") };
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uAtkiA = a;
+    s.uniforms.uAtkiB = b;
+    s.vertexShader = s.vertexShader
+      .replace("#include <common>", "#include <common>\nuniform vec3 uAtkiA;\nuniform vec3 uAtkiB;")
+      .replace(
+        "#include <color_vertex>",
+        `#include <color_vertex>\n#if defined( USE_SKINNING ) && defined( USE_COLOR )\n if (abs(skinIndex.x - ${K.atki}.0) < 0.5) vColor.rgb = color.r > 0.5 ? uAtkiA : uAtkiB;\n#endif`,
+      );
+    if (solgun) {
+      s.fragmentShader = s.fragmentShader.replace(
+        "#include <color_fragment>",
+        "#include <color_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114))), 0.62) * 0.92;",
+      );
+    }
+  };
+  m.customProgramCacheKey = () => (solgun ? "tipis-solgun" : "tipis-govde");
+  return m;
 }
 
 export function malzemeleriKur(cizgiKalinligi = 0.012): Malzemeler {
   const ton = tonHaritasi();
-  const govde = new MeshToonMaterial({ vertexColors: true, gradientMap: ton });
-  const solgun = new MeshToonMaterial({ vertexColors: true, gradientMap: ton });
-  solgun.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace(
-      "#include <color_fragment>",
-      "#include <color_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114))), 0.62) * 0.92;",
-    );
-  };
-  solgun.customProgramCacheKey = () => "tipis-solgun";
+  const govde = govdeMalzemesi(ton, false);
+  const solgun = govdeMalzemesi(ton, true);
 
   const cizgi = new MeshBasicMaterial({ color: new Color("#2A1E24"), side: BackSide });
   cizgi.onBeforeCompile = (s) => {
@@ -66,5 +91,5 @@ export function malzemeleriKur(cizgiKalinligi = 0.012): Malzemeler {
   tx.colorSpace = SRGBColorSpace;
   const golge = new MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false });
 
-  return { govde, solgun, cizgi, bulut, golge };
+  return { govde, solgun, cizgi, bulut, golge, atkili: (s, r) => govdeMalzemesi(ton, s, r) };
 }

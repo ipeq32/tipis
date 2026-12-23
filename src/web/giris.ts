@@ -16,6 +16,7 @@ import { Cizici } from "../sahne/cizici";
 import { DemoKaynak } from "../kaynak/demo";
 import type { BaglantiDurumu, Kaynak, Yayinci } from "../kaynak/tipler";
 import { TURLER, turMu, type KaynakOlayi } from "../cekirdek/tipler";
+import { atkiMi } from "../cekirdek/atki";
 import { TUR_TANIMLARI } from "../sahne/turler";
 
 const p = new URLSearchParams(location.search);
@@ -78,7 +79,10 @@ async function kaynakSec(): Promise<Kaynak | null> {
   });
 }
 
-/** ?vitrin: bütün türler yan yana, kıpırdamadan (görsel denetim, site galerisi). ?evre=1..4 · ?poz=alkis (tepki pozları) · ?top */
+/**
+ * ?vitrin: bütün türler yan yana, kıpırdamadan (görsel denetim, site galerisi). ?evre=1..4 · ?poz=alkis (tepki pozları) ·
+ * ?top · ?atki=sari-kirmizi (virgülle birden çok: sırayla dağıtılır)
+ */
 const VITRIN_POZLARI = new Set<string>(["guluyor", "mutlu", "uzgun", "alkis", "el", "esniyor", "kizgin", "dans", "selam", "uyuyor"]);
 function vitrin(): void {
   const evre = Math.min(4, Math.max(1, Number(p.get("evre")) || 4)) as 1 | 2 | 3 | 4;
@@ -86,9 +90,11 @@ function vitrin(): void {
   const secili = (p.get("vitrin") || "").split(",").filter(turMu);
   const liste = secili.length ? secili : [...TURLER];
   const W = dunya.ayar.genislik;
+  const atkilar = (p.get("atki") || "").split(",").filter(atkiMi);
   liste.forEach((tur, i) => {
     const kisi = `vitrin-${tur}`;
-    yay({ tip: "hayvan", bilgi: { kisi, tur, evre, solgun: false } });
+    const atki = atkilar.length ? atkilar[i % atkilar.length] : undefined;
+    yay({ tip: "hayvan", bilgi: { kisi, tur, evre, solgun: false, ...(atki ? { atki } : {}) } });
     yay({ tip: "mesaj", id: kisi, kisi, ad: TUR_TANIMLARI[tur].ad, metin: ".", hedefKisi: null, gecmis: true });
     const h = dunya.hayvanlar.get(kisi);
     if (h) {

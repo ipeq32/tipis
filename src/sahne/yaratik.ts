@@ -3,7 +3,7 @@
 //
 // Sözleşme: model uzayı Y yukarı, yüz +Z, ayak tabanı y = 0, olgun boy ≈ 1.0. Kemik dizini K'daki sırayla.
 
-import { Bone, BufferGeometry, Color, Euler, Matrix4, Skeleton, Vector3 } from "three";
+import { Bone, BufferGeometry, Color, Euler, Matrix4, Quaternion, Skeleton, TorusGeometry, Vector3 } from "three";
 import { basBoyasi, ekleriKur } from "./ekler";
 import { Insaatci, karis, normaleDon, renk, yuzeyNoktasi, type Boya } from "./sekil";
 import { TUR_TANIMLARI, type TurTanimi } from "./turler";
@@ -12,8 +12,10 @@ import type { Evre, Tur } from "../cekirdek/tipler";
 export const K = {
   kok: 0, govde: 1, bas: 2, kulakL: 3, kulakR: 4, kolL: 5, kolR: 6, bacakL: 7, bacakR: 8, kuyruk: 9,
   gozAcik: 10, gozKapali: 11, gozMutlu: 12, gozSersem: 13, agiz: 14, hortum: 15, tac: 16,
+  /** Boyundaki atkı: renkleri gölgelendirici verir (malzeme.ts), atkısızda gizlenir. */
+  atki: 17,
 } as const;
-const EBEVEYN = [-1, 0, 1, 2, 2, 1, 1, 0, 0, 1, 2, 2, 2, 2, 2, 2, 2];
+const EBEVEYN = [-1, 0, 1, 2, 2, 1, 1, 0, 0, 1, 2, 2, 2, 2, 2, 2, 2, 1];
 
 /** Kurulan türün paylaşılan parçaları. */
 export interface TurModeli {
@@ -103,9 +105,18 @@ function kur(tur: Tur, t: TurTanimi): TurModeli {
 
   // --- bacaklar ve ayaklar
   const yuzgec = t.ekler?.includes("yuzgec") ?? false;
+  const kus = t.ekler?.includes("kusAyagi") ?? false;
   for (const [kemik, yan] of [[K.bacakL, 1], [K.bacakR, -1]] as const) {
     const kalca = konumlar[kemik];
     const x = kalca.x;
+    if (kus) {
+      // Kuş: gövdenin altından ince bacak, öne üç parmak, arkaya bir.
+      const bilek = new Vector3(x, 0.03, 0.012);
+      b.kapsul(kemik, new Vector3(x, kalca.y, 0), bilek, 0.028, o.ayak, "ince");
+      for (const dx of [-0.036, 0, 0.036]) b.koni(kemik, bilek, new Vector3(x + dx * 1.2 + yan * 0.006, 0.012, 0.105), 0.019, o.ayak, 0.6);
+      b.koni(kemik, bilek, new Vector3(x, 0.014, -0.06), 0.015, o.ayak, 0.6);
+      continue;
+    }
     b.kapsul(kemik, new Vector3(x, kalca.y + 0.02, 0), new Vector3(x, 0.075, 0.005), 0.07, t.kol ? o.kol : o.desen, "orta");
     if (yuzgec) {
       // Fok: yassı, öne ve dışa açılan arka yüzgeç.
@@ -117,9 +128,22 @@ function kur(tur: Tur, t: TurTanimi): TurModeli {
     }
   }
 
-  // --- kollar
+  // --- kollar (kuşta kanat: kol kemiğine bağlı, el sallayınca çırpar)
+  const kanat = t.ekler?.includes("kanat") ?? false;
   for (const [kemik, yan] of [[K.kolL, 1], [K.kolR, -1]] as const) {
     const omuz = konumlar[kemik];
+    if (kanat) {
+      const kr = renk(t.kanat ?? t.kurk);
+      const uc = renk(t.kanatUc ?? t.kanat ?? t.kurk);
+      const m = omuz.clone().add(new Vector3(yan * 0.035, -0.115, -0.025));
+      const don = new Euler(0.18, 0, yan * 0.2);
+      b.elipsoit(kemik, m, new Vector3(0.042, 0.145, 0.095), kr, "orta", don);
+      for (let i = 0; i < 3; i++) {
+        const p = m.clone().add(new Vector3(yan * (0.03 + i * 0.006), -0.085 - i * 0.022, -0.06 + i * 0.045));
+        b.elipsoit(kemik, p, new Vector3(0.022, 0.07 - i * 0.008, 0.032), uc, "ince", don);
+      }
+      continue;
+    }
     const el = new Vector3(omuz.x + yan * 0.06, omuz.y - 0.15, omuz.z + 0.05);
     b.kapsul(kemik, omuz, el, 0.052, t.kol ? o.kol : o.desen, "orta");
     if (yuzgec) b.elipsoit(kemik, el.clone().add(new Vector3(yan * 0.012, -0.03, 0)), new Vector3(0.03, 0.085, 0.062), o.ayak, "ince", new Euler(0, 0, yan * 0.35));
@@ -135,6 +159,7 @@ function kur(tur: Tur, t: TurTanimi): TurModeli {
   kuyrukKur(b, o, konumlar[K.kuyruk]);
   ekleriKur(b, o, konumlar);
   tacKur(b, o, konumlar[K.tac]);
+  atkiKur(b, o, konumlar);
 
   // Hortum kemiği ağız önünde (ekler kurulduktan sonra konum belli).
   konumlar[K.hortum] = o.agizOn.clone();
@@ -195,8 +220,24 @@ function karinBoyasi(o: Olcu): Boya {
 
 // ------------------------------------------------------------------------------------------------ yüz
 
+/** Kuş gagası: öne sivrilen üst gaga + küçük alt gaga; yırtıcıda ucu aşağı kıvrık. */
+function gagaKur(b: Insaatci, o: Olcu): void {
+  const { basM: M, basR: R, t } = o;
+  const boy = t.gagaBoy ?? 1;
+  const g = renk(t.gaga ?? "#FFB23E");
+  const alt = karis(g, new Color(0x000000), 0.16);
+  const taban = new Vector3(0, M.y - R.y * 0.2, M.z + R.z * 0.86);
+  const uc = taban.clone().add(new Vector3(0, -0.02, 0.13 * boy));
+  b.koni(K.bas, taban, uc, 0.064 * Math.min(1.15, boy), g, 0.72, "orta");
+  b.koni(K.bas, taban.clone().add(new Vector3(0, -0.032, -0.005)), taban.clone().add(new Vector3(0, -0.046, 0.085 * boy)), 0.042 * Math.min(1.15, boy), alt, 0.7, "ince");
+  if (t.ekler?.includes("kancaGaga")) b.koni(K.bas, uc.clone().add(new Vector3(0, 0.012, -0.024)), uc.clone().add(new Vector3(0, -0.045, 0.004)), 0.02, g, 0.8);
+  o.agizOn.copy(uc);
+  o.agizAlt.copy(taban.clone().add(new Vector3(0, -0.03, 0.03)));
+}
+
 function agizKur(b: Insaatci, o: Olcu): void {
   const { basM: M, basR: R, t } = o;
+  if (t.agiz === "gaga") return gagaKur(b, o);
   const boy = t.agizBoy ?? 1;
   let merkez: Vector3;
   let r: Vector3;
@@ -384,8 +425,70 @@ function kuyrukKur(b: Insaatci, o: Olcu, taban: Vector3): void {
         b.elipsoit(K.kuyruk, v(yan * 0.05, -0.2, -0.13), new Vector3(0.055, 0.022, 0.085), o.ayak, "orta", new Euler(0.25, yan * 0.55, 0));
       }
       break;
+    case "tuy": {
+      // Kuş kuyruğu: arkaya ve hafif aşağı açılan yassı tüyler (uzunsa beş, ucu ayrı renk olabilir).
+      const uc = t.kuyrukUc ? renk(t.kuyrukUc) : null;
+      const n = boy >= 1.3 ? 5 : 3;
+      for (let i = 0; i < n; i++) {
+        const a = (i - (n - 1) / 2) * 0.34;
+        const yon = new Vector3(Math.sin(a), -0.42, -Math.cos(a)).normalize();
+        const c = taban.clone().add(new Vector3(0, -0.02, 0)).addScaledVector(yon, 0.085 * boy);
+        const don = new Euler(-0.42, -a, 0);
+        b.elipsoit(K.kuyruk, c, new Vector3(0.036, 0.014, 0.1 * boy), kr, "ince", don);
+        if (uc) b.elipsoit(K.kuyruk, c.clone().addScaledVector(yon, 0.075 * boy), new Vector3(0.032, 0.012, 0.045 * boy), uc, "ince", don);
+      }
+      break;
+    }
     case "yok":
       break;
+  }
+}
+
+// ------------------------------------------------------------------------------------------------ atkı
+
+/**
+ * Boyundaki atkı: gövdenin boyun hizasını saran on iki parçalı halka + göğse sarkan iki uç (beşer şerit) ve püskül
+ * (~690 köşe; atkısız hayvanda kemik sıfıra ölçeklenir, üçgenler çizilmez).
+ * Şeritler ayrı parça (renk köşede karışmasın); köşe rengi yalnız şeridi işaretler (beyaz: 1. renk, siyah: 2. renk),
+ * asıl rengi hayvanın malzemesi verir. Kemik atkısız hayvanda sıfıra ölçeklenir.
+ */
+function atkiKur(b: Insaatci, o: Olcu, konumlar: Vector3[]): void {
+  const { govdeM: G, govdeR: GR, t } = o;
+  const oran = 0.72;
+  const y = G.y + 0.02 + GR.y * oran;
+  const f = Math.sqrt(1 - oran * oran);
+  const pay = t.ekler?.includes("yun") ? 0.07 : 0.02;
+  const rx = GR.x * f + pay;
+  const rz = GR.z * f + pay;
+  const merkez = new Vector3(0, y, G.z);
+  konumlar[K.atki] = merkez.clone();
+  const A = new Color(1, 1, 1);
+  const B = new Color(0, 0, 0);
+  const PARCA = 12;
+  const yay = (Math.PI * 2) / PARCA;
+  const egim = new Quaternion().setFromEuler(new Euler(Math.PI / 2 + 0.14, 0, 0));
+  for (let i = 0; i < PARCA; i++) {
+    const geo = new TorusGeometry(1, 0.27, 6, 2, yay * 1.02);
+    geo.rotateZ(i * yay);
+    b.ekle(geo, K.atki, new Matrix4().compose(merkez, egim, new Vector3(rx, rz, 0.15)), i % 2 ? B : A);
+  }
+  // Uçlar: önde, hafif sağda sarkar (alttan üste kurulur: kutunun yüzü öne baksın).
+  const on = new Vector3(0.045, y - 0.035, G.z + rz * 0.93);
+  const uclar: [Vector3, Vector3, number][] = [
+    [on.clone().add(new Vector3(0.04, -0.2, 0.06)), on.clone(), 0.074],
+    [on.clone().add(new Vector3(-0.06, -0.15, 0.062)), on.clone().add(new Vector3(-0.048, 0, 0.004)), 0.068],
+  ];
+  for (const [alt, ust, en] of uclar) {
+    const SERIT = 5;
+    for (let i = 0; i < SERIT; i++) {
+      const a = alt.clone().lerp(ust, i / SERIT);
+      const c = alt.clone().lerp(ust, (i + 1) / SERIT);
+      b.kutu(K.atki, a, c, en, 0.024, i % 2 ? B : A);
+    }
+    for (const dx of [-0.016, 0.016]) {
+      const p = alt.clone().add(new Vector3(dx, 0.004, 0));
+      b.koni(K.atki, p.clone().add(new Vector3(dx * 0.4, -0.045, 0.004)), p, 0.012, A);
+    }
   }
 }
 

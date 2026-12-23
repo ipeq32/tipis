@@ -89,6 +89,7 @@ const VARSAYILAN = {
   twitch: null, // Twitch kanal adı
   youtube: null, // YouTube kanalı (@ad) ya da yayını (video:KİMLİK)
   guncelleme: { denetle: true, duyurulan: null },
+  atki: null, // kanal atkısı («sari-kirmizi»): kendi atkısını seçmemiş herkes takar
 };
 const DEMO = process.argv.includes("--demo") || process.env.TIPIS_DEMO === "1"; // yalnız geliştirme ve ölçüm
 let klasor = null;
@@ -205,7 +206,11 @@ function hafizaKur() {
     oku: (kisi) => hafizaVeri[kisi],
     yaz: (kisi, k) => {
       delete hafizaVeri[kisi]; // en son görüleni sona al (taşmada en eskiler gider)
-      hafizaVeri[kisi] = { ...(k.tur ? { tur: k.tur } : {}), sayi: k.sayi };
+      hafizaVeri[kisi] = {
+        ...(k.tur ? { tur: k.tur } : {}),
+        sayi: k.sayi,
+        ...(k.atki === "yok" || M?.atkiMi(k.atki) ? { atki: k.atki } : {}),
+      };
       hafizaZamani ??= setTimeout(kaydet, 3000);
     },
     bitir: () => hafizaZamani && (clearTimeout(hafizaZamani), kaydet()),
@@ -424,7 +429,8 @@ let guncelleyici = null;
 
 function ayarGorunumu() {
   return {
-    ayar: { boy: ayar.boy, gorunum: ayar.gorunum, kalite: ayar.kalite },
+    ayar: { boy: ayar.boy, gorunum: ayar.gorunum, kalite: ayar.kalite, atki: M.atkiMi(ayar.atki) ? ayar.atki : null },
+    atkiRenkleri: M.ATKI_RENKLERI,
     guncelleme: { ...(guncelleyici?.durum ?? { durum: "bos", surum: app.getVersion() }), denetle: ayar.guncelleme.denetle !== false },
     anahtar: maskele(anahtar),
     durum: merkez.durum,
@@ -562,6 +568,7 @@ if (KARE) {
     ssnOturum = ssnOku();
     lumniOturum = oturumOku();
     merkez = new M.Merkez();
+    merkez.atkiAyarla(ayar.atki);
     merkez.dinle({ olay: () => {}, durum: () => (menuKur(), ayarDuyur()) });
     merkezBaslat();
 
@@ -571,10 +578,12 @@ if (KARE) {
       const gorunum = GORUNUMLER.includes(yeni?.gorunum) ? yeni.gorunum : ayar.gorunum;
       const kalite = yeni?.kalite === "dusuk" || yeni?.kalite === "yuksek" ? yeni.kalite : ayar.kalite;
       const kimler = yeni?.kimler === "sahipler" || yeni?.kimler === "herkes" ? yeni.kimler : ayar.kimler;
+      const atki = yeni && "atki" in yeni ? (M.atkiMi(yeni.atki) ? yeni.atki : null) : ayar.atki;
       const yeniden = boy !== ayar.boy || kalite !== ayar.kalite;
       const kimlerDegisti = kimler !== ayar.kimler;
-      Object.assign(ayar, { boy, gorunum, kalite, kimler });
+      Object.assign(ayar, { boy, gorunum, kalite, kimler, atki });
       ayarYaz();
+      merkez.atkiAyarla(atki);
       if (yeniden) serit?.webContents.reload();
       if (kimlerDegisti && lumniOturum) merkezBaslat();
       await gorunumUygula();
