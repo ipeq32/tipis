@@ -1,5 +1,5 @@
 const SITE = 'https://tipis.kshup.com';
-const SURUM = '0.6.0';
+const SURUM = '0.7.0';
 const DEPO = 'ipeq32/tipis';
 const github = `https://github.com/${DEPO}`;
 const STORE = 'https://apps.microsoft.com/detail/9N36584GZ6FT';
