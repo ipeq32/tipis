@@ -21,10 +21,12 @@ export interface Poz {
   tohum: number;
   /** Hayvanın şeritteki derinliği (takla sırasında gövde merkezi bunun üstünde kalır). */
   z: number;
+  /** Geçerli bir atkı takılı mı (çizici denetler; değilse atkı kemiği gizlenir). */
+  atkili: boolean;
 }
 
 export function pozKur(m: TurModeli, tohum: number): Poz {
-  return { govdeY: m.konumlar[K.govde].y, donY: 0, kirpmaSonu: 0, sonrakiKirpma: 2 + (tohum % 5), seyirme: 0, tohum: (tohum % 1000) / 160, z: 0 };
+  return { govdeY: m.konumlar[K.govde].y, donY: 0, kirpmaSonu: 0, sonrakiKirpma: 2 + (tohum % 5), seyirme: 0, tohum: (tohum % 1000) / 160, z: 0, atkili: false };
 }
 
 export function canlandir(h: Hayvan, isk: Iskelet, kap: Group, p: Poz, t: number, simdi: number, dt: number): void {
@@ -234,7 +236,7 @@ export function canlandir(h: Hayvan, isk: Iskelet, kap: Group, p: Poz, t: number
   for (const g of [K.gozAcik, K.gozKapali, K.gozMutlu, K.gozSersem]) gizle(k[g], g !== goz);
   k[K.agiz].scale.set(1, agiz, 1);
   gizle(k[K.tac], h.tacSonu <= simdi);
-  gizle(k[K.atki], !h.atki || h.atki === "yok");
+  gizle(k[K.atki], !p.atkili);
 }
 
 function gizle(b: Bone, gizli: boolean): void {

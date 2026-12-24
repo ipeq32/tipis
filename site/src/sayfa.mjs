@@ -316,8 +316,8 @@ export function sayfa(dil) {
         </ul>
         <figure class="atkilar">
           <img src="${kok}img/atkilar.webp" width="720" height="168" loading="lazy" alt="${x('Boyunlarında iki renkli çizgili atkılarla kartal, aslan, kanarya, kedi ve penguen', 'An eagle, a lion, a canary, a cat and a penguin in two-colour striped scarves')}">
-          <figcaption>${x('Takımının renklerini tak: sohbete <code>!atkı sarı kırmızı</code> yaz, hayvanın boynuna atkı gelsin. Yayıncı ayarlardan kanalın atkısını seçerse kendi atkısını seçmeyen herkes onu takar; aynı renkleri takanlar şeritte bir arada görünür. Atkı yalnız renkle seçilir, satın alınmaz.',
-            'Wear your team’s colours: type <code>!atkı sarı kırmızı</code> in chat and a scarf appears on your pet. If the streamer picks a channel scarf in the settings, everyone who hasn’t chosen their own wears it, so fans of the same colours stand out together. Scarves are picked by colour and never sold.')}</figcaption>
+          <figcaption>${x('Takımının renklerini tak: sohbete <code>!atkı sarı kırmızı</code> yaz, hayvanın boynuna atkı gelsin. Yayıncı ayarlardan kanalın atkısını seçerse kendi atkısını seçmeyen herkes onu takar; aynı renkleri takanlar şeritte hemen seçilir. Atkı yalnız renkle seçilir, satın alınmaz.',
+            'Wear your team’s colours: type <code>!atkı sarı kırmızı</code> in chat and a scarf appears on your pet. If the streamer picks a channel scarf in the settings, everyone who hasn’t chosen their own wears it, and fans of the same colours are easy to spot. Scarves are picked by colour and never sold.')}</figcaption>
         </figure>
       </section>
       <section id="komutlar">

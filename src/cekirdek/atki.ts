@@ -1,5 +1,5 @@
 // Forma renkli atkı (kullanıcı 2026-12-24): iki renkli çizgili ya da tek renk. Yalnız renk adları: takım adı, arma, logo
-// yok. Ücretsiz, hiçbir üstünlük vermez; aynı renkleri takanlar şeritte bir arada görünür (aidiyet).
+// yok. Ücretsiz, hiçbir üstünlük vermez; aynı renkleri takanlar şeritte hemen seçilir (aidiyet).
 //   İzleyici: «!atkı sarı kırmızı», «!atkı yok». Yayıncı: ayarlardan kanalın atkısı (izleyici seçmediyse o takılır).
 // Kimlik «sari-kirmizi» biçimindedir; dışarıdan gelen her değer atkiMi ile denetlenir (sahneye serbest yazı gitmez).
 

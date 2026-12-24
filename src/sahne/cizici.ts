@@ -57,8 +57,9 @@ interface Gorsel {
   cizgi: SkinnedMesh | null;
   poz: Poz;
   solgun: boolean;
-  /** Takılı atkı (yoksa null). */
+  /** Takılı atkı (yoksa null) ve hayvandan gelen ham değer (her karede yeniden denetlenmesin). */
   atki: Atki | null;
+  atkiHam: Hayvan["atki"];
 }
 
 /** Hayvanın takılı atkısı: geçerli değilse ya da «yok»sa null. */
@@ -319,16 +320,25 @@ export class Cizici {
       kap.position.z = ((tohum % 1000) / 1000 - 0.5) * 0.9;
       kap.rotation.order = "YXZ"; // takla: önce yana dön, sonra kendi yan ekseninde
       this.sahne.add(kap);
-      g = { tur: h.tur, model, isk, kap, govde, cizgi, poz: pozKur(model, tohum), solgun: h.solgun, atki };
+      g = { tur: h.tur, model, isk, kap, govde, cizgi, poz: pozKur(model, tohum), solgun: h.solgun, atki, atkiHam: h.atki };
       g.poz.z = kap.position.z;
+      g.poz.atkili = atki !== null;
       g.poz.donY = h.yon * 0.45;
       this.gorseller.set(h.kisi, g);
     }
-    const atki = takiliAtki(h);
-    if (g.solgun !== h.solgun || g.atki !== atki) {
-      g.govde.material = this.govdeMalzemesi(h.solgun, atki);
+    let yenile = g.solgun !== h.solgun;
+    if (g.atkiHam !== h.atki) {
+      g.atkiHam = h.atki;
+      const atki = takiliAtki(h);
+      if (atki !== g.atki) {
+        g.atki = atki;
+        g.poz.atkili = atki !== null;
+        yenile = true;
+      }
+    }
+    if (yenile) {
+      g.govde.material = this.govdeMalzemesi(h.solgun, g.atki);
       g.solgun = h.solgun;
-      g.atki = atki;
     }
     return g;
   }
