@@ -142,6 +142,17 @@ Tepkiler ve ifadeler ölçülebilir bir yük eklemedi: farklar aynı derlemenin 
 yoğun sahne %4.2–5.4). Kalabalık sahnede tek çekirdek ölçüsüyle %5'in üstüne çıkılıyor; bütün işlemcinin %0.25'inin
 altında. İfade ölçümü sayfanın kendi hareketli resmiyle yapıldı (`?simge`), ağdan resim indirmeden.
 
+**2026-12-24, aynı makine, yedi yeni tür ve atkı eklendikten sonra** (eski ve yeni derleme sırayla üçer kez, 30'ar sn,
+makine boştayken; yeni derlemede demo kişilerin üçte biri atkılı):
+
+| Senaryo | Tek çekirdeğin %'si | Bütün işlemcinin %'si | Bellek (PSS) |
+|---|---|---|---|
+| Yoğun, eski derleme | 2.92 · 2.78 · 3.05 (ortanca 2.92) | 0.087–0.095 | ~350–490 MB |
+| Yoğun, yeni derleme | 2.65 · 2.62 · 2.62 (ortanca 2.62) | 0.082–0.083 | ~405–480 MB |
+
+Yeni türler ve atkı ölçülebilir bir yük eklemedi. Bu turda ölçüm aracı kare hızını okuyamadı (hata ayıklama kanalı
+bağlantıyı kapatıyor, iki derlemede de); çizim ve GPU süreçlerinin işlemci payı önceki ölçümlerle aynı düzende.
+
 - **İşlemci:** uygulamanın kendi seçtiği GPU yolunda (Linux'ta tümleşik GPU sürücüsü, Mesa) tek çekirdeğin %4.1–4.5'i
   (birkaç ölçüm). Aynı makinede GPU yolunu zorla değiştirince (yalnız ayrık NVIDIA ya da yalnız Radeon) yoğun sahne tek
   çekirdeğin ~%12'sine çıktı: tek çekirdek ölçüsüyle %5 her makinede tutmayabilir. Bütün işlemci ölçüsüyle (Görev
