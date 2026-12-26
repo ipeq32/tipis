@@ -163,6 +163,14 @@ export class Merkez {
     }
   }
 
+  /**
+   * Yayıncının partisi (tepsideki «Parti başlat»): her platformda çalışır; Lumni ve Kick (SSN) yayıncıyı işaretlemediği
+   * için oralarda «!parti» yalnız yazanın hayvanını dans ettirir. Sıklığı sahne sınırlar; sonradan açılan sayfaya yollanmaz.
+   */
+  partiBaslat(): void {
+    this.dagit({ tip: "parti" });
+  }
+
   /** Sahneye giden bilgi: kişinin atkısı; seçmediyse kanalınki; «yok» dediyse atkısız. */
   private giyindir(b: HayvanBilgisi): HayvanBilgisi {
     const { atki, ...yalin } = b;

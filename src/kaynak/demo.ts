@@ -1,6 +1,7 @@
 // Demo kaynağı: Lumni'ye bağlanmadan bir akşam sohbeti oynatır (geliştirme, site, ölçüm, OBS önizlemesi).
 // Kişiler uydurmadır ve böyle görünür; gerçek bir kanal gibi sunulmaz.
 
+import { komutOku } from "../cekirdek/metin";
 import type { Atki } from "../cekirdek/atki";
 import { aralik, sec, tohumlu, type Rastgele } from "../cekirdek/rastgele";
 import type { Simge } from "../cekirdek/simge";
@@ -45,6 +46,8 @@ export interface DemoAyar {
   ilkGecikme: number;
   /** Sözlerin yarısına hareketli bir ifade ekle (yalnız ölçüm: ifadelerin işlemci yükü). */
   simge: boolean;
+  /** Bu kadar saniyede bir yayıncı partisi (0: yok; ölçüm: partinin işlemci yükü). */
+  parti: number;
 }
 
 export class DemoKaynak implements Kaynak {
@@ -55,9 +58,10 @@ export class DemoKaynak implements Kaynak {
   private yay: Yayinci | null = null;
   private n = 0;
   private sonKonusan: Kisi | null = null;
+  private partiZamani: ReturnType<typeof setInterval> | null = null;
 
   constructor(ayar: Partial<DemoAyar> = {}) {
-    this.ayar = { tohum: 42, kisiSayisi: 8, aralik: 2.4, oyun: true, hepsiSelam: false, ilkGecikme: 0.4, simge: false, ...ayar };
+    this.ayar = { tohum: 42, kisiSayisi: 8, aralik: 2.4, oyun: true, hepsiSelam: false, ilkGecikme: 0.4, simge: false, parti: 0, ...ayar };
     this.rnd = tohumlu(this.ayar.tohum);
     for (let i = 0; i < this.ayar.kisiSayisi; i++) {
       this.kisiler.push({
@@ -80,20 +84,27 @@ export class DemoKaynak implements Kaynak {
       this.kisiler.forEach((k, i) => setTimeout(() => this.soyle(k, sec(this.rnd, SOZLER), null), (i / this.kisiler.length) * 3000));
       this.sira(3 + this.ayar.aralik);
     } else this.sira(this.ayar.ilkGecikme);
+    if (this.ayar.parti > 0) this.partiZamani = setInterval(() => this.yay?.({ tip: "parti" }), this.ayar.parti * 1000);
   }
 
   durdur(): void {
     if (this.zamanlayici) clearTimeout(this.zamanlayici);
+    if (this.partiZamani) clearInterval(this.partiZamani);
     this.zamanlayici = null;
+    this.partiZamani = null;
     this.yay = null;
   }
 
-  /** Ziyaretçinin kendi sözü (site demosu): «Sen» adıyla, kendi hayvanıyla. */
+  /**
+   * Ziyaretçinin kendi sözü (site demosu): «Sen» adıyla, kendi hayvanıyla. Sitede yayıncı ziyaretçidir: «!parti»si
+   * bütün sürüyü dans ettirir.
+   */
   ziyaretci(metin: string, ad = "Sen", tur: Tur = "kedi", hedefKisi: string | null = null, atki?: Atki): void {
     const yay = this.yay;
     if (!yay || !metin.trim()) return;
     yay({ tip: "hayvan", bilgi: { kisi: "ziyaretci", tur, evre: 3, solgun: false, ...(atki ? { atki } : {}) } });
     this.soyle({ kisi: "ziyaretci", ad }, metin, hedefKisi);
+    if (komutOku(metin)?.ad === "parti") this.yay?.({ tip: "parti" });
   }
 
   /** Kadrodaki bir kişiyi yeniden adlandır/türünü değiştir (site: Pofi'yi panda yap). Başlatmadan önce çağır. */

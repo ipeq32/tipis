@@ -64,7 +64,12 @@ export type KaynakOlayi =
   /** Kişi yayından çıktı: hayvanı (kapışmada değilse) yürüyerek sahneden ayrılır. */
   | { tip: "ayrildi"; kisi: string }
   | { tip: "catladi"; kisi: string; ad: string }
-  | { tip: "buyudu"; kisi: string; ad: string };
+  | { tip: "buyudu"; kisi: string; ad: string }
+  /**
+   * Yayıncının partisi: yayıncı «!parti» yazdı (platform yayıncıyı kendisi işaretler: Twitch, YouTube) ya da tepsideki
+   * «Parti başlat»a bastı. Sahnedeki herkes dans eder, konfeti yağar, havai fişek patlar.
+   */
+  | { tip: "parti" };
 
 /** Sahnede bir şey olduğunda çiziciye giden görsel efekt. */
 export type Efekt =
@@ -87,7 +92,11 @@ export type Efekt =
   /** «!kalp @ad»: kalpler birinden ötekine uçar. */
   | { tip: "kalpOk"; x1: number; x2: number }
   /** Sohbetin çoğu aynı anda aynı şeyi hissetti (coşku): katılanların hepsinde, ortada büyük yazı. */
-  | { tip: "cosku"; tepki: Tepki; xler: number[] };
+  | { tip: "cosku"; tepki: Tepki; xler: number[] }
+  /** Yayıncının partisi başladı: ortada büyük «PARTİ!», şeridin üstünden konfeti yağar. en: şeridin genişliği. */
+  | { tip: "parti"; x: number; en: number }
+  /** Partide havai fişek: (x, y)'de patlar, kıvılcımlar saçılır, üstünden biraz konfeti iner. */
+  | { tip: "fisek"; x: number; y: number; en: number };
 
 export type Durum =
   | "iniyor"      // gökten süzülüp iniyor (ilk söz)

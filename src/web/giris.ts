@@ -3,6 +3,7 @@
 //   ?kaynak=ipc|sse  olaylar masaüstü uygulamasından (şerit: IPC, OBS: yerel sunucu); Lumni bağlantısı orada
 //   ?demo            uydurma sohbet (yalnız site, geliştirme, ölçüm; kurulu uygulamada yok)
 //   ?simge           (demoyla) sözlerin yarısında hareketli bir ifade: ifadelerin işlemci yükünü ölçmek için
+//   ?parti=10        (demoyla) 10 sn'de bir yayıncı partisi: partinin işlemci yükünü ölçmek için
 //   (parametresiz: boş sahne)
 //   ?kopru=origin    üst pencereden postMessage ile olay al (Lumni web'e gömme)
 //   ?boy=96          olgun hayvanın boyu (px)
@@ -76,6 +77,7 @@ async function kaynakSec(): Promise<Kaynak | null> {
     aralik: sayi("aralik", 2.4, 0.3, 100000),
     hepsiSelam: p.has("selam"),
     simge: p.has("simge"),
+    parti: sayi("parti", 0, 0, 3600),
   });
 }
 

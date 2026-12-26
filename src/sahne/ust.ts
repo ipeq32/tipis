@@ -47,7 +47,7 @@ interface Parcacik {
   kare: number;
 }
 
-const HAVUZ = 120;
+const HAVUZ = 150;
 const KONFETI = ["#F5651D", "#FF9F43", "#E8407E", "#FFD36B", "#4FD8A0", "#8FD3FF", "#C7A6FF"];
 /**
  * Aynı anda en çok kaç balonda ifade hareket eder. Hareketli resim oynadığı sürece sayfa yeniden boyanır (işlemci);
@@ -296,13 +296,32 @@ export class Ust {
     el.textContent = metin;
     el.style.background = "";
     el.style.color = "";
-    if (o.renk) sinif === "konfeti" ? (el.style.background = o.renk) : (el.style.color = o.renk);
+    if (o.renk) sinif === "konfeti" || sinif === "kivilcim" ? (el.style.background = o.renk) : (el.style.color = o.renk);
     el.style.opacity = "0";
     if (!el.isConnected) this.kap.appendChild(el);
     this.parcaciklar.push({
       el, x, y, vx: o.vx ?? 0, vy: o.vy ?? 0, g: o.g ?? 0, don: o.don ?? 0, vdon: o.vdon ?? 0,
       t0: simdi + (o.t0 ?? 0), omur: o.omur ?? 1.2, olcek: o.olcek ?? 1, buyu: o.buyu ?? 0, kare,
     });
+  }
+
+  /**
+   * Partide şeridin üstünden konfeti yağar: rastgele yerlerden, yere inene dek (en: şeridin dünya genişliği). Havuz
+   * sınırlı: yağmur parça parça gelir (her fişekle biraz).
+   */
+  private yagmur(en: number, n: number, nokta: (x: number, y: number) => EkranNoktasi, simdi: number): void {
+    const r = Math.random;
+    for (let i = 0; i < n; i++) {
+      const x = r() * en;
+      const bas = nokta(x, 4.2 + r());
+      const d = Math.max(40, nokta(x, 0).y - bas.y);
+      const T = 2.4 + r() * 0.7;
+      // y(T) = vy·T + g·T²/2 = d: önce hızlı düşer, sonra süzülür gibi değil, yerçekimiyle hızlanır.
+      this.parca("konfeti", "", bas.x, bas.y, {
+        vx: (r() - 0.5) * 36, vy: (0.5 * d) / T, g: d / (T * T), omur: T, t0: r() * 0.5,
+        don: r() * 360, vdon: (r() - 0.5) * 600, renk: KONFETI[i % KONFETI.length],
+      }, simdi);
+    }
   }
 
   /** Simülasyon efektini ekrana dök. nokta: dünya (x, y) → ekran px. birim: 1 dünya birimi kaç px. */
@@ -383,6 +402,30 @@ export class Ust {
           }, simdi);
         }
         break;
+      case "parti": {
+        const p = nokta(e.x, 2);
+        this.parca("cosku", "PARTİ!", p.x, p.y, { vy: -8, omur: 2.2, olcek: 0.6, buyu: 0.7, don: (r() - 0.5) * 8, t0: 0.1 }, simdi);
+        if (!this.azHareket) this.yagmur(e.en, 14, nokta, simdi);
+        break;
+      }
+      case "fisek": {
+        // Havai fişek: bir parlama, çevresine saçılan kıvılcımlar (her fişek tek renk ailesi), üstünden biraz konfeti.
+        const p = nokta(e.x, e.y);
+        this.parca("flas", "", p.x, p.y, { omur: 0.55, olcek: 0.5, buyu: 2.6 }, simdi);
+        if (this.azHareket) break;
+        const renk = Math.floor(r() * KONFETI.length);
+        const n = 14;
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2 + r() * 0.2;
+          const v = birim * (i % 3 ? 1.9 + r() * 0.5 : 1.1 + r() * 0.3); // dış halka hızlı, iç halka yavaş (her üçüncü)
+          this.parca("kivilcim", "", p.x, p.y, {
+            vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: birim * 1.6, omur: 1 + r() * 0.35, buyu: -0.6,
+            renk: KONFETI[(renk + (i % 2)) % KONFETI.length],
+          }, simdi);
+        }
+        this.yagmur(e.en, 4, nokta, simdi);
+        break;
+      }
       case "toz":
         for (let i = 0; i < 7; i++) {
           const p = nokta(e.x + (i - 3) * 0.12, 0.05);

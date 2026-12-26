@@ -164,6 +164,7 @@ export function sayfa(dil) {
   const komutlar = [
     ['!zıpla', x('Zıplar.', 'Jump.')],
     ['!dans', x('Dans eder.', 'Dance.')],
+    ['!parti', x('Yayıncı yazınca sahnedeki herkes dans eder, konfeti yağar, havai fişek patlar. Burada yayıncı sensin.', 'When the streamer types it, every pet on stage dances, confetti falls and fireworks go off. Here, you’re the streamer.')],
     ['!uyu', x('Kıvrılıp uyur.', 'Curl up for a nap.')],
     ['!hayvan kedi', x(`Hayvanının türünü seçer (${hayvanlar.length} tür, yukarıdaki listeden).`, `Pick your pet’s kind (${hayvanlar.length} kinds, see the list above).`)],
     ['!atkı sarı kırmızı', x('Boynuna iki renkli atkı takar; tek renk de olur. <code>!atkı yok</code> çıkarır.', 'Put a two-colour scarf on your pet, or a single colour. <code>!atkı yok</code> takes it off.')],

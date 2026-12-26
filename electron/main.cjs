@@ -475,6 +475,8 @@ function menuKur() {
     { label: durumMetni(), enabled: false },
     { label: "Ayarlar ve sohbet bağlantıları…", click: ayarPenceresiAc },
     ...guncellemeMenusu(),
+    // Yayıncının partisi her platformda buradan; Twitch ve YouTube'da yayıncının «!parti»si de başlatır.
+    { label: "Parti başlat: herkes dans etsin", click: () => merkez.partiBaslat() },
     { type: "separator" },
     {
       label: "Nerede gösterilsin",

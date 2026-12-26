@@ -7,6 +7,9 @@
 // - Kapışma rızayla başlar: davet edilen «!kabul» yazmadıkça kavga yok (kontrol davet edilende).
 // - Hiçbir üstünlük satın alınmaz: kapışmanın kazananı yazı-turadır, evre ya da ikram etkilemez.
 // - Tepki (gülme, sevgi…) yalnız sahibin gerçek sözünden; coşku ve dalga yalnız gerçekten yazanları birleştirir.
+// - Tek istisna yayıncının partisi (kullanıcı 2026-12-27): yayıncının çağrısı bütün sürüyü dans ettirir. Kimsenin
+//   «son eylemi» sayılmaz (sessiz izleyicinin hayvanı sahnede tutulmaz), kimsenin ağzına söz konmaz, kapışma, iniş, koşu
+//   ve gidiş bölünmez; parti sırasında sahibin kendi komutu yine geçerlidir.
 
 import { ATKI_RENK_LISTESI, atkiAdi, atkiKomutu, type AtkiKomutu } from "./atki";
 import { komutOku, adEsle, anmaBul, balonMetni, balonSuresi, type Komut } from "./metin";
@@ -45,6 +48,8 @@ const COSKU_ARASI_SN = 30;   // aynı coşku bu sıklıkta
 const DALGA_TOPLAMA_SN = 6;  // «!dalga» katılımı bu kadar açık
 const DALGA_ARASI_SN = 20;
 const PARTI_ARASI_SN = 15;
+const BUYUK_PARTI_SN = 8;          // yayıncının partisi bu kadar sürer…
+const BUYUK_PARTI_ARASI_SN = 20;   // …ve bu sıklıkta başlar (art arda yazılan «!parti» sahneyi boğmasın)
 /** Hayvan listesinin kısa adresi (balonda, yayında görünür; site ana sayfanın listesine götürür). */
 export const HAYVAN_LISTESI = "tipis.kshup.com/hayvanlar";
 /** Kısa tepki durumları: sahibinin sözüyle başlar, kendiliğinden biter, her an bölünebilir. */
@@ -94,6 +99,9 @@ export class Dunya {
   private dalga: { katilan: Set<string>; bitis: number } | null = null;
   private sonDalga = -Infinity;
   private sonParti = -Infinity;
+  /** Süren yayıncı partisi: bitişi ve sıradaki havai fişeğin zamanı. */
+  private buyukParti: { bitis: number; sonraki: number } | null = null;
+  private sonBuyukParti = -Infinity;
   /** Sıralı zıplamalar (dalga, coşku). */
   private planli: { kisi: string; zaman: number; hiz: number }[] = [];
   /** Topun çarptığı hayvanların yeri (her karede yeniden kurulmasın diye tek dizi). */
@@ -125,6 +133,8 @@ export class Dunya {
       }
       case "mesaj":
         return this.mesaj(o);
+      case "parti":
+        return this.partiBaslat();
       case "sil":
         for (const h of this.hayvanlar.values()) if (h.balon?.id === o.id) h.balon = null;
         for (const [k, b] of this.bekleyen) if (b.olay.id === o.id) this.bekleyen.delete(k);
@@ -377,6 +387,7 @@ export class Dunya {
         if (this.serbest(h)) this.zipla(h, 5.2);
         return;
       case "dans":
+      case "parti": // izleyicinin «!parti»si kendi hayvanını dans ettirir; herkesi yalnız yayıncınınki
         if (this.serbest(h)) {
           this.durumYap(h, "dans", 4);
           this.efekt({ tip: "nota", x: h.x, y: 1.4 });
@@ -485,6 +496,41 @@ export class Dunya {
     this.efekt({ tip: "konfeti", x: orta });
     this.efekt({ tip: "pat", x: orta, metin: "PARTİ!" });
     for (const x of dansedenler) this.efekt({ tip: "nota", x: x.x, y: 1.4 });
+  }
+
+  /**
+   * Yayıncının partisi: sahnedeki herkes zıplayıp dans eder, ortada «PARTİ!», konfeti yağar; parti boyunca havai fişekler
+   * (adim'da, birer birer: parçacık havuzu sınırlı). Kapışan, inen, koşan, giden bölünmez; kimsenin son eylemi değişmez.
+   */
+  private partiBaslat(): void {
+    if (this.simdi - this.sonBuyukParti < BUYUK_PARTI_ARASI_SN) return;
+    this.sonBuyukParti = this.simdi;
+    this.sonParti = this.simdi + BUYUK_PARTI_SN; // üç kişilik küçük parti bunun üstüne binmesin
+    let toplam = 0;
+    let sayi = 0;
+    for (const h of this.hayvanlar.values()) {
+      if (!this.serbest(h)) continue;
+      this.durumYap(h, "dans", BUYUK_PARTI_SN - aralik(this.rnd, 0, 1));
+      this.zipla(h, aralik(this.rnd, 3, 4.6));
+      if (sayi < 8) this.efekt({ tip: "nota", x: h.x, y: 1.4 });
+      toplam += h.x;
+      sayi++;
+    }
+    const en = this.ayar.genislik;
+    this.efekt({ tip: "parti", x: sayi ? this.sinirla(toplam / sayi, 2) : en / 2, en });
+    this.buyukParti = { bitis: this.simdi + BUYUK_PARTI_SN, sonraki: this.simdi + 0.35 };
+  }
+
+  private partiAdimi(t: number): void {
+    const p = this.buyukParti!;
+    if (t >= p.bitis) {
+      this.buyukParti = null;
+      return;
+    }
+    if (t < p.sonraki) return;
+    const en = this.ayar.genislik;
+    this.efekt({ tip: "fisek", x: aralik(this.rnd, 1.2, en - 1.2), y: aralik(this.rnd, 2.4, 3.6), en });
+    p.sonraki = t + aralik(this.rnd, 0.7, 1.1);
   }
 
   /** İlk «!top» topu yazanın önüne düşürür; sonrakiler yazanın hayvanını topa koşturup vurdurur. */
@@ -657,6 +703,7 @@ export class Dunya {
 
   /** Kare hızı seçimi için sahnenin ne kadar hareketli olduğu. */
   etkinlik(): Etkinlik {
+    if (this.buyukParti) return "aktif"; // sahne boş olsa da fişekler oynasın
     if (this.hayvanlar.size === 0) {
       if (this.kapismalar.length || (this.top && topHareketli(this.top))) return "aktif";
       return this.top ? "bosta" : "bos"; // duran top solarken tam hızda çizmeye gerek yok
@@ -684,6 +731,7 @@ export class Dunya {
     for (const [k, b] of this.bekleyen) if (this.bayat(b)) this.bekleyen.delete(k);
     this.davetler = this.davetler.filter((d) => d.bitis > t);
     if (this.dalga && t >= this.dalga.bitis) this.dalgaBaslat();
+    if (this.buyukParti) this.partiAdimi(t);
     if (this.planli.length) {
       this.planli = this.planli.filter((p) => {
         if (p.zaman > t) return true;
@@ -759,10 +807,13 @@ export class Dunya {
         if (Math.floor((t - h.durumBasi) / 3) !== Math.floor((t - dt - h.durumBasi) / 3)) this.efekt({ tip: "zzz", x: h.x, y: 0.9 });
         if (t >= h.durumSonu) this.durumYap(h, "duruyor", 2);
         return;
-      case "dans":
-        if (Math.floor((t - h.durumBasi) / 1.1) !== Math.floor((t - dt - h.durumBasi) / 1.1)) this.efekt({ tip: "nota", x: h.x, y: 1.4 });
+      case "dans": {
+        // Büyük partide notalar seyrek: herkes dans ederken parçacık havuzu fişeklere ve konfetiye kalsın.
+        const ara = this.buyukParti ? 2.6 : 1.1;
+        if (Math.floor((t - h.durumBasi) / ara) !== Math.floor((t - dt - h.durumBasi) / ara)) this.efekt({ tip: "nota", x: h.x, y: 1.4 });
         if (t >= h.durumSonu) this.durumYap(h, "duruyor", 2);
         return;
+      }
       case "kutluyor":
       case "kazandi":
         if (h.y <= 0 && h.vy <= 0 && t < h.durumSonu - 0.4) this.zipla(h, 4.4);

@@ -5,6 +5,7 @@
 
 import { atkiKomutu, atkiSecimiMi, type AtkiSecimi } from "../cekirdek/atki";
 import { ozet } from "../cekirdek/rastgele";
+import { komutOku } from "../cekirdek/metin";
 import { EN_COK_SIMGE, type Simge } from "../cekirdek/simge";
 import { LUMNI_TURLERI, type Evre, type Tur } from "../cekirdek/tipler";
 import { hayvanKomutu } from "../cekirdek/turSecimi";
@@ -66,6 +67,11 @@ export interface Satir {
   mesajKimligi?: string;
   /** Sözdeki platform ifadeleri (balonda resim olur). */
   simgeler?: Simge[];
+  /**
+   * Yazan kanalın yayıncısı. Yalnız platformun kendi işaretinden (Twitch: oda kimliği = kişi kimliği; YouTube: sahip
+   * rozeti), asla görünen addan. Yayıncının «!parti»si bütün sürüyü dans ettirir.
+   */
+  yayinci?: boolean;
 }
 
 export type Hayvan = { tur: Tur; evre: Evre; solgun: boolean; atki?: AtkiSecimi };
@@ -131,6 +137,8 @@ export class Suru {
   isle(o: Satir, gercek: Hayvan | null = null, yalnizSahipler = false): void {
     const yay = this.yay();
     if (!yay) return;
+    // Parti, yayıncının sözünden sonra yollanır (önce kendi balonu çıkar); sahne sıklığı kendisi sınırlar.
+    const parti = o.tur === "soz" && o.yayinci === true && komutOku(o.metin)?.ad === "parti";
     const kayit: HayvanKaydi = { ...(this.hafiza.oku(o.kisi) ?? { sayi: 0 }) };
     if (o.tur === "soz") {
       kayit.sayi += 1;
@@ -141,7 +149,10 @@ export class Suru {
       else if (atki?.tip === "yok") kayit.atki = "yok";
       this.hafiza.yaz(o.kisi, kayit);
     }
-    if (!gercek && yalnizSahipler) return;
+    if (!gercek && yalnizSahipler) {
+      if (parti) yay({ tip: "parti" });
+      return;
+    }
     this.hayvanYolla(o.kisi, gercek ? this.gercekle(o.kisi, gercek, kayit) : this.atanmis(o.kisi, kayit));
     const ad = o.ad.slice(0, 80);
     if (o.tur === "soz") {
@@ -152,6 +163,7 @@ export class Suru {
       }
       const simgeler = o.simgeler?.length ? o.simgeler.slice(0, EN_COK_SIMGE) : undefined;
       yay({ tip: "mesaj", id, kisi: o.kisi, ad, metin: o.metin.slice(0, 2000), hedefKisi: null, ...(simgeler ? { simgeler } : {}) });
+      if (parti) yay({ tip: "parti" });
     } else {
       // İkram ve takip: hayvan sahnedeyse kutlar (gerçek bir eylem; üstünlük vermez).
       yay({ tip: "ikram", kisi: o.kisi, ad, adet: Math.min(99, Math.max(1, o.adet)) });

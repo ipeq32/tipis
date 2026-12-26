@@ -131,9 +131,14 @@ export function youtubeEylemi(a: J): YoutubeOlayi | null {
       const metin = yaziyaCevir(k.message).trim();
       if (!kanal || !ad || !metin) return null;
       const simgeler = mesajSimgeleri(k.message);
+      // Yayıncı: YouTube'un kendi «sahip» rozeti (kanal sahibi kendi yayınında yazınca).
+      const yayinci = Array.isArray(k.authorBadges) && k.authorBadges.some((b: J) => b?.liveChatAuthorBadgeRenderer?.icon?.iconType === "OWNER");
       return {
         tur: "satir",
-        satir: { tur: "soz", kisi: kisiKimligi("yt", kanal), ad, metin, adet: 1, mesajKimligi: typeof k.id === "string" ? k.id : undefined, ...(simgeler.length ? { simgeler } : {}) },
+        satir: {
+          tur: "soz", kisi: kisiKimligi("yt", kanal), ad, metin, adet: 1, mesajKimligi: typeof k.id === "string" ? k.id : undefined,
+          ...(simgeler.length ? { simgeler } : {}), ...(yayinci ? { yayinci } : {}),
+        },
       };
     }
     case "liveChatPaidMessageRenderer":

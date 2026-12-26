@@ -94,7 +94,12 @@ sayfa da hayvanı bilir. `hayvanlar.json` taşarsa önce platform önekli kayıt
   7TV/BTTV/FFZ çekilmez (üçüncü taraf, ayrı istek): yazı kalır, tepkiyi tetikler. Kick ifadeleri SSN'den yazı gelir.
   Lumni GIF'i gösterilemez (Lumni ucu adres göndermiyor; Lumni tarafı değişmeden yapılmaz). Super Sticker alınmaz.
 - **Oyunlar:** `!takla`, `!kalp @ad`, `!beşlik @ad`, `!top` (tek top, 45 sn dokunulmazsa kaybolur), `!dalga` (6 sn
-  toplanır, 20 sn'de bir), 3 kişi dans → parti. Başkasının hayvanını yalnız ona yönelik gerçek bir eylem etkiler (bakış,
+  toplanır, 20 sn'de bir), 3 kişi dans → parti. **Yayıncının partisi** (kullanıcı 2026-12-27): yayıncı `!parti`
+  (yayıncı YALNIZ platform işaretinden: Twitch oda kimliği = kişi kimliği ya da broadcaster rozeti, YouTube OWNER rozeti;
+  Lumni ve SSN işaretlemiyor, asla görünen addan) ya da tepsideki «Parti başlat» → `{tip:"parti"}` olayı: sahnedeki
+  herkes 8 sn dans eder, konfeti, havai fişek (Dunya fişekleri birer birer yollar: parçacık havuzu 150), 20 sn'de bir.
+  Aşağıdaki kuralın TEK istisnası: kimsenin `sonEylem`i değişmez, balon konmaz, kapışma/iniş/koşu/gidiş bölünmez.
+  İzleyicinin `!parti`si = `!dans`. Sitede yayıncı ziyaretçidir. Başkasının hayvanını yalnız ona yönelik gerçek bir eylem etkiler (bakış,
   kalp, beşlikte karşılık zıplama; `!selam` gibi), kendi başına hareket ettirmez; kapışma eskisi gibi `!kabul` ister.
 - Ölçüm: `?demo&simge` sözlerin yarısına sayfanın kendi hareketli resmini koyar (`public/olcum/`), ağdan indirmeden;
   `node scripts/olc.mjs --senaryo=sel,ifade`.

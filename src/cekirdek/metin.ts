@@ -14,7 +14,7 @@ export function sade(s: string): string {
 
 export type KomutAdi =
   | "zipla" | "dans" | "uyu" | "selam" | "saril" | "kapis" | "kabul" | "pas"
-  | "takla" | "beslik" | "kalp" | "top" | "dalga";
+  | "takla" | "beslik" | "kalp" | "top" | "dalga" | "parti";
 
 const KOMUTLAR: Record<string, KomutAdi> = {
   zipla: "zipla", hopla: "zipla",
@@ -30,6 +30,7 @@ const KOMUTLAR: Record<string, KomutAdi> = {
   kalp: "kalp", heart: "kalp",
   top: "top", sut: "top", ball: "top",
   dalga: "dalga", wave: "dalga",
+  parti: "parti", party: "parti",
 };
 
 export interface Komut {

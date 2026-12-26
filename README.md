@@ -81,6 +81,7 @@ resimleriyle: [tipis.kshup.com/hayvanlar](https://tipis.kshup.com/hayvanlar).
 | `!atkı sarı kırmızı` | Boynuna iki renkli atkı takar (`!atkı yeşil` tek renk, `!atkı yok` çıkarır, `!atkı` renkleri söyler). |
 | `!zıpla` | Hayvanın zıplar. |
 | `!dans` | Dans eder, notalar uçuşur. Üç kişi aynı anda dans edince parti. |
+| `!parti` | **Yayıncı** yazınca sahnedeki herkes dans eder, konfeti yağar, havai fişekler patlar (8 sn, en çok 20 sn'de bir). Twitch ve YouTube yayıncıyı kendisi işaretler; Lumni ve Kick (SSN) işaretlemediği için orada tepsi menüsündeki «Parti başlat» kullanılır (her platformda çalışır). İzleyicinin `!parti`si yalnız kendi hayvanını dans ettirir. |
 | `!takla` | Havada takla atar. |
 | `!uyu` | Kıvrılıp uyur (bir sonraki sözünde uyanır). |
 | `!selam @ad`, `!sarıl @ad` | O kişinin hayvanına koşar. |

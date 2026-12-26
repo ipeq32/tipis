@@ -94,7 +94,12 @@ export function twitchOlayi(m: IrcSatiri): TwitchOlayi | null {
       if (!metin) return null;
       // İfadelerin konumları «/me» sarmalı soyulmuş metne göre; tutmazsa ham metin denenir.
       const simgeler = twitchSimgeleri(e.emotes, ham === m.metin ? [ham] : [ham, m.metin]);
-      return { tur: "satir", satir: { tur: "soz", kisi, ad, metin, adet: 1, mesajKimligi: e.id || undefined, ...(simgeler.length ? { simgeler } : {}) } };
+      // Yayıncı: Twitch'in kendi işaretleri (kanalın oda kimliği yazanınkiyle aynı ya da «broadcaster» rozeti).
+      const yayinci = e["room-id"] === kimlik || /(?:^|,)broadcaster\//.test(e.badges ?? "");
+      return {
+        tur: "satir",
+        satir: { tur: "soz", kisi, ad, metin, adet: 1, mesajKimligi: e.id || undefined, ...(simgeler.length ? { simgeler } : {}), ...(yayinci ? { yayinci } : {}) },
+      };
     }
     case "USERNOTICE": {
       if (!ABONELIK.has(e["msg-id"]) || !kimlik || !ad) return null;
