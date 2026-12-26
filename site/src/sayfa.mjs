@@ -3,7 +3,6 @@ const SURUM = '0.7.0';
 const DEPO = 'ipeq32/tipis';
 const github = `https://github.com/${DEPO}`;
 const STORE = 'https://apps.microsoft.com/detail/9N36584GZ6FT';
-const APP_STORE = 'https://apps.apple.com/app/id6849651949';
 const lisans = `${github}/blob/main/LICENSE.md`;
 const csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
   + "font-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'none'";
@@ -199,14 +198,13 @@ export function sayfa(dil) {
   const marka = `<a class="marka" href="#bas"><img src="${kok}favicon.svg" width="34" height="34" alt="">Tıpış</a>`;
   // Sabit bağlantılar (JavaScript yoksa ya da GitHub sorgusu düşerse): bu sürümün dosyaları. site.js son sürümle değiştirir.
   // Windows'ta kurulum Microsoft Store'dan: imzalı, Store günceller. Sürümlerdeki exe'ler kalır (kurulu kopyalar oradan güncellenir).
-  // macOS'ta önce App Store, yanında Apple onaylı .dmg'ler. data-magaza'lı bağlantıyı site.js silmez, ana düğme ona gider.
   const paketDosyalari = {
     mac: [['mac-arm64.dmg', 'Apple Silicon (.dmg)'], ['mac-x64.dmg', 'Intel (.dmg)']],
     linux: [['linux-x86_64.AppImage', 'AppImage'], ['linux-amd64.deb', 'DEB'], ['linux-x86_64.rpm', 'RPM']],
   };
-  const magazalar = { windows: `<a href="${STORE}" data-magaza>Microsoft Store</a>`, mac: `<a href="${APP_STORE}" data-magaza>App Store</a>` };
-  const paketBaglantilari = sistem => (magazalar[sistem] ?? '')
-    + (paketDosyalari[sistem] ?? []).map(([sonEk, ad]) => `<a href="${github}/releases/download/v${SURUM}/Tipis-${SURUM}-${sonEk}" download>${ad}</a>`).join('');
+  const paketBaglantilari = sistem => sistem === 'windows'
+    ? `<a href="${STORE}">Microsoft Store</a>`
+    : paketDosyalari[sistem].map(([sonEk, ad]) => `<a href="${github}/releases/download/v${SURUM}/Tipis-${SURUM}-${sonEk}" download>${ad}</a>`).join('');
 
   return `<!doctype html>
 <html lang="${dil}">
@@ -365,9 +363,9 @@ export function sayfa(dil) {
             <div class="paketler">${paketBaglantilari(sistem)}</div>
           </article>`).join('\n          ')}
         </div>
-        <p>${x('Windows’ta Microsoft Store’dan, macOS’ta App Store’dan kurulur; güncellemeyi mağaza yapar. macOS için Apple onaylı .dmg de var, doğrudan açılır. Linux’ta AppImage’a çalıştırma izni ver (<code>chmod +x</code>).',
-          'On Windows it installs from the Microsoft Store, on macOS from the App Store, and the store keeps it updated. There is also a notarized .dmg for macOS that opens normally. On Linux, make the AppImage executable (<code>chmod +x</code>).')}
-          ${x('Bir kez kurman yeter: .dmg’den kurulan macOS kopyası ve Linux’ta Tıpış yeni sürümü kendisi haber verir, tek tıkla güncellenir.', 'You only install it once: when installed from the .dmg on macOS, and on Linux, Tıpış lets you know about new versions and updates itself in one click.')}
+        <p>${x('Windows’ta Microsoft Store’dan kurulur ve Store günceller. macOS uygulaması Apple onaylı, doğrudan açılır. Linux’ta AppImage’a çalıştırma izni ver (<code>chmod +x</code>).',
+          'On Windows it installs from the Microsoft Store, which keeps it updated. The macOS app is notarized by Apple and opens normally. On Linux, make the AppImage executable (<code>chmod +x</code>).')}
+          ${x('Bir kez kurman yeter: yeni sürüm macOS ve Linux’ta kendisi haber verir, tek tıkla güncellenir.', 'You only install it once: on macOS and Linux, Tıpış lets you know about new versions and updates itself in one click.')}
           <a href="${github}/releases">${x('Bütün sürümler', 'All releases')}</a></p>
       </section>
       <section id="${x('gizlilik', 'privacy')}" class="gizlilik">
@@ -387,8 +385,8 @@ export function sayfa(dil) {
             'Twitch emotes and YouTube emojis in chat are loaded from that platform’s own image server (static-cdn.jtvnw.net, yt3.ggpht.com) so they can show in the speech bubbles. Links typed in chat are never opened as images.')}</li>
           <li>${x('OBS adresi yalnız bu bilgisayardan açılır (127.0.0.1).',
             'The OBS address only opens on this computer (127.0.0.1).')}</li>
-          <li>${x('Güncelleme denetimi GitHub’dan sürüm dosyasını okur, seninle ilgili bir şey göndermez; ayarlardan kapatılabilir. Microsoft Store’dan ya da App Store’dan kurulan kopyayı mağaza günceller.',
-            'The update check reads the version file from GitHub and sends nothing about you; you can turn it off in settings. A copy installed from the Microsoft Store or the App Store is updated by the store.')}</li>
+          <li>${x('Güncelleme denetimi GitHub’dan sürüm dosyasını okur, seninle ilgili bir şey göndermez; ayarlardan kapatılabilir. Microsoft Store’dan kurulan kopyayı Store günceller.',
+            'The update check reads the version file from GitHub and sends nothing about you; you can turn it off in settings. A copy installed from the Microsoft Store is updated by the Store.')}</li>
           <li>${x('Bu site çerez kullanmaz ve ziyaretleri saymaz; tema ve dil seçimin yalnız tarayıcında saklanır.',
             'This site uses no cookies and doesn’t count visits; your theme and language choices are kept only in your browser.')}</li>
         </ul>

@@ -7,17 +7,17 @@ YouTube ve Kick sohbetlerini de okur. Sohbette yazan herkesin bir hayvanı olur:
 üstünde balon olur. Hayvanlar gezinir, karşılıklı konuşanlar buluşur, davet edip rıza alanlar toz bulutunda kapışır,
 sessizleşenler kıvrılıp uyur.
 
-> **Durum: 0.7.0** — Windows: [Microsoft Store](https://apps.microsoft.com/detail/9N36584GZ6FT) (x64, ARM). macOS: [App Store](https://apps.apple.com/app/id6849651949) (Apple Silicon, Intel).
+> **Durum: 0.7.0** — Windows: [Microsoft Store](https://apps.microsoft.com/detail/9N36584GZ6FT) (x64, ARM).
 > [Sürümler](https://github.com/ipeq32/tipis/releases/latest): macOS (Apple Silicon, Intel), Linux (AppImage, deb, rpm). Paketler GitHub Actions'ta derlenip her biri açılarak denendi; gerçek bir
 > Windows ya da Mac bilgisayarda henüz denenmedi. 0.5.0'dan beri Twitch, YouTube ve Kick (Social Stream Ninja
 > üzerinden) sohbetleri de okunuyor; Kick yolu gerçek bir yayınla henüz denenmedi. 0.6.0'da hayvanlar sohbete
 > karşılık veriyor, Twitch ifadeleri ve YouTube emojileri balonda görünüyor, yeni oyunlar ve fok balığı geldi. 0.7.0'da
 > kartal, serçe, kanarya, baykuş, penguen, papağan ve kurt geldi; hayvanlar forma renklerinde atkı takabiliyor. macOS uygulaması Apple'ın Developer
-> ID sertifikasıyla imzalı ve Apple onaylı (notarized); App Store kopyası korumalı alanda (sandbox) çalışır. Mağazadan kurulan kopyayı mağaza günceller; sürümlerdeki imzasız exe'ler eski kurulumların güncellenmesi için durur. Site: [tipis.kshup.com](https://tipis.kshup.com).
+> ID sertifikasıyla imzalı ve Apple onaylı (notarized). Windows'ta Store'dan kurulan kopyayı Store günceller; sürümlerdeki imzasız exe'ler eski kurulumların güncellenmesi için durur. Site: [tipis.kshup.com](https://tipis.kshup.com).
 
 ## Kurulum ve bağlantı
 
-1. Windows'ta [Microsoft Store](https://apps.microsoft.com/detail/9N36584GZ6FT)'dan, macOS'ta [App Store](https://apps.apple.com/app/id6849651949)'dan kur (macOS için sürümler sayfasında .dmg de var); Linux'ta sürümler sayfasından sistemine uyan paketi indir, kur, aç. İlk açılışta ayar penceresi gelir.
+1. Windows'ta [Microsoft Store](https://apps.microsoft.com/detail/9N36584GZ6FT)'dan kur; macOS ve Linux'ta sürümler sayfasından sistemine uyan paketi indir, kur, aç. İlk açılışta ayar penceresi gelir.
 2. **Sohbete bağlan** (biri ya da birkaçı; hepsinin hayvanları aynı şeride iner):
    - **Lumni:** Lumni'de **OBS ile yayın › Sohbet › Social Stream Ninja** bölümünü aç, **Bağlantı anahtarı**'nın
      yanındaki **Kopyala**'ya bas (anahtar `lumni_ssn_` ile başlar), Tıpış'a yapıştır.
@@ -49,7 +49,7 @@ saniyede en çok 6, hepsinden 8 söz balonla iner (işlemci bütçesi); fazlası
 kapatılabilir; istekle kişiye ya da bilgisayara dair hiçbir veri gitmez). Yeni sürüm bildirimle duyurulur; tepsi
 menüsünden ya da ayarlardan «Şimdi güncelle» deyince indirilir, sha512 ile doğrulanır, kurulur ve Tıpış yeniden açılır.
 Windows kurulumu, Linux AppImage ve deb kendini günceller (macOS paketi kendini değiştirir); rpm ve kendini
-değiştiremeyen kopyalar sürümler sayfasını açar. Microsoft Store ve App Store kopyalarında bu denetim kapalıdır, onları mağaza günceller. Linux AppImage'ın 0.2.0 → 0.2.1 kendini güncellemesi yerelde denendi;
+değiştiremeyen kopyalar sürümler sayfasını açar. Linux AppImage'ın 0.2.0 → 0.2.1 kendini güncellemesi yerelde denendi;
 Windows, macOS ve deb henüz denenmedi.
 
 ## Hayvanlar

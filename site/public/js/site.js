@@ -73,8 +73,7 @@ for (const dugme of document.querySelectorAll('[data-komut]')) {
   });
 }
 
-// Mağaza bağlantıları (data-magaza: Windows'ta Microsoft Store, macOS'ta App Store) yerinde kalır ve ana düğme onlara gider.
-// GitHub'daki exe'ler Windows kartına geri eklenmez; macOS kartında App Store'un yanına son sürümün .dmg'leri gelir.
+// Windows kartı Microsoft Store'u gösterir; GitHub'daki exe'ler buraya geri eklenmez.
 const paketler = {
   mac: [['mac-arm64.dmg', 'Apple Silicon (.dmg)'], ['mac-x64.dmg', 'Intel (.dmg)']],
   linux: [['linux-x86_64.AppImage', 'AppImage'], ['linux-amd64.deb', 'DEB'], ['linux-x86_64.rpm', 'RPM']],
@@ -98,6 +97,7 @@ async function uygunPaket(sistem) {
     mimari = bilgi?.architecture;
   } catch {}
   const arm = mimari === 'arm' || /arm64|aarch64/i.test(navigator.userAgent);
+  if (sistem === 'mac' && (mimari || arm)) return arm ? 'mac-arm64.dmg' : 'mac-x64.dmg';
   if (sistem === 'linux' && !arm) return 'linux-x86_64.AppImage';
 }
 
@@ -108,8 +108,7 @@ async function indirmeler() {
     kart.classList.add('secili');
     kart.querySelector('strong').hidden = false;
     anaIndir.querySelector('span').textContent = kart.dataset.indir;
-    const magaza = kart.querySelector('.paketler a[data-magaza]');
-    if (magaza) anaIndir.href = magaza.href;
+    if (sistem === 'windows') anaIndir.href = kart.querySelector('.paketler a').href;
   }
 
   let yayin;
@@ -143,9 +142,8 @@ async function indirmeler() {
         anaIndir.title = isim;
       }
     }
-    const magaza = alan.querySelector('a[data-magaza]');
-    if (baglantilar.length || magaza) alan.replaceChildren(...(magaza ? [magaza] : []), ...baglantilar);
-    if (!baglantilar.length && !magaza) eksikler.push(alan);
+    if (baglantilar.length) alan.replaceChildren(...baglantilar);
+    else eksikler.push(alan);
   }
   if (eksikler.length === Object.keys(paketler).length) return;
   for (const alan of eksikler) {
