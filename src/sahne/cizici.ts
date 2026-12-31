@@ -30,11 +30,12 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { atkiMi, atkiRenkleri, type Atki } from "../cekirdek/atki";
 import type { Dunya } from "../cekirdek/dunya";
 import type { Hayvan, Tur } from "../cekirdek/tipler";
+import { evreOlcegi } from "../cekirdek/olcek";
 import { ozet } from "../cekirdek/rastgele";
 import { canlandir, pozKur, type Poz } from "./canlandir";
 import { malzemeleriKur, type Malzemeler } from "./malzeme";
 import { Ust, type EkranNoktasi } from "./ust";
-import { evreOlcegi, iskeletKur, turModeli, type Iskelet, type TurModeli } from "./yaratik";
+import { iskeletKur, turModeli, type Iskelet, type TurModeli } from "./yaratik";
 import { TOP_YARICAP } from "../cekirdek/top";
 
 export interface CiziciAyar {
@@ -57,6 +58,8 @@ interface Gorsel {
   cizgi: SkinnedMesh | null;
   poz: Poz;
   solgun: boolean;
+  /** Kendi derinliği (rövanşta geçici olarak döveninkine yaklaşır). */
+  z: number;
   /** Takılı atkı (yoksa null) ve hayvandan gelen ham değer (her karede yeniden denetlenmesin). */
   atki: Atki | null;
   atkiHam: Hayvan["atki"];
@@ -253,17 +256,27 @@ export class Cizici {
       const g = this.gorsel(h);
       const gizli = kapisanlar.has(h.kisi);
       g.kap.visible = !gizli;
+      if (h.esKisi && h.durum === "savruluyor") {
+        const es = this.gorseller.get(h.esKisi);
+        if (es) g.poz.z += (es.z + 0.12 - g.poz.z) * Math.min(1, dt * 14); // tutanın eliyle aynı derinlikte
+      } else if (g.poz.z !== g.z) {
+        g.poz.z += (g.z - g.poz.z) * Math.min(1, dt * 3);
+        if (Math.abs(g.z - g.poz.z) < 0.004) g.poz.z = g.z;
+      }
       if (!gizli) canlandir(h, g.isk, g.kap, g.poz, this.saat, d.simdi, dt);
 
       const e = evreOlcegi(h.evre);
+      // Yatık bedende gölge ve ad gövdenin altında kalır (konum ayaktan tutulur).
+      const orta = h.beden ? h.x - Math.sin(h.beden.egim) * Math.cos(h.beden.donus ?? 0) * 0.45 * e.boy : h.x;
       if (!gizli && i < 64) {
         const sol = Math.max(0.35, 1 - h.y * 0.18) * e.boy * (h.durum === "gidiyor" ? h.gorunur : 1);
-        p.set(h.x, 0.004, g.poz.z);
+        p.set(orta, 0.004, g.poz.z);
         s.set(sol, 1, sol);
         this.golgeler.setMatrixAt(i++, m.compose(p, q, s));
       }
+      const adX = orta + (h.beden?.adKay ?? 0);
       const tepe = h.y + e.boy * h.ezilme * (0.5 + (g.model.basTepe - 0.5) * e.bas) + 0.06;
-      this.ust.etiket(h, this.ekranNoktasi(h.x, tepe, g.poz.z), this.ekranNoktasi(h.x, 0, g.poz.z), gizli);
+      this.ust.etiket(h, this.ekranNoktasi(adX, tepe, g.poz.z), this.ekranNoktasi(adX, 0, g.poz.z), gizli);
     }
     const top = d.top;
     if (top && i < 64) {
@@ -320,7 +333,7 @@ export class Cizici {
       kap.position.z = ((tohum % 1000) / 1000 - 0.5) * 0.9;
       kap.rotation.order = "YXZ"; // takla: önce yana dön, sonra kendi yan ekseninde
       this.sahne.add(kap);
-      g = { tur: h.tur, model, isk, kap, govde, cizgi, poz: pozKur(model, tohum), solgun: h.solgun, atki, atkiHam: h.atki };
+      g = { tur: h.tur, model, isk, kap, govde, cizgi, poz: pozKur(model, tohum), solgun: h.solgun, z: kap.position.z, atki, atkiHam: h.atki };
       g.poz.z = kap.position.z;
       g.poz.atkili = atki !== null;
       g.poz.donY = h.yon * 0.45;

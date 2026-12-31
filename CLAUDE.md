@@ -101,6 +101,12 @@ sayfa da hayvanı bilir. `hayvanlar.json` taşarsa önce platform önekli kayıt
   Aşağıdaki kuralın TEK istisnası: kimsenin `sonEylem`i değişmez, balon konmaz, kapışma/iniş/koşu/gidiş bölünmez.
   İzleyicinin `!parti`si = `!dans`. Sitede yayıncı ziyaretçidir. Başkasının hayvanını yalnız ona yönelik gerçek bir eylem etkiler (bakış,
   kalp, beşlikte karşılık zıplama; `!selam` gibi), kendi başına hareket ettirmez; kapışma eskisi gibi `!kabul` ister.
+- **Rövanş** (kullanıcı 2026-12-31): `mozaik_panda` kapışmada KAYBEDERSE yeneni iki posta döver (yerden yere üç vuruş;
+  pervane, fırlatma, üstüne oturma), tacı alır, lafını söyler (~15 sn). `src/cekirdek/rovans.ts` zaman çizelgesi ve konum
+  (zamanın saf işlevi), poz `canlandir.ts` (`dovuyor`, `savruluyor`, `Hayvan.beden`). Yazı-tura değişmez, kapışma yine
+  rızayla başlar, seyirciler etkilenmez; sürerken ikisine komut, parti, tepki işlemez. Kişi görünen addan
+  tanınır (`rovansciMi`, birebir ad), her platformda ve her kanalda (kullanıcının kararı; yetki değil şaka). Laflar `ROVANS_SOZLERI`'nde ve YALNIZ kullanıcının tek tek
+  onayladıkları girer (boşsa balon çıkmaz); «kimsenin ağzına söz konmaz» kuralının tek istisnası.
 - Ölçüm: `?demo&simge` sözlerin yarısına sayfanın kendi hareketli resmini koyar (`public/olcum/`), ağdan indirmeden;
   `node scripts/olc.mjs --senaryo=sel,ifade`.
 

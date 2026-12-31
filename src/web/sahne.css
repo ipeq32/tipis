@@ -61,6 +61,7 @@
   font: 1000 17px/1 "Nunito", system-ui, sans-serif; color: #FFD36B;
   -webkit-text-stroke: 2.5px #2A1E24; paint-order: stroke fill; text-shadow: 0 2px 0 rgba(232, 64, 126, .7);
 }
+.tipis-p.tac { font-size: 26px; }
 .tipis-p.damla {
   width: 8px; height: 11px; background: #8FD3FF; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
   box-shadow: inset -2px -2px 0 rgba(30, 90, 160, .35), 0 0 0 1.5px #2A1E24;

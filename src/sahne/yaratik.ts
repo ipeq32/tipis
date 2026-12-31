@@ -7,7 +7,7 @@ import { Bone, BufferGeometry, Color, Euler, Matrix4, Quaternion, Skeleton, Toru
 import { basBoyasi, ekleriKur } from "./ekler";
 import { Insaatci, karis, normaleDon, renk, yuzeyNoktasi, type Boya } from "./sekil";
 import { TUR_TANIMLARI, type TurTanimi } from "./turler";
-import type { Evre, Tur } from "../cekirdek/tipler";
+import type { Tur } from "../cekirdek/tipler";
 
 export const K = {
   kok: 0, govde: 1, bas: 2, kulakL: 3, kulakR: 4, kolL: 5, kolR: 6, bacakL: 7, bacakR: 8, kuyruk: 9,
@@ -528,14 +528,4 @@ export function iskeletKur(m: TurModeli): Iskelet {
     }
   });
   return { kok: kemikler[0], kemikler, iskelet: new Skeleton(kemikler, m.tersler) };
-}
-
-/** Evreye göre ölçek: yavru küçük ve iri başlı (Lumni'deki kural: boy %45, baş iri). */
-export function evreOlcegi(evre: Evre): { boy: number; bas: number } {
-  switch (evre) {
-    case 1: return { boy: 0.56, bas: 1.28 };
-    case 2: return { boy: 0.7, bas: 1.16 };
-    case 3: return { boy: 0.85, bas: 1.06 };
-    default: return { boy: 1, bas: 1 };
-  }
 }

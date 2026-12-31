@@ -7,13 +7,16 @@
 // - Kapışma rızayla başlar: davet edilen «!kabul» yazmadıkça kavga yok (kontrol davet edilende).
 // - Hiçbir üstünlük satın alınmaz: kapışmanın kazananı yazı-turadır, evre ya da ikram etkilemez.
 // - Tepki (gülme, sevgi…) yalnız sahibin gerçek sözünden; coşku ve dalga yalnız gerçekten yazanları birleştirir.
-// - Tek istisna yayıncının partisi (kullanıcı 2026-12-27): yayıncının çağrısı bütün sürüyü dans ettirir. Kimsenin
+// - Rövanş (rovans.ts, kullanıcı 2026-12-31): mozaik_panda kapışmada kaybederse yeneni iki posta döver, tacı alır, lafını
+//   söyler. Yazı-tura değişmez, kapışma yine rızayla başlar, başka hiçbir hayvan etkilenmez.
+// - Sürüyü etkileyen tek istisna yayıncının partisi (kullanıcı 2026-12-27): yayıncının çağrısı bütün sürüyü dans ettirir. Kimsenin
 //   «son eylemi» sayılmaz (sessiz izleyicinin hayvanı sahnede tutulmaz), kimsenin ağzına söz konmaz, kapışma, iniş, koşu
 //   ve gidiş bölünmez; parti sırasında sahibin kendi komutu yine geçerlidir.
 
 import { ATKI_RENK_LISTESI, atkiAdi, atkiKomutu, type AtkiKomutu } from "./atki";
 import { komutOku, adEsle, anmaBul, balonMetni, balonSuresi, type Komut } from "./metin";
 import { aralik, type Rastgele } from "./rastgele";
+import { ROVANS_SOZLERI, Rovans, rovansciMi } from "./rovans";
 import { ggMi, tepkiBul, type Tepki } from "./tepki";
 import { topAdimi, topaVur, topHareketli, topKur, type Top } from "./top";
 import { hayvanKomutu, turAdi } from "./turSecimi";
@@ -81,6 +84,10 @@ export class Dunya {
   simdi = 0;
   readonly hayvanlar = new Map<string, Hayvan>();
   readonly kapismalar: Kapisma[] = [];
+  /** Süren rövanşlar (neredeyse hep boş). */
+  private rovanslar: Rovans[] = [];
+  private sonLaf = -1;
+  private lafSayisi = 0;
   private efektler: Efekt[] = [];
   private bilgiler = new Map<string, HayvanBilgisi>();
   /** Hayvan bilgisi gelmeden önceki söz. Hem simülasyon hem duvar saatiyle düşer: sahne boşken simülasyon saati durur. */
@@ -111,6 +118,7 @@ export class Dunya {
     ayar: Partial<Ayarlar> = {},
     private readonly rnd: Rastgele = Math.random,
     private readonly duvar: () => number = () => Date.now() / 1000,
+    private readonly rovansSozleri: readonly string[] = ROVANS_SOZLERI,
   ) {
     this.ayar = { ...VARSAYILAN_AYARLAR, ...ayar };
   }
@@ -290,7 +298,7 @@ export class Dunya {
 
   /** Hayvan tepki verebilecek kadar boşta mı (koşu, kapışma, iniş, kutlama sürüyorsa beden değişmez). */
   private rahat(h: Hayvan): boolean {
-    return (h.durum === "duruyor" || h.durum === "konusuyor" || h.durum === "yuruyor" || TEPKI_DURUMLARI.has(h.durum)) && h.y <= 0.01;
+    return !this.rovansta(h.kisi) && (h.durum === "duruyor" || h.durum === "konusuyor" || h.durum === "yuruyor" || TEPKI_DURUMLARI.has(h.durum)) && h.y <= 0.01;
   }
 
   private tepkiVer(h: Hayvan, t: Tepki, metin: string): void {
@@ -590,7 +598,7 @@ export class Dunya {
       // Yer yok: en uzun süredir sessiz olan (kavgada olmayan) yer açar.
       let en: Hayvan | null = null;
       for (const h of this.hayvanlar.values()) {
-        if (h.durum === "kapisma" || h.durum === "kosuyor") continue;
+        if (h.durum === "kapisma" || h.durum === "kosuyor" || this.rovansta(h.kisi)) continue;
         if (!en || h.sonEylem < en.sonEylem) en = h;
       }
       if (!en) return null;
@@ -623,6 +631,7 @@ export class Dunya {
       ezilme: 1,
       inisteKutla: false,
       sonTepki: -Infinity,
+      beden: null,
     };
     this.hayvanlar.set(b.kisi, h);
     if (inerek) this.efekt({ tip: "inis", x });
@@ -653,7 +662,7 @@ export class Dunya {
   private serbest(h: Hayvan): boolean {
     return (
       h.durum !== "kapisma" && h.durum !== "kosuyor" && h.durum !== "iniyor" && h.durum !== "gidiyor" && h.durum !== "selam" &&
-      h.durum !== "beslik" && h.durum !== "takla"
+      h.durum !== "beslik" && h.durum !== "takla" && !this.rovansta(h.kisi)
     );
   }
 
@@ -663,7 +672,7 @@ export class Dunya {
     h.durumSonu = this.simdi + sure;
     h.ifade =
       d === "uyuyor" || d === "esniyor" ? "kapali"
-      : d === "sersem" ? "sersem"
+      : d === "sersem" || d === "savruluyor" ? "sersem"
       : d === "kazandi" || d === "kutluyor" || d === "dans" || d === "selam" || d === "guluyor" || d === "mutlu" || d === "alkis" || d === "el" || d === "beslik" ? "mutlu"
       : "acik";
     if (d !== "kosuyor") h.varinca = null;
@@ -703,7 +712,7 @@ export class Dunya {
 
   /** Kare hızı seçimi için sahnenin ne kadar hareketli olduğu. */
   etkinlik(): Etkinlik {
-    if (this.buyukParti) return "aktif"; // sahne boş olsa da fişekler oynasın
+    if (this.buyukParti || this.rovanslar.length) return "aktif"; // sahne boş olsa da fişekler oynasın
     if (this.hayvanlar.size === 0) {
       if (this.kapismalar.length || (this.top && topHareketli(this.top))) return "aktif";
       return this.top ? "bosta" : "bos"; // duran top solarken tam hızda çizmeye gerek yok
@@ -744,6 +753,7 @@ export class Dunya {
     for (const h of [...this.hayvanlar.values()]) this.hayvanAdimi(h, dt, t);
     this.aral(dt);
     this.kapismaAdimi(t, dt);
+    if (this.rovanslar.length) this.rovanslar = this.rovanslar.filter((r) => r.adim(dt));
     if (this.top) {
       const engeller = this.engeller;
       engeller.length = 0;
@@ -755,8 +765,8 @@ export class Dunya {
   private hayvanAdimi(h: Hayvan, dt: number, t: number): void {
     if (h.balon && h.balon.bitis <= t) h.balon = null;
 
-    // Zıplama ve yerçekimi (iniş hariç: o süzülür).
-    if (h.durum !== "iniyor" && (h.y > 0 || h.vy > 0)) {
+    // Zıplama ve yerçekimi (iniş hariç: o süzülür; rövanşta yüksekliği koreografi yazar).
+    if (h.durum !== "iniyor" && h.durum !== "dovuyor" && h.durum !== "savruluyor" && (h.y > 0 || h.vy > 0)) {
       h.vy -= YERCEKIMI * dt;
       h.y += h.vy * dt;
       if (h.y <= 0) {
@@ -767,6 +777,7 @@ export class Dunya {
     }
     h.ezilme += (1 - h.ezilme) * Math.min(1, dt * 9);
     if (Math.abs(1 - h.ezilme) < 0.003) h.ezilme = 1;
+    if (this.rovansta(h.kisi)) return; // durumları koreografi yönetir
 
     const sessiz = t - h.sonEylem;
     switch (h.durum) {
@@ -841,7 +852,9 @@ export class Dunya {
 
   /** Duran hayvanlar iç içe girmesin: yakın komşudan yavaşça uzaklaşır (yürüyen, koşan, kapışan hariç). */
   private aral(dt: number): void {
-    const duran = [...this.hayvanlar.values()].filter((h) => (h.durum === "duruyor" || h.durum === "konusuyor" || h.durum === "uyuyor") && h.y === 0);
+    const duran = [...this.hayvanlar.values()].filter(
+      (h) => (h.durum === "duruyor" || h.durum === "konusuyor" || h.durum === "uyuyor") && h.y === 0 && !this.rovansta(h.kisi),
+    );
     for (let i = 0; i < duran.length; i++) {
       for (let j = i + 1; j < duran.length; j++) {
         const a = duran[i], b = duran[j];
@@ -976,7 +989,33 @@ export class Dunya {
       this.efekt({ tip: "konfeti", x: kazanan.x });
       this.efekt({ tip: "yildiz", x: kaybeden.x, y: 1.3 });
       this.zipla(kazanan, 5);
+      if (rovansciMi(kaybeden.ad) && !rovansciMi(kazanan.ad)) this.rovansBaslat(kaybeden, kazanan);
     }
+  }
+
+  private rovansta(kisi: string): boolean {
+    return this.rovanslar.some((r) => r.icinde(kisi));
+  }
+
+  private rovansBaslat(panda: Hayvan, rakip: Hayvan): void {
+    const sahne = {
+      efekt: (e: Efekt) => this.efekt(e),
+      durum: (h: Hayvan, d: Durum, sure: number) => this.durumYap(h, d, sure),
+      sinirla: (x: number, kenar: number) => this.sinirla(x, kenar),
+      tacTak: (h: Hayvan) => void (h.tacSonu = this.simdi + TAC_SN),
+      soyle: (h: Hayvan, metin: string) => void (h.balon = { id: `rovans-${++this.lafSayisi}`, metin: balonMetni(metin), bitis: this.simdi + balonSuresi(metin) }),
+    };
+    this.rovanslar.push(new Rovans(panda, rakip, sahne, this.lafSec()?.replaceAll("{ad}", () => rakip.ad) ?? null));
+  }
+
+  /** Sıradaki laf: art arda aynısı gelmez. */
+  private lafSec(): string | null {
+    const n = this.rovansSozleri.length;
+    if (!n) return null;
+    let i = Math.min(n - 1, Math.floor(this.rnd() * n));
+    if (i === this.sonLaf) i = (i + 1) % n;
+    this.sonLaf = i;
+    return this.rovansSozleri[i];
   }
 
   private bayat(b: { zaman: number; duvar: number }): boolean {
@@ -1002,6 +1041,12 @@ export class Dunya {
         this.durumYap(es, "duruyor", 2);
       }
     }
+    this.rovanslar = this.rovanslar.filter((r) => {
+      if (!r.icinde(kisi)) return true;
+      r.birak();
+      this.durumYap(r.panda.kisi === kisi ? r.rakip : r.panda, "duruyor", 2);
+      return false;
+    });
     for (const h of this.hayvanlar.values()) {
       if (h.esKisi === kisi) {
         h.esKisi = null;

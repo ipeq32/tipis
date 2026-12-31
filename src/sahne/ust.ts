@@ -360,6 +360,15 @@ export class Ust {
         this.kalpler(b.x, b.y, 4, 1.05, simdi);
         break;
       }
+      case "tac": {
+        const a = nokta(e.x1, e.y1);
+        const b = nokta(e.x2, e.y2);
+        const T = 0.6;
+        const g = birim * 14;
+        // Hava direnci (adim'daki %80/sn) yatay yolu kısaltır: varış yerini tuttursun diye pay.
+        this.parca("tac", "👑", a.x, a.y, { vx: ((b.x - a.x) / T) * 1.25, vy: (b.y - a.y - 0.5 * g * T * T) / T, g, omur: T * 1.15, vdon: 540 }, simdi);
+        break;
+      }
       case "cosku": {
         const xler = e.xler.slice(0, 12);
         for (const x of xler) this.tepkiParcasi(e.tepki, x, nokta, simdi, 0.6);

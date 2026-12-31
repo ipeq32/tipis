@@ -5,7 +5,8 @@ import type { Bone, Group } from "three";
 import type { Hayvan } from "../cekirdek/tipler";
 import { konusmaSuresi } from "../cekirdek/dunya";
 import { balonSuresi } from "../cekirdek/metin";
-import { K, evreOlcegi, type Iskelet, type TurModeli } from "./yaratik";
+import { evreOlcegi } from "../cekirdek/olcek";
+import { K, type Iskelet, type TurModeli } from "./yaratik";
 
 const GIZLI = 0.0001;
 /** Bu tepkilerde hayvan yüzünü bize döner. */
@@ -39,7 +40,10 @@ export function canlandir(h: Hayvan, isk: Iskelet, kap: Group, p: Poz, t: number
   if (yurur) hedef = h.yon * 1.05;
   else if (h.durum === "konusuyor" || h.durum === "kazandi" || h.durum === "kutluyor" || h.balon || BIZE.has(h.durum)) hedef = h.yon * 0.22;
   else if (h.durum === "selam" || h.durum === "beslik") hedef = h.yon * 0.9;
+  else if (h.durum === "savruluyor") hedef = 0; // yüzü hep bize: olan biteni görelim
+  else if (h.durum === "dovuyor") hedef = h.beden?.otur ? 0 : h.yon * 0.15;
   if (h.durum === "dans") p.donY += dt * 5.5;
+  else if (h.beden && h.beden.donus !== null) p.donY = h.beden.donus;
   else {
     // en kısa yoldan dön
     let fark = hedef - p.donY;
@@ -52,6 +56,7 @@ export function canlandir(h: Hayvan, isk: Iskelet, kap: Group, p: Poz, t: number
   kap.position.set(h.x, h.y, p.z);
   kap.rotation.y = p.donY;
   kap.rotation.x = 0;
+  kap.rotation.z = h.beden?.egim ?? 0;
   kap.scale.set(boy / Math.sqrt(ez), boy * ez, boy / Math.sqrt(ez));
   if (h.durum === "takla") {
     // Öne doğru bir tur (kemik sırası YXZ: önce yana dön, sonra kendi yan ekseninde takla). Ayaklar gövde merkezinin
@@ -204,6 +209,38 @@ export function canlandir(h: Hayvan, isk: Iskelet, kap: Group, p: Poz, t: number
       k[K.kolR].rotation.z = -2.9;
       agiz = 1.1;
       break;
+    case "dovuyor": {
+      const b = h.beden;
+      if (b?.otur) {
+        govde.position.y = p.govdeY - 0.07;
+        k[K.bacakL].rotation.x = k[K.bacakR].rotation.x = -1.35;
+        k[K.kolL].rotation.z = 0.55; // eller belde
+        k[K.kolR].rotation.z = -0.55;
+        break;
+      }
+      if (b && b.tutus !== null) {
+        // İki kol da tuttuğu yöne uzanır; uzaktaki kol başın üstünden geçer. Gövde savurduğu yana yatar.
+        const a = Math.PI - b.tutus;
+        k[K.kolL].rotation.z = Math.min(3.5, Math.max(0.4, a));
+        k[K.kolR].rotation.z = Math.max(-3.5, Math.min(-0.4, a - Math.PI * 2));
+        k[K.kolL].rotation.x = k[K.kolR].rotation.x = -0.25;
+        govde.rotation.z = -Math.sin(b.tutus) * 0.28;
+        k[K.bas].rotation.z = -Math.sin(b.tutus) * 0.1;
+      }
+      agiz = 1;
+      break;
+    }
+    case "savruluyor": {
+      const g = h.beden?.savrulma ?? 0;
+      k[K.kolL].rotation.z = 1.5 + g * (0.9 + Math.sin(ts * 21) * 0.5);
+      k[K.kolR].rotation.z = -1.5 - g * (0.9 + Math.sin(ts * 19 + 1) * 0.5);
+      k[K.bacakL].rotation.x = g * Math.sin(ts * 23) * 0.5 - 0.15;
+      k[K.bacakR].rotation.x = -g * Math.sin(ts * 23) * 0.5 - 0.15;
+      k[K.bas].rotation.z = g * Math.sin(ts * 17) * 0.15;
+      kulakDus = 0.4;
+      agiz = 0.5 + g * 0.9;
+      break;
+    }
     case "iniyor":
       k[K.kolL].rotation.z = 2.4 + Math.sin(ts * 6) * 0.2;
       k[K.kolR].rotation.z = -2.4 - Math.sin(ts * 6) * 0.2;

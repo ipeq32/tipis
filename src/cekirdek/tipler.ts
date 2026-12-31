@@ -91,6 +91,8 @@ export type Efekt =
   | { tip: "buhar"; x: number }
   /** «!kalp @ad»: kalpler birinden ötekine uçar. */
   | { tip: "kalpOk"; x1: number; x2: number }
+  /** Rövanş: taç yenilenin başından yenenin başına uçar. */
+  | { tip: "tac"; x1: number; y1: number; x2: number; y2: number }
   /** Sohbetin çoğu aynı anda aynı şeyi hissetti (coşku): katılanların hepsinde, ortada büyük yazı. */
   | { tip: "cosku"; tepki: Tepki; xler: number[] }
   /** Yayıncının partisi başladı: ortada büyük «PARTİ!», şeridin üstünden konfeti yağar. en: şeridin genişliği. */
@@ -122,9 +124,28 @@ export type Durum =
   | "kizgin"
   // Oyunlar
   | "takla"       // havada bir tur döner
-  | "beslik";     // iki hayvan çak yapıyor
+  | "beslik"      // iki hayvan çak yapıyor
+  // Rövanş (rovans.ts yönetir)
+  | "dovuyor"
+  | "savruluyor";
 
 export type Ifade = "acik" | "kapali" | "mutlu" | "sersem";
+
+/** Rövanşta bedenin duruşu; yalnız koreografi (rovans.ts) yazar. Açılar radyan. */
+export interface Beden {
+  /** Ekran düzleminde yatıklık, ayakların çevresinde: 0 ayakta, + sola devrik. */
+  egim: number;
+  /** Dikey eksende dönüş (pervane); null: her zamanki bakış. */
+  donus: number | null;
+  /** Kolların uzandığı yön (0 başın üstü, + sağ); null: kollar serbest. */
+  tutus: number | null;
+  /** Kol ve bacakların savrulması 0..1. */
+  savrulma: number;
+  /** Rakibinin üstünde oturuyor. */
+  otur: boolean;
+  /** Ad etiketinin yatay kayması (üst üste gelen iki ad okunsun). */
+  adKay: number;
+}
 
 export interface Balon {
   id: string;
@@ -173,6 +194,8 @@ export interface Hayvan {
   inisteKutla: boolean;
   /** Son tepkinin zamanı (art arda tepki sahneyi boğmasın). */
   sonTepki: number;
+  /** Rövanştaki duruş (yoksa null). */
+  beden: Beden | null;
 }
 
 export interface Ayarlar {
